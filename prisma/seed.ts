@@ -22,6 +22,7 @@ import "dotenv/config";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { mariadbConfigFromUrl } from "../src/lib/db-config";
 import { agencies, type AgencyKey } from "./seed-data/agencies";
 import { articles } from "./seed-data/articles";
 import { districts } from "./seed-data/districts";
@@ -53,7 +54,11 @@ const databaseUrl = requireEnv(
   "Isi DATABASE_URL di .env (lihat README, bagian Setup pertama kali).",
 );
 
-const prisma = new PrismaClient({ adapter: new PrismaMariaDb(databaseUrl) });
+// Config sama dengan aplikasi (termasuk allowPublicKeyRetrieval, lihat src/lib/db-config.ts),
+// supaya seed jalan juga tepat setelah MySQL baru dinyalakan.
+const prisma = new PrismaClient({
+  adapter: new PrismaMariaDb(mariadbConfigFromUrl(databaseUrl)),
+});
 
 async function main() {
   // --- Dinas ---------------------------------------------------------------

@@ -1,13 +1,17 @@
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "@/generated/prisma/client";
+import { mariadbConfigFromUrl } from "./db-config";
 
-// PrismaMariaDb accepts a connection string and rewrites mysql:// to mariadb:// itself.
+// Adapter diberi objek config (bukan string) agar bisa menyalakan
+// allowPublicKeyRetrieval; alasannya ada di ./db-config.ts.
 function createPrismaClient() {
   const url = process.env.DATABASE_URL;
   if (!url) {
     throw new Error("DATABASE_URL is not set");
   }
-  return new PrismaClient({ adapter: new PrismaMariaDb(url) });
+  return new PrismaClient({
+    adapter: new PrismaMariaDb(mariadbConfigFromUrl(url)),
+  });
 }
 
 // Reuse one client across hot reloads in dev to avoid opening extra connection pools.
