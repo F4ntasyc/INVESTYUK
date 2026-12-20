@@ -69,7 +69,9 @@
     "people": "{value} orang",
     "na": "Tidak disebutkan",
     "disclaimer": "Seluruh nilai merupakan estimasi informatif (data fiktif), bukan nasihat keuangan atau jaminan hasil.",
-    "shareHint": "Tautan halaman ini dapat dibagikan langsung."
+    "shareHint": "Tautan halaman ini dapat dibagikan langsung.",
+    "copyLink": "Salin tautan",
+    "linkCopied": "Tautan perbandingan tersalin"
   },
   "recommendPage": {
     "title": "Rekomendasi Peluang Investasi",

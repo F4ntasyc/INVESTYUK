@@ -84,6 +84,7 @@ export default async function DashboardPeluangEditPage({
           jobsEstimate: opp.jobsEstimate !== null ? String(opp.jobsEstimate) : "",
           status: opp.status,
           featured: opp.featured,
+          coverImageUrl: opp.coverImageUrl ?? null,
           images: opp.images.map((i) => ({ id: i.id, url: i.url, altId: i.altId })),
           requirements: opp.requirements.map((r) => ({
             id: r.id,

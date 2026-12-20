@@ -71,8 +71,23 @@ export default async function PeluangDetailPage({
     },
   ];
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Project",
+    name: detail.title,
+    description: detail.summary,
+    areaServed: `${detail.district.name}, Kabupaten ABC`,
+    category: detail.sector.name,
+  };
+
   return (
     <div className={`${container} py-8 pb-28 lg:py-12 lg:pb-16`}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-text-2">
         <Link href="/" className="hover:text-blue">

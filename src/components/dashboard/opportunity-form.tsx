@@ -17,6 +17,7 @@ import {
   deleteOrArchiveOpportunityAction,
   deleteRequirementAction,
   saveOpportunityAction,
+  setOpportunityCoverAction,
   uploadOpportunityImageAction,
   type OppFormState,
 } from "@/lib/actions/dashboard-opportunity";
@@ -43,6 +44,7 @@ type InitialData = {
   jobsEstimate: string;
   status: PublishStatus;
   featured: boolean;
+  coverImageUrl?: string | null;
   images?: { id: number; url: string; altId: string | null }[];
   requirements?: { id: number; textId: string; textEn: string }[];
 };
@@ -282,31 +284,52 @@ export function OpportunityForm({
 
             {initial.images && initial.images.length > 0 ? (
               <ul className="grid grid-cols-2 gap-3">
-                {initial.images.map((img) => (
-                  <li key={img.id} className="space-y-1.5 rounded-xl border border-border p-2">
-                    <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-section">
-                      <Image
-                        src={img.url}
-                        alt={img.altId ?? ""}
-                        fill
-                        sizes="200px"
-                        className="object-cover"
-                        unoptimized={isSvg(img.url) || img.url.startsWith("/api/uploads/")}
-                      />
-                    </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      disabled={busy}
-                      className="w-full text-destructive"
-                      onClick={() => startTransition(() => deleteOpportunityImageAction(img.id))}
-                    >
-                      <Trash2 aria-hidden />
-                      {tc("delete")}
-                    </Button>
-                  </li>
-                ))}
+                {initial.images.map((img) => {
+                  const isCover = initial.coverImageUrl === img.url;
+                  return (
+                    <li key={img.id} className="space-y-1.5 rounded-xl border border-border p-2">
+                      <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-section">
+                        <Image
+                          src={img.url}
+                          alt={img.altId ?? ""}
+                          fill
+                          sizes="200px"
+                          className="object-cover"
+                          unoptimized={isSvg(img.url) || img.url.startsWith("/api/uploads/")}
+                        />
+                        {isCover ? (
+                          <span className="absolute top-1.5 left-1.5 rounded-full bg-navy px-2 py-0.5 text-[10px] font-bold text-white">
+                            {t("coverBadge")}
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-1">
+                        {!isCover ? (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={busy}
+                            className="flex-1 text-xs"
+                            onClick={() => startTransition(() => setOpportunityCoverAction(img.id))}
+                          >
+                            {t("setCover")}
+                          </Button>
+                        ) : null}
+                        <ConfirmButton
+                          label={tc("delete")}
+                          confirmLabel={tc("confirm")}
+                          cancelLabel={tc("cancel")}
+                          disabled={busy}
+                          variant="outline"
+                          onConfirm={() =>
+                            startTransition(() => deleteOpportunityImageAction(img.id))
+                          }
+                        />
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <p className="text-sm text-text-2">{t("noImages")}</p>

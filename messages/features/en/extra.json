@@ -69,7 +69,9 @@
     "people": "{value} people",
     "na": "Not specified",
     "disclaimer": "All figures are informative estimates (fictional data), not financial advice or guaranteed returns.",
-    "shareHint": "This page URL can be shared directly."
+    "shareHint": "This page URL can be shared directly.",
+    "copyLink": "Copy link",
+    "linkCopied": "Comparison link copied"
   },
   "recommendPage": {
     "title": "Investment Opportunity Recommendations",

@@ -79,9 +79,16 @@ export default async function DashboardPeluangPage({
         method="get"
         className="mb-5 flex flex-wrap items-center gap-3 rounded-card border border-border bg-white p-4 shadow-card"
       >
-        <Input name="q" defaultValue={q} placeholder={t("searchPlaceholder")} className="max-w-xs" />
+        <Input
+          name="q"
+          aria-label={t("searchPlaceholder")}
+          defaultValue={q}
+          placeholder={t("searchPlaceholder")}
+          className="max-w-xs"
+        />
         <select
           name="status"
+          aria-label={t("colStatus")}
           defaultValue={status ?? ""}
           className="h-11 rounded-full border border-input bg-white px-4 text-sm"
         >
@@ -94,6 +101,7 @@ export default async function DashboardPeluangPage({
         </select>
         <select
           name="sektor"
+          aria-label={t("colSector")}
           defaultValue={sectorId ?? ""}
           className="h-11 rounded-full border border-input bg-white px-4 text-sm"
         >

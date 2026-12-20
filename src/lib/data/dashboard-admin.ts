@@ -218,7 +218,15 @@ export async function getAdminContentData() {
   };
 }
 
-export async function listAdminUsers(params: { q?: string; role?: Role; isActive?: boolean }) {
+export async function listAdminUsers(params: {
+  q?: string;
+  role?: Role;
+  isActive?: boolean;
+  page?: number;
+  pageSize?: number;
+}) {
+  const pageSize = Math.min(Math.max(params.pageSize ?? 20, 1), 50);
+  const page = Math.max(1, params.page ?? 1);
   const where: Prisma.UserWhereInput = {
     ...(params.role ? { role: params.role } : {}),
     ...(typeof params.isActive === "boolean" ? { isActive: params.isActive } : {}),
@@ -231,10 +239,13 @@ export async function listAdminUsers(params: { q?: string; role?: Role; isActive
         }
       : {}),
   };
-  const [users, agencies] = await Promise.all([
+  const [total, users, agencies] = await Promise.all([
+    prisma.user.count({ where }),
     prisma.user.findMany({
       where,
       orderBy: [{ role: "asc" }, { createdAt: "desc" }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
       select: {
         id: true,
         name: true,
@@ -247,19 +258,37 @@ export async function listAdminUsers(params: { q?: string; role?: Role; isActive
     }),
     prisma.agency.findMany({ orderBy: { id: "asc" }, select: { id: true, nameId: true, nameEn: true } }),
   ]);
-  return { users, agencies };
+  return {
+    users,
+    agencies,
+    total,
+    page,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  };
 }
 
-export async function listDeletionRequests() {
-  const rows = await prisma.deletionRequest.findMany({
-    orderBy: [{ status: "asc" }, { requestedAt: "desc" }],
-  });
-  return rows.map((r) => ({
-    id: r.id,
-    email: r.email,
-    trackingCode: r.trackingCode,
-    status: r.status,
-    requestedAt: r.requestedAt.toISOString(),
-    processedAt: r.processedAt?.toISOString() ?? null,
-  }));
+export async function listDeletionRequests(params: { page?: number; pageSize?: number } = {}) {
+  const pageSize = Math.min(Math.max(params.pageSize ?? 20, 1), 50);
+  const page = Math.max(1, params.page ?? 1);
+  const [total, rows] = await Promise.all([
+    prisma.deletionRequest.count(),
+    prisma.deletionRequest.findMany({
+      orderBy: [{ status: "asc" }, { requestedAt: "desc" }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+  ]);
+  return {
+    items: rows.map((r) => ({
+      id: r.id,
+      email: r.email,
+      trackingCode: r.trackingCode,
+      status: r.status,
+      requestedAt: r.requestedAt.toISOString(),
+      processedAt: r.processedAt?.toISOString() ?? null,
+    })),
+    total,
+    page,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  };
 }

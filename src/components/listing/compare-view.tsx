@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Scale, Trash2 } from "lucide-react";
+import { ArrowRight, Check, Copy, Scale, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -25,6 +25,20 @@ export function CompareView({
   const locale = useLocale() as Locale;
   const [items, setItems] = useState<OpportunityCompareData[]>(initialItems);
   const [loading, setLoading] = useState(!hasQueryIds);
+  const [copied, setCopied] = useState(false);
+
+  async function copyShareLink() {
+    const idsParam = items.map((i) => i.id).join(",");
+    const url = new URL(window.location.href);
+    url.searchParams.set("ids", idsParam);
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      setCopied(true);
+      setTimeout(() => setCopied(false), 3000);
+    } catch {
+      setCopied(false);
+    }
+  }
 
   useEffect(() => {
     if (hasQueryIds) return;
@@ -226,9 +240,22 @@ export function CompareView({
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-text-2">
-        {t("disclaimer")} {t("shareHint")}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-text-2">
+          {t("disclaimer")} {t("shareHint")}
+        </p>
+        <div className="flex items-center gap-3">
+          {copied ? (
+            <span role="status" className="text-xs font-semibold text-icon-green">
+              {t("linkCopied")}
+            </span>
+          ) : null}
+          <Button type="button" variant="outline" size="sm" onClick={copyShareLink}>
+            {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
+            {t("copyLink")}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

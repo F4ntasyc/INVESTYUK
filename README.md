@@ -2,9 +2,57 @@
 
 **Investment Information & Intelligence**: website informasi peluang investasi daerah Kabupaten ABC dengan pencarian cerdas, rekomendasi, dan pengelompokan peluang.
 
-![Status](https://img.shields.io/badge/status-fase%202%3A%20halaman%20publik-orange) ![Next.js](https://img.shields.io/badge/Next.js-16.4.3-000000?logo=nextdotjs&logoColor=white) ![Prisma](https://img.shields.io/badge/Prisma-7.10.1-2D3748?logo=prisma&logoColor=white) ![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Status](https://img.shields.io/badge/status-branch%20new--progress--2%20%C2%B7%20non--AI%20~95%25-blue) ![Next.js](https://img.shields.io/badge/Next.js-16.4.3-000000?logo=nextdotjs&logoColor=white) ![Prisma](https://img.shields.io/badge/Prisma-7.10.1-2D3748?logo=prisma&logoColor=white) ![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
 > **Proyek akademik** (tugas besar Manajemen Proyek, S1 Informatika, berdasarkan KAK simulasi). **Kabupaten ABC fiktif**; seluruh angka, lokasi, dan konten adalah data contoh.
+
+## Progres Branch `new-progress-2`
+
+> Branch `main` tetap aman pada versi sebelumnya. Seluruh perubahan pada branch ini **tidak mengubah `prisma/schema.prisma`**.
+
+### Persentase Capaian terhadap KAK
+
+| Lingkup | Capaian | Keterangan |
+|---|---|---|
+| **Aplikasi Non-AI** | **~95%** | Publik (ID/EN), inquiry/tracking, auth, akun, 9 modul dashboard, UU PDP, SEO & E2E |
+| **Aplikasi Keseluruhan** (termasuk AI) | **~72–75%** | Belum selesai: parser kueri bahasa alami, fuzzy/hybrid search, dan K-Means |
+| **Keseluruhan KAK** (13 Luaran + Manajemen Proyek) | **~58–62%** | Naik dari ~20–25% di branch `main` (dokumen formal & manajemen proyek menyusul) |
+
+### Ringkasan Perubahan dari Branch `main`
+
+- **Halaman Publik & SEO (ID/EN):** detail peluang (`/peluang/[slug]` + JSON-LD), sektor, prosedur, FAQ, edukasi (Markdown aman), potensi, tentang, `404`/`error.tsx`, `robots.txt`, dan `sitemap.xml`.
+- **Katalog, Peta, Bandingkan & Rekomendasi:** `/peluang` (filter multi, urutan, paginasi, toggle Daftar/Peta Leaflet+OSM), `/bandingkan` (+ salin tautan), dan `/rekomendasi` rule-based berbobot.
+- **Inquiry, Tracking & UU PDP:** `/inquiry` (validasi Zod, consent, anti-spam, email Mailpit), `/lacak` (event publik, respons seragam), `/kebijakan-privasi` (+ form hapus/anonimisasi), dan `/syarat` (draf template).
+- **Autentikasi & Akun:** JWT `httpOnly`, kontrol peran di server, `/masuk`, `/daftar`, `/verifikasi-email`, `/lupa-password`, `/reset-password`, `/akun` (profil, password, riwayat inquiry, simpan peluang), dan menu pengguna di header.
+- **Dashboard Pengelola (9 Modul):** ringkasan KPI & grafik Recharts, CRUD peluang (upload gambar aman + pilih sampul), kelola inquiry (filter, masking, audit reveal kontak, balasan email, catatan internal), CRUD sektor/kecamatan/dinas & konten (dengan pratinjau Markdown), pengguna & peran (paginasi & filter), hapus/anonimisasi data (paginasi & transaksi atomik), audit log (filter aksi, aktor, tanggal), serta halaman status AI.
+- **Pengujian, Keamanan & Docker:** header keamanan di `next.config.ts`, layanan `migrate` otomatis pada profil `app` di `docker-compose.yml`, i18n modular (`messages/features/{id,en}/`), unit test Vitest (`20` test), dan E2E test Playwright (`tests/e2e/`).
+
+### Ringkasan 13 Luaran KAK (Bagian E)
+
+| No | Luaran KAK | Persen | Status Singkat |
+|---|---|---|---|
+| E1 | Website responsif | ~95% | Seluruh rute jadi; tinggal aset foto asli & uji lintas perangkat |
+| E2 | Source code JavaScript | ~88% | Kode non-AI, unit test, E2E & build selesai; tinggal modul AI |
+| E3 | Database MySQL | 100% | 20 tabel Prisma, migrasi, seed 40 peluang, Docker `migrate` |
+| E4 | Dokumen SRS & SDD | ~40% | Bahan PRD & ERD tersedia; dokumen formal belum disusun |
+| E5 | Prototype / UI/UX | ~60% | Mockup Beranda & UI produksi ada; wireframe halaman lain menyusul |
+| E6 | *Smart search* | ~25% | Keyword & filter siap; parser kueri, fuzzy & hybrid belum dibuat |
+| E7 | Rekomendasi sederhana | ~95% | Rule-based berbobot + alasan + Peluang Serupa aktif |
+| E8 | Pengelompokan data | ~30% | Skema, filter kelompok & halaman status AI siap; K-Means belum dibuat |
+| E9 | Dokumentasi data & metode AI | ~25% | Spesifikasi PRD ada; laporan evaluasi & ≥30 kueri uji menyusul |
+| E10 | Test plan, test case, hasil uji, UAT | ~35% | Vitest (20 unit test) & Playwright E2E dasar; dokumen uji, OWASP, ISO 25010 & UAT menyusul |
+| E11 | Catatan konfigurasi instalasi | ~90% | README, Troubleshooting, `.env.example`, Docker siap |
+| E12 | *User manual* | 0% | Belum dibuat |
+| E13 | *Developer / technical manual* | ~40% | README, Panduan Prisma, ERD ada; kompilasi manual utuh menyusul |
+| G–I | Manajemen Proyek (Jadwal, RAB, Notula) | 0% | Belum ada di repo (3 Mar–31 Agu 2027, maks Rp400 jt, notula 2 mingguan) |
+
+### Perlu Didiskusikan Kelompok
+
+1. **Lingkup AI (Smart Search):** lanjut model embedding lokal (`multilingual-e5-small`) dengan fallback, atau cukup parser kueri + fuzzy + K-Means agar ringan & aman saat demo?
+2. **Layanan Opsional (CAPTCHA & OAuth):** apakah ingin mengaktifkan **Cloudflare Turnstile** (kunci di `.env`) dan **Google OAuth** untuk login, atau cukup proteksi lokal + email/password?
+3. **Upgrade Keamanan Next.js `16.4.3`:** `next dev` dan `next build` menampilkan peringatan kerentanan keamanan dan menyarankan `next upgrade`. Perlu keputusan bersama karena aturan repo mengunci versi Next.js.
+4. **Konten, Legal & Aset:** verifikasi data fiktif `prisma/seed-data/`, tinjauan draf Kebijakan Privasi & Syarat Penggunaan, desain logo final, serta penggantian gambar SVG placeholder + pencatatan atribusi lisensi.
+5. **Dokumen & Manajemen Proyek:** penyusunan SRS/SDD, User/Developer Manual, Test Plan/UAT, jadwal rinci, RAB (maks Rp400 juta), dan notula koordinasi Diskominfo tiap 2 minggu.
 
 ## Setup
 
@@ -87,6 +135,7 @@ Macet? Lihat [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). Baru pakai Pris
 
 ## Daftar isi
 
+- [Progres Branch new-progress-2](#progres-branch-new-progress-2)
 - [Setup](#setup)
 - [Tentang](#tentang)
 - [Tech stack](#tech-stack)
@@ -270,7 +319,7 @@ Direncanakan: isi halaman detail peluang, sektor, prosedur, FAQ, edukasi, auth, 
 
 ## Roadmap
 
-Status: seluruh halaman publik, inquiry & tracking, autentikasi + akun investor, dashboard pengelola (DINAS & ADMIN), peta Leaflet, bandingkan, rekomendasi rule-based, dan unit test awal sudah berjalan. **Yang masih tersisa untuk AI Engineer:** parser kueri bahasa alami, fuzzy/semantic hybrid search, dan pengelompokan K-Means (titik sambung sudah disiapkan).
+Status: seluruh halaman publik, SEO (`robots.txt`, `sitemap.xml`, JSON-LD), inquiry & tracking, autentikasi + akun investor, 9 modul dashboard pengelola, peta Leaflet, bandingkan, rekomendasi rule-based, unit test Vitest, dan E2E Playwright sudah tersedia. **Belum selesai:** parser kueri bahasa alami, fuzzy/semantic hybrid search, pengelompokan K-Means, serta dokumen formal proyek.
 
 **Fase 0, Fondasi**
 - [x] Repo
@@ -294,7 +343,7 @@ Status: seluruh halaman publik, inquiry & tracking, autentikasi + akun investor,
 
 **Fase 3, Pencarian & AI dasar**
 - [x] Rekomendasi rule-based berbobot (dengan alasan spesifik dari data, halaman `/rekomendasi` + mini-form Beranda)
-- [ ] Parser kueri bahasa alami, fuzzy search, dan pengelompokan K-Means (*jatah AI Engineer*; titik sambung di `src/lib/data/opportunities.ts`)
+- [ ] Parser kueri bahasa alami, fuzzy search, dan pengelompokan K-Means
 
 **Fase 4, Inquiry & autentikasi**
 - [x] Form inquiry (`/inquiry`), validasi Zod, persetujuan tercatat, honeypot/time-trap/rate limit, titik pasang Turnstile CAPTCHA
@@ -311,15 +360,16 @@ Status: seluruh halaman publik, inquiry & tracking, autentikasi + akun investor,
 **Fase 6, Peningkatan**
 - [x] Peta interaktif Leaflet + OpenStreetMap
 - [x] Bandingkan hingga 3 peluang (`/bandingkan`)
-- [x] Peluang Serupa (skor numerik + sektor; siap ditambah embedding oleh AI Engineer)
+- [x] Peluang Serupa (skor numerik + sektor; dapat diperkaya dengan embedding)
 - [x] Stub monitoring Pengelolaan AI (`/dashboard/ai`)
 - [x] Audit log (`/dashboard/audit`) & hak hapus/anonimisasi data (`/kebijakan-privasi#hapus-data`, `/dashboard/hapus-data`)
-- [ ] Semantic + hybrid search (*jatah AI Engineer*)
+- [ ] Semantic + hybrid search
 
 **Fase 7, Mutu & dokumentasi**
-- [x] Setup Vitest + unit test awal (`tests/unit/`, jalankan dengan `npm test`)
-- [x] Header keamanan dasar (`next.config.ts`)
-- [ ] Pengujian E2E Playwright, evaluasi kueri AI, UAT, SRS/SDD, manual pengguna & developer
+- [x] Setup Vitest + 20 unit test (`tests/unit/`, jalankan dengan `npm test`)
+- [x] Setup Playwright + E2E test dasar (`tests/e2e/`, jalankan dengan `npm run test:e2e`)
+- [x] Header keamanan dasar (`next.config.ts`) & metadata SEO (`robots.ts`, `sitemap.ts`, JSON-LD)
+- [ ] Evaluasi kueri AI, UAT, SRS/SDD, manual pengguna & developer
 
 **Di luar versi ini:** asisten tanya-jawab (RAG), hosting publik, notifikasi WhatsApp/SMS, dark mode.
 

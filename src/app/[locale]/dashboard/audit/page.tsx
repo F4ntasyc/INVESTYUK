@@ -8,10 +8,11 @@ import { PageHeader } from "@/components/dashboard/ui/page-header";
 import { Pagination } from "@/components/dashboard/ui/pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getPathname } from "@/i18n/navigation";
+import { getPathname, Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { requireRole } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@/generated/prisma/client";
 
 export async function generateMetadata({
   params,
@@ -20,6 +21,13 @@ export async function generateMetadata({
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "dashboard.audit" });
   return { title: t("title") };
+}
+
+function parseDateParam(val: unknown, endOfDay = false): Date | undefined {
+  if (typeof val !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return undefined;
+  const iso = endOfDay ? `${val}T23:59:59.999Z` : `${val}T00:00:00.000Z`;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? undefined : d;
 }
 
 export default async function DashboardAuditPage({
@@ -35,11 +43,37 @@ export default async function DashboardAuditPage({
 
   const sp = await searchParams;
   const actionQuery = typeof sp.aksi === "string" ? sp.aksi.trim() : "";
+  const actorQuery = typeof sp.aktor === "string" ? sp.aktor.trim() : "";
+  const fromStr = typeof sp.dari === "string" ? sp.dari.trim() : "";
+  const toStr = typeof sp.sampai === "string" ? sp.sampai.trim() : "";
+  const fromDate = parseDateParam(fromStr, false);
+  const toDate = parseDateParam(toStr, true);
   const pageRaw = typeof sp.hal === "string" ? Number(sp.hal) : 1;
   const page = Number.isInteger(pageRaw) && pageRaw > 0 ? pageRaw : 1;
   const pageSize = 25;
 
-  const where = actionQuery ? { action: { contains: actionQuery } } : {};
+  const andWhere: Prisma.AuditLogWhereInput[] = [];
+  if (actionQuery) andWhere.push({ action: { contains: actionQuery } });
+  if (actorQuery) {
+    andWhere.push({
+      actor: {
+        OR: [
+          { email: { contains: actorQuery } },
+          { name: { contains: actorQuery } },
+        ],
+      },
+    });
+  }
+  if (fromDate || toDate) {
+    andWhere.push({
+      createdAt: {
+        ...(fromDate ? { gte: fromDate } : {}),
+        ...(toDate ? { lte: toDate } : {}),
+      },
+    });
+  }
+  const where: Prisma.AuditLogWhereInput = andWhere.length > 0 ? { AND: andWhere } : {};
+
   const [total, logs, t, tc] = await Promise.all([
     prisma.auditLog.count({ where }),
     prisma.auditLog.findMany({
@@ -70,12 +104,43 @@ export default async function DashboardAuditPage({
       >
         <Input
           name="aksi"
+          aria-label={t("actionFilter")}
           defaultValue={actionQuery}
           placeholder={t("actionFilter")}
-          className="max-w-xs"
+          className="max-w-52"
         />
+        <Input
+          name="aktor"
+          aria-label={t("actorFilter")}
+          defaultValue={actorQuery}
+          placeholder={t("actorFilter")}
+          className="max-w-56"
+        />
+        <label className="flex items-center gap-2 text-xs font-medium text-text-2">
+          <span>{t("fromDate")}</span>
+          <Input
+            name="dari"
+            type="date"
+            aria-label={t("fromLabel")}
+            defaultValue={fromDate ? fromStr : ""}
+            className="h-10 w-40 px-3 text-xs"
+          />
+        </label>
+        <label className="flex items-center gap-2 text-xs font-medium text-text-2">
+          <span>{t("toDate")}</span>
+          <Input
+            name="sampai"
+            type="date"
+            aria-label={t("toLabel")}
+            defaultValue={toDate ? toStr : ""}
+            className="h-10 w-40 px-3 text-xs"
+          />
+        </label>
         <Button type="submit" size="sm">
           {tc("filter")}
+        </Button>
+        <Button asChild variant="ghost" size="sm">
+          <Link href="/dashboard/audit">{tc("reset")}</Link>
         </Button>
       </form>
 
@@ -119,7 +184,12 @@ export default async function DashboardAuditPage({
 
       <Pagination
         pathname="/dashboard/audit"
-        query={{ aksi: actionQuery || undefined }}
+        query={{
+          aksi: actionQuery || undefined,
+          aktor: actorQuery || undefined,
+          dari: fromDate ? fromStr : undefined,
+          sampai: toDate ? toStr : undefined,
+        }}
         page={page}
         totalPages={totalPages}
         labels={{

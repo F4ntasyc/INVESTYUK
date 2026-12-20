@@ -5,6 +5,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { UsersManager } from "@/components/dashboard/admin/users-manager";
 import { PageHeader } from "@/components/dashboard/ui/page-header";
+import { Pagination } from "@/components/dashboard/ui/pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getPathname, Link } from "@/i18n/navigation";
@@ -39,9 +40,11 @@ export default async function DashboardPenggunaPage({
   const role = ROLES.find((r) => r === sp.peran);
   const statusRaw = typeof sp.status === "string" ? sp.status : "";
   const isActive = statusRaw === "aktif" ? true : statusRaw === "nonaktif" ? false : undefined;
+  const pageRaw = typeof sp.hal === "string" ? Number(sp.hal) : 1;
+  const page = Number.isInteger(pageRaw) && pageRaw > 0 ? pageRaw : 1;
 
   const [data, t, tc] = await Promise.all([
-    listAdminUsers({ q, role, isActive }),
+    listAdminUsers({ q, role, isActive, page }),
     getTranslations("dashboardAdmin.users"),
     getTranslations("dashboard.common"),
   ]);
@@ -56,9 +59,16 @@ export default async function DashboardPenggunaPage({
         method="get"
         className="mb-5 flex flex-wrap items-center gap-3 rounded-card border border-border bg-white p-4 shadow-card"
       >
-        <Input name="q" defaultValue={q} placeholder={t("searchPlaceholder")} className="max-w-xs" />
+        <Input
+          name="q"
+          aria-label={t("searchPlaceholder")}
+          defaultValue={q}
+          placeholder={t("searchPlaceholder")}
+          className="max-w-xs"
+        />
         <select
           name="peran"
+          aria-label={t("colRole")}
           defaultValue={role ?? ""}
           className="h-11 rounded-full border border-input bg-white px-4 text-sm"
         >
@@ -71,6 +81,7 @@ export default async function DashboardPenggunaPage({
         </select>
         <select
           name="status"
+          aria-label={t("colStatus")}
           defaultValue={statusRaw}
           className="h-11 rounded-full border border-input bg-white px-4 text-sm"
         >
@@ -98,6 +109,22 @@ export default async function DashboardPenggunaPage({
           isActive: u.isActive,
           agencyName: u.agency ? (en ? u.agency.nameEn : u.agency.nameId) : null,
         }))}
+      />
+
+      <Pagination
+        pathname="/dashboard/pengguna"
+        query={{
+          q: q || undefined,
+          peran: role,
+          status: statusRaw || undefined,
+        }}
+        page={data.page}
+        totalPages={data.totalPages}
+        labels={{
+          page: tc("page", { page: data.page, total: data.totalPages }),
+          prev: tc("prev"),
+          next: tc("next"),
+        }}
       />
     </div>
   );

@@ -341,6 +341,41 @@ export async function deleteOpportunityImageAction(imageId: number) {
     });
   }
   revalidatePath(`/dashboard/peluang/${img.opportunityId}`);
+  revalidatePath(`/en/dashboard/peluang/${img.opportunityId}`);
+}
+
+export async function setOpportunityCoverAction(imageId: number) {
+  const user = await requireStaff();
+  if (!user) return;
+
+  const img = await prisma.opportunityImage.findUnique({
+    where: { id: imageId },
+    include: {
+      opportunity: {
+        select: { id: true, slug: true, sector: { select: { agencyId: true } } },
+      },
+    },
+  });
+  if (!img || !canManageOpportunity(user, img.opportunity.sector.agencyId)) return;
+
+  await prisma.opportunity.update({
+    where: { id: img.opportunity.id },
+    data: { coverImageUrl: img.url },
+  });
+  await writeAudit({
+    actorId: user.id,
+    action: "opportunity.cover_change",
+    entityType: "opportunity",
+    entityId: img.opportunity.id,
+    metadata: { imageId: img.id },
+  });
+
+  revalidatePath(`/dashboard/peluang/${img.opportunity.id}`);
+  revalidatePath(`/en/dashboard/peluang/${img.opportunity.id}`);
+  revalidatePath("/peluang");
+  revalidatePath("/en/peluang");
+  revalidatePath(`/peluang/${img.opportunity.slug}`);
+  revalidatePath(`/en/peluang/${img.opportunity.slug}`);
 }
 
 export async function addRequirementAction(formData: FormData) {

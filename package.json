@@ -17,7 +17,8 @@
     "db:reset": "prisma migrate reset",
     "postinstall": "prisma generate",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "7.10.1",
@@ -40,6 +41,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "^4",
     "@types/leaflet": "^1.9.23",
     "@types/node": "^22.20.8",

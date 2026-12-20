@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DeletionManager } from "@/components/dashboard/admin/deletion-manager";
 import { FlashBanner } from "@/components/dashboard/ui/flash-banner";
 import { PageHeader } from "@/components/dashboard/ui/page-header";
+import { Pagination } from "@/components/dashboard/ui/pagination";
 import { routing } from "@/i18n/routing";
 import { requireRole } from "@/lib/auth/session";
 import { listDeletionRequests } from "@/lib/data/dashboard-admin";
@@ -30,9 +31,13 @@ export default async function DashboardHapusDataPage({
 
   await requireRole(["ADMIN"], { locale, next: "/dashboard/hapus-data" });
   const sp = await searchParams;
-  const [requests, t] = await Promise.all([
-    listDeletionRequests(),
+  const pageRaw = typeof sp.hal === "string" ? Number(sp.hal) : 1;
+  const page = Number.isInteger(pageRaw) && pageRaw > 0 ? pageRaw : 1;
+
+  const [data, t, tc] = await Promise.all([
+    listDeletionRequests({ page }),
     getTranslations("dashboardAdmin.deletion"),
+    getTranslations("dashboard.common"),
   ]);
 
   return (
@@ -44,7 +49,18 @@ export default async function DashboardHapusDataPage({
       {sp.flash === "rejected" ? (
         <FlashBanner tone="success" message={t("rejectedFlash")} />
       ) : null}
-      <DeletionManager requests={requests} />
+      <DeletionManager requests={data.items} />
+      <Pagination
+        pathname="/dashboard/hapus-data"
+        query={{}}
+        page={data.page}
+        totalPages={data.totalPages}
+        labels={{
+          page: tc("page", { page: data.page, total: data.totalPages }),
+          prev: tc("prev"),
+          next: tc("next"),
+        }}
+      />
     </div>
   );
 }
