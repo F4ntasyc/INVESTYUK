@@ -1,0 +1,165 @@
+{
+  "content": {
+    "breadcrumb": {
+      "home": "Home",
+      "opportunities": "Investment Opportunities",
+      "sectors": "Key Sectors",
+      "education": "Education"
+    },
+    "save": {
+      "save": "Save",
+      "saved": "Saved",
+      "added": "Opportunity saved.",
+      "removed": "Removed from saved list.",
+      "guestNote": "Saved in this browser. Sign in to sync to your account.",
+      "error": "Could not save opportunity."
+    },
+    "detail": {
+      "aboutTitle": "Project Description",
+      "requirementsTitle": "Requirements & Documents",
+      "locationTitle": "Project Location",
+      "agencyTitle": "Lead Agency",
+      "similarTitle": "Similar Opportunities",
+      "similarSubtitle": "Selected by similarity of capital scale, ROI, payback period, and sector.",
+      "value": "Investment value",
+      "roi": "Est. annual ROI",
+      "payback": "Est. payback",
+      "land": "Land area",
+      "jobs": "Est. jobs",
+      "years": "{value} years",
+      "hectares": "{value} ha",
+      "people": "{value} people",
+      "na": "—",
+      "cluster": "Group {name}",
+      "inquiryCta": "Submit Inquiry",
+      "disclaimer": "All investment values, ROI, and payback figures are estimates (fictional data), not financial advice.",
+      "galleryLabel": "Project image gallery",
+      "galleryThumb": "View image {index}"
+    },
+    "sectors": {
+      "title": "Key Sectors",
+      "intro": "Explore Regency ABC's strategic sectors, lead agencies, and open investment opportunities in each sector.",
+      "count": "{count, plural, one {# open opportunity} other {# open opportunities}}",
+      "explore": "Explore sector",
+      "agencyLabel": "Lead agency",
+      "opportunitiesTitle": "Opportunities in {name}",
+      "empty": "No opportunities are published in this sector yet.",
+      "backAll": "All sectors"
+    },
+    "procedure": {
+      "title": "Investment Procedures & Requirements",
+      "intro": "Follow the steps below from expressing initial interest through realizing an investment in Regency ABC.",
+      "stepsTitle": "Process Steps",
+      "stepLabel": "Step {num}",
+      "checklistTitle": "General Document Checklist",
+      "checklistItems": [
+        "Authorized representative ID / business deed (NIB via OSS)",
+        "Brief business plan or project summary",
+        "Overview of land or location requirements",
+        "Letter of interest or official question via the Inquiry form",
+        "Environmental / technical permits per business type (after agency review)"
+      ],
+      "faqTitle": "Frequently Asked Questions",
+      "seeAllFaq": "View all FAQs",
+      "ctaTitle": "Ready to start a conversation?",
+      "ctaBody": "Send your questions via the Inquiry form without creating an account.",
+      "ctaButton": "Submit Inquiry"
+    },
+    "faq": {
+      "title": "Frequently Asked Questions",
+      "intro": "Quick answers about opportunities, procedures, inquiries, and INVESTYUK's smart features.",
+      "searchPlaceholder": "Search questions…",
+      "searchLabel": "Search FAQs",
+      "empty": "No questions match your search.",
+      "ctaTitle": "Still have questions?",
+      "ctaButton": "Contact via Inquiry"
+    },
+    "education": {
+      "title": "Investment Education",
+      "intro": "Short, practical articles to help prospective investors understand regional investment basics, licensing, analysis, and risk management.",
+      "allCategories": "All categories",
+      "categories": {
+        "dasar": "Basics",
+        "perizinan": "Licensing",
+        "analisis": "Analysis",
+        "kemitraan": "Partnerships",
+        "risiko": "Risk",
+        "daerah": "Regional"
+      },
+      "readingTime": "{minutes} min read",
+      "readMore": "Read article",
+      "empty": "No articles in this category yet.",
+      "tocTitle": "Contents",
+      "relatedTitle": "Related articles",
+      "backList": "Back to Education",
+      "disclaimer": "This article is for educational purposes only and is not financial advice."
+    },
+    "potensi": {
+      "title": "Regency ABC Investment Potential Profile",
+      "intro": "An overview of regional strengths, district distribution, and priority sectors ready for business partnerships.",
+      "fictionalBadge": "Academic Simulation Data (Fictional Regency ABC)",
+      "statsTitle": "Current Figures",
+      "statOpps": "Open Opportunities",
+      "statSectors": "Key Sectors",
+      "statDistricts": "Districts",
+      "statInquiries": "Inquiries",
+      "zonesTitle": "Regional Characteristics",
+      "zones": [
+        {
+          "title": "North — Highlands",
+          "desc": "Well suited for horticulture, coffee, agrotourism, and small-scale renewable energy."
+        },
+        {
+          "title": "Center — Urban & Plains",
+          "desc": "Hub for trade, services, manufacturing, and the creative economy ecosystem."
+        },
+        {
+          "title": "South — Coastline",
+          "desc": "Strong potential for aquaculture, shrimp ponds, coastal tourism, and maritime logistics."
+        }
+      ],
+      "sectorsTitle": "Priority Sectors",
+      "ctaTitle": "Explore matching projects",
+      "ctaBrowse": "Browse Opportunities",
+      "ctaRecommend": "Try Recommendations"
+    },
+    "about": {
+      "title": "About INVESTYUK",
+      "intro": "INVESTYUK (Investment Information & Intelligence) is a regional investment information portal with simple smart features to help users discover relevant projects.",
+      "academicNotice": "This project is an academic simulation for an Informatics Project Management course at Telkom University. Regency ABC and all displayed data are fictional.",
+      "featuresTitle": "Key Features",
+      "features": [
+        {
+          "title": "Centralized Information",
+          "desc": "Regional profile, key sectors, opportunities, map locations, procedures, and educational articles."
+        },
+        {
+          "title": "Inquiry & Tracking",
+          "desc": "Direct communication with lead agencies using a tracking code with no account required."
+        },
+        {
+          "title": "Transparent Smart Features",
+          "desc": "Weighted rule-based recommendations with clear reasons, prepared for smart search and K-Means clustering."
+        },
+        {
+          "title": "Personal Data Protection",
+          "desc": "Data minimization, recorded consent, contact masking, audit logs, and data anonymization requests."
+        }
+      ],
+      "aiTitle": "How AI Is Used (and Its Limits)",
+      "aiBody": "INVESTYUK only uses simple data-driven intelligence (weighted recommendations, search, and clustering). It does NOT make automated investment decisions and does NOT provide financial advice.",
+      "contactTitle": "Contact",
+      "ctaInquiry": "Submit Inquiry",
+      "ctaPrivacy": "Privacy Policy"
+    },
+    "errors": {
+      "notFoundTitle": "Page not found",
+      "notFoundBody": "Sorry, the page or opportunity you are looking for is unavailable or has been moved.",
+      "errorTitle": "Something went wrong",
+      "errorBody": "This page could not be loaded right now. Please try again or return home.",
+      "retry": "Try again",
+      "backHome": "Back to Home",
+      "loading": "Loading page…"
+    }
+  }
+}

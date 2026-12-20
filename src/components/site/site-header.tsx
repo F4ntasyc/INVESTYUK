@@ -4,18 +4,27 @@ import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { images } from "@/config/images";
 import { Link } from "@/i18n/navigation";
+import { getCurrentUser } from "@/lib/auth/session";
 import { container } from "./container";
 import { DesktopNav } from "./desktop-nav";
 import { HeaderShell } from "./header-shell";
 import { LocaleSwitcher } from "./locale-switcher";
 import { MobileNav } from "./mobile-nav";
 import { buildNav } from "./nav-items";
+import { UserMenu } from "./user-menu";
 
 export async function SiteHeader() {
-  const t = await getTranslations("nav");
-  const tc = await getTranslations("common");
+  const [t, tc, tu, user] = await Promise.all([
+    getTranslations("nav"),
+    getTranslations("common"),
+    getTranslations("auth.userMenu"),
+    getCurrentUser(),
+  ]);
   const items = buildNav((key) => t(key as Parameters<typeof t>[0]));
   const localeNames = { id: t("langId"), en: t("langEn") };
+  const userSummary = user
+    ? { name: user.name ?? "", email: user.email, role: user.role }
+    : null;
 
   return (
     <HeaderShell>
@@ -47,12 +56,26 @@ export async function SiteHeader() {
             {t("track")}
           </Link>
           <LocaleSwitcher names={localeNames} className="hidden xl:flex" />
-          <Button asChild variant="outline" size="sm" className="hidden px-5 xl:inline-flex">
-            <Link href="/masuk">{t("login")}</Link>
-          </Button>
+          {userSummary ? (
+            <UserMenu
+              user={userSummary}
+              className="hidden xl:block"
+              labels={{
+                account: tu("account"),
+                dashboard: tu("dashboard"),
+                logout: tu("logout"),
+                roleLabel: tu(`roles.${userSummary.role}`),
+              }}
+            />
+          ) : (
+            <Button asChild variant="outline" size="sm" className="hidden px-5 xl:inline-flex">
+              <Link href="/masuk">{t("login")}</Link>
+            </Button>
+          )}
           <MobileNav
             items={items}
             localeNames={localeNames}
+            user={userSummary}
             labels={{
               open: t("openMenu"),
               close: t("closeMenu"),
@@ -61,6 +84,9 @@ export async function SiteHeader() {
               language: t("language"),
               track: t("track"),
               login: t("login"),
+              account: tu("account"),
+              dashboard: tu("dashboard"),
+              logout: tu("logout"),
             }}
           />
         </div>

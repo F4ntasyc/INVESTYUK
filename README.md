@@ -270,13 +270,13 @@ Direncanakan: isi halaman detail peluang, sektor, prosedur, FAQ, edukasi, auth, 
 
 ## Roadmap
 
-Status: fondasi, database + seed, layout publik, Beranda, dan daftar peluang sudah ada. Halaman lain masih "Segera hadir"; autentikasi dan fitur AI belum dibuat.
+Status: seluruh halaman publik, inquiry & tracking, autentikasi + akun investor, dashboard pengelola (DINAS & ADMIN), peta Leaflet, bandingkan, rekomendasi rule-based, dan unit test awal sudah berjalan. **Yang masih tersisa untuk AI Engineer:** parser kueri bahasa alami, fuzzy/semantic hybrid search, dan pengelompokan K-Means (titik sambung sudah disiapkan).
 
 **Fase 0, Fondasi**
 - [x] Repo
 - [x] Next.js + Tailwind CSS
 - [x] Prisma
-- [x] Docker Compose (MySQL + Mailpit)
+- [x] Docker Compose (MySQL + Mailpit + profil `app` dengan layanan `migrate` otomatis `migrate deploy` & `db seed`)
 - [x] shadcn/ui
 - [x] next-intl (ID default, EN di `/en`)
 - [x] Token desain
@@ -285,19 +285,41 @@ Status: fondasi, database + seed, layout publik, Beranda, dan daftar peluang sud
 - [x] Skema database + migrasi awal (20 tabel)
 - [x] Seed (40 peluang, dua bahasa; konten wajib diverifikasi tim)
 
-**Fase 2, Halaman publik inti** (sedang berjalan)
-- [x] Layout publik: navbar (dropdown, menu ponsel, ID | EN) dan footer
-- [x] Beranda: hero + pencarian, statistik dari database, akses cepat, rekomendasi sementara, peluang unggulan
-- [x] Daftar peluang `/peluang` dengan pencarian kata kunci sederhana
-- [x] Halaman "Segera hadir" untuk semua rute publik lain (tanpa 404)
-- [ ] Detail peluang, sektor, prosedur, FAQ, edukasi, tentang (isi sebenarnya)
+**Fase 2, Halaman publik inti**
+- [x] Layout publik: navbar (dropdown, menu pengguna, menu ponsel, ID | EN) dan footer
+- [x] Beranda: hero + pencarian, statistik dari database, akses cepat, rekomendasi rule-based, peluang unggulan
+- [x] Daftar peluang `/peluang` dengan pencarian keyword, filter sidebar (sektor, kecamatan, kisaran modal, kelompok K-Means), urutan, paginasi, dan toggle Daftar/Peta
+- [x] Detail peluang `/peluang/[slug]`, `/sektor`, `/sektor/[slug]`, `/prosedur`, `/faq`, `/edukasi`, `/edukasi/[slug]`, `/potensi`, `/tentang`, `/kebijakan-privasi`, `/syarat`
+- [x] Halaman 404 & error dua bahasa
 
-**Fase berikutnya**
-- [ ] **Fase 3, Pencarian & AI dasar:** parser kueri, fuzzy, rekomendasi rule-based, K-Means
-- [ ] **Fase 4, Inquiry & autentikasi:** form, tracking, email, peran
-- [ ] **Fase 5, Dashboard:** KPI, CRUD, kelola inquiry, pengguna
-- [ ] **Fase 6, Peningkatan:** semantic + hybrid search, peta, bandingkan, Peluang Serupa, Pengelolaan AI, audit log, hak hapus
-- [ ] **Fase 7, Mutu & dokumentasi:** pengujian, evaluasi AI, perbaikan, manual pengguna dan developer
+**Fase 3, Pencarian & AI dasar**
+- [x] Rekomendasi rule-based berbobot (dengan alasan spesifik dari data, halaman `/rekomendasi` + mini-form Beranda)
+- [ ] Parser kueri bahasa alami, fuzzy search, dan pengelompokan K-Means (*jatah AI Engineer*; titik sambung di `src/lib/data/opportunities.ts`)
+
+**Fase 4, Inquiry & autentikasi**
+- [x] Form inquiry (`/inquiry`), validasi Zod, persetujuan tercatat, honeypot/time-trap/rate limit, titik pasang Turnstile CAPTCHA
+- [x] Kode tracking unik, email notifikasi via Mailpit, dan halaman `/lacak` (kode + email, hanya event publik)
+- [x] Autentikasi email + password (JWT `jose`), daftar (`/daftar`), verifikasi email, lupa/reset password, akun investor (`/akun`) dengan penautan inquiry lama & sinkronisasi peluang tersimpan
+- [ ] Masuk dengan Google OAuth (opsional; menunggu kredensial tim)
+
+**Fase 5, Dashboard**
+- [x] Ringkasan KPI + grafik Recharts (`/dashboard`)
+- [x] CRUD peluang + upload gambar aman (`/dashboard/peluang`)
+- [x] Kelola inquiry + masking kontak + pembukaan kontak ter-audit + penugasan + balasan email + catatan internal (`/dashboard/inquiry`)
+- [x] CRUD sektor, kecamatan, dinas (`/dashboard/sektor`), konten publik (`/dashboard/konten`), pengguna & peran (`/dashboard/pengguna`)
+
+**Fase 6, Peningkatan**
+- [x] Peta interaktif Leaflet + OpenStreetMap
+- [x] Bandingkan hingga 3 peluang (`/bandingkan`)
+- [x] Peluang Serupa (skor numerik + sektor; siap ditambah embedding oleh AI Engineer)
+- [x] Stub monitoring Pengelolaan AI (`/dashboard/ai`)
+- [x] Audit log (`/dashboard/audit`) & hak hapus/anonimisasi data (`/kebijakan-privasi#hapus-data`, `/dashboard/hapus-data`)
+- [ ] Semantic + hybrid search (*jatah AI Engineer*)
+
+**Fase 7, Mutu & dokumentasi**
+- [x] Setup Vitest + unit test awal (`tests/unit/`, jalankan dengan `npm test`)
+- [x] Header keamanan dasar (`next.config.ts`)
+- [ ] Pengujian E2E Playwright, evaluasi kueri AI, UAT, SRS/SDD, manual pengguna & developer
 
 **Di luar versi ini:** asisten tanya-jawab (RAG), hosting publik, notifikasi WhatsApp/SMS, dark mode.
 

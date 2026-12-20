@@ -1,0 +1,166 @@
+{
+  "inquiry": {
+    "title": "Submit Investment Inquiry",
+    "intro": "Send your questions or investment interest to Regency ABC. No account is required; we will issue a tracking code so you can follow progress.",
+    "selectedLabel": "Opportunity of interest",
+    "changeOpp": "Choose another opportunity",
+    "noOpp": "General inquiry (no specific opportunity)",
+    "agencyNote": "This inquiry will be suggested for {agency}.",
+    "name": "Full name",
+    "namePlaceholder": "e.g. Budi Santoso",
+    "email": "Email",
+    "emailPlaceholder": "name@example.com",
+    "emailHint": "Used to send your tracking code and verify access when checking status.",
+    "phone": "Phone / WhatsApp number",
+    "phoneOptional": "(optional)",
+    "organization": "Company / organization",
+    "organizationOptional": "(optional)",
+    "message": "Message / question",
+    "messagePlaceholder": "Share what you would like to know (site details, licensing, partnership scheme, visit schedule, etc.)",
+    "messageHint": "Minimum 10 characters, maximum 2,000 characters.",
+    "consentPrefix": "I agree to the processing of this personal data for inquiry follow-up in accordance with the",
+    "consentLink": "Privacy Policy",
+    "submit": "Submit Inquiry",
+    "pending": "Submitting inquiry…",
+    "privacyNote": "We only ask for minimal data. Your contact details are protected and never published.",
+    "disclaimer": "Information provided is informative and educational, not financial advice or a transaction agreement.",
+    "errorSummary": "Please check the highlighted fields:",
+    "errors": {
+      "name": "Name is required (2–120 characters).",
+      "email": "Enter a valid email address.",
+      "phone": "Phone number must be at most 30 characters.",
+      "organization": "Organization name must be at most 150 characters.",
+      "message": "Message is required (10–2,000 characters).",
+      "consent": "You must accept the Privacy Policy before submitting.",
+      "rateLimited": "Too many inquiry submissions. Try again in {minutes} minutes.",
+      "captcha": "Security verification failed. Reload the page and try again.",
+      "spam": "Submission could not be processed. Please complete the form normally and try again.",
+      "generic": "Unable to save your inquiry right now. Please try again."
+    },
+    "success": {
+      "title": "Inquiry submitted",
+      "body": "Save the tracking code below to follow status updates and replies from the relevant agency.",
+      "codeLabel": "Tracking Code",
+      "copy": "Copy code",
+      "copied": "Code copied",
+      "mailSent": "A copy of your tracking code was also sent to {email}.",
+      "mailFailed": "The confirmation email could not be delivered right now, but your tracking code is active and saved. Please copy the code above.",
+      "trackCta": "Track Inquiry Status",
+      "newCta": "Submit another inquiry",
+      "backHome": "Back to Home"
+    }
+  },
+  "track": {
+    "title": "Track Inquiry",
+    "intro": "Enter your tracking code and the email address used when submitting your inquiry to view follow-up updates.",
+    "codeLabel": "Tracking code",
+    "codePlaceholder": "Example: INV-7V8N-K4BU-TU",
+    "emailLabel": "Sender email",
+    "emailPlaceholder": "name@example.com",
+    "submit": "Check status",
+    "pending": "Looking up…",
+    "privacyNote": "For privacy, details are shown only when both the tracking code and email match.",
+    "notFoundTitle": "Inquiry not found",
+    "notFoundBody": "The tracking code and email combination did not match or the record has been anonymized. Please check your entries and try again.",
+    "rateLimited": "Too many lookup attempts. Try again in {minutes} minutes.",
+    "invalidInput": "Enter a valid tracking code and email address.",
+    "genericError": "Unable to look up inquiry right now. Please try again.",
+    "resultTitle": "Inquiry Status",
+    "oppLabel": "Related opportunity",
+    "agencyLabel": "Assigned agency",
+    "unassigned": "Pending assignment",
+    "submittedAt": "Submitted on",
+    "timelineTitle": "Follow-up timeline",
+    "publicOnly": "Only official updates and replies for investors are displayed.",
+    "statuses": {
+      "NEW": "New",
+      "IN_PROGRESS": "In Progress",
+      "REPLIED": "Replied",
+      "DONE": "Completed"
+    },
+    "events": {
+      "CREATED": "Inquiry received",
+      "STATUS_CHANGED": "Status updated",
+      "ASSIGNED": "Assigned to agency",
+      "REPLIED": "Reply from agency",
+      "NOTE": "Update"
+    },
+    "stepLabel": "Inquiry status progress",
+    "ctaInquiry": "Submit a new inquiry"
+  },
+  "legal": {
+    "draftBadge": "Draft Template — Team Review Needed",
+    "draftNotice": "The legal text on this page is an initial draft for an academic simulation (fictional Regency ABC) and must be reviewed by the team or legal counsel before real-world use.",
+    "updatedAt": "Document version: 2026-1",
+    "privacy": {
+      "title": "Privacy Policy",
+      "intro": "INVESTYUK respects and protects the personal data of visitors and prospective investors in line with Law No. 27 of 2022 on Personal Data Protection (UU PDP).",
+      "sections": {
+        "data": {
+          "title": "1. Data We Collect",
+          "body": "We apply data minimization. When submitting an inquiry, only your name, email, and message are required. Phone and organization are optional. For registered accounts, we store your name, email, and hashed password (bcrypt). Search logs are stored anonymously."
+        },
+        "purpose": {
+          "title": "2. Purpose & Legal Basis",
+          "body": "Data is used solely to follow up on investment inquiries, deliver tracking codes and replies, manage user accounts, and protect system security (rate limiting and audit logs with hashed IPs). Processing is based on your explicit consent."
+        },
+        "protection": {
+          "title": "3. Security & Access Control",
+          "body": "Investor contact details are masked in internal lists. Revealing full contact details is explicitly logged in the audit trail. Agency staff can only access inquiries related to their assigned sectors."
+        },
+        "retention": {
+          "title": "4. Retention",
+          "body": "Inquiry data is retained as long as needed for information follow-up and aggregate academic reporting, unless the data subject requests deletion or anonymization earlier."
+        },
+        "rights": {
+          "title": "5. Data Subject Rights",
+          "body": "You may request access, correction, or deletion/anonymization of your personal data. Use the form below to submit a deletion or anonymization request."
+        }
+      },
+      "deletion": {
+        "title": "Request Data Deletion / Anonymization",
+        "intro": "Enter the email associated with your inquiry or account. Administrators will review and anonymize your personal data.",
+        "emailLabel": "Registered email",
+        "emailPlaceholder": "name@example.com",
+        "codeLabel": "Specific tracking code",
+        "codeOptional": "(optional)",
+        "codePlaceholder": "Example: INV-7V8N-K4BU-TU",
+        "submit": "Submit Request",
+        "pending": "Submitting request…",
+        "successTitle": "Request recorded",
+        "successBody": "If any personal data matches this email address, your request will be reviewed and processed by an administrator. We do not disclose whether an email exists to protect privacy.",
+        "errorInvalid": "Enter a valid email address.",
+        "errorRateLimited": "Too many requests. Try again in {minutes} minutes.",
+        "errorGeneric": "Unable to save your request right now. Please try again."
+      }
+    },
+    "terms": {
+      "title": "Terms of Use",
+      "intro": "By accessing and using the INVESTYUK portal, you understand and agree to the following terms.",
+      "sections": {
+        "purpose": {
+          "title": "1. Informative & Educational Service",
+          "body": "INVESTYUK is a web-based regional investment information system built for an academic simulation. It does not process financial transactions, payments, or binding investment contracts."
+        },
+        "ai": {
+          "title": "2. Smart Features (AI)",
+          "body": "Smart search, recommendations, and clustering help users explore available information. All investment values, ROI estimates, and payback periods are estimates. INVESTYUK does not use AI to make investment decisions or provide financial advice."
+        },
+        "fictional": {
+          "title": "3. Academic Simulation Data",
+          "body": "Regency ABC, agencies, districts, projects, figures, articles, and sample contacts on this site are fictional and created for an Informatics Project Management course."
+        },
+        "conduct": {
+          "title": "4. Acceptable Use",
+          "body": "Users must not send spam, abuse inquiry forms, attempt unauthorized access to accounts or data, or disrupt system availability."
+        },
+        "contact": {
+          "title": "5. Contact",
+          "body": "For questions about this portal or these terms, contact Diskominfo Regency ABC (simulation) at info@investyuk.test or submit an inquiry."
+        }
+      },
+      "ctaPrivacy": "Read Privacy Policy",
+      "ctaInquiry": "Submit Inquiry"
+    }
+  }
+}

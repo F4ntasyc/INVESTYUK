@@ -1,0 +1,166 @@
+{
+  "inquiry": {
+    "title": "Ajukan Inquiry Investasi",
+    "intro": "Sampaikan pertanyaan atau minat investasi Anda kepada Pemerintah Kabupaten ABC. Anda tidak perlu membuat akun; kami akan mengirimkan kode tracking untuk memantau tindak lanjut.",
+    "selectedLabel": "Peluang yang diminati",
+    "changeOpp": "Pilih peluang lain",
+    "noOpp": "Pertanyaan umum (tanpa peluang tertentu)",
+    "agencyNote": "Inquiry ini akan disarankan ke {agency}.",
+    "name": "Nama lengkap",
+    "namePlaceholder": "Mis. Budi Santoso",
+    "email": "Email",
+    "emailPlaceholder": "nama@contoh.com",
+    "emailHint": "Digunakan untuk mengirim kode tracking dan memverifikasi saat melacak status.",
+    "phone": "Nomor telepon / WhatsApp",
+    "phoneOptional": "(opsional)",
+    "organization": "Perusahaan / organisasi",
+    "organizationOptional": "(opsional)",
+    "message": "Pesan / pertanyaan",
+    "messagePlaceholder": "Tuliskan hal yang ingin Anda ketahui (lokasi, perizinan, skema kerja sama, jadwal kunjungan, dll.)",
+    "messageHint": "Minimal 10 karakter, maksimal 2.000 karakter.",
+    "consentPrefix": "Saya menyetujui pengolahan data pribadi ini untuk keperluan tindak lanjut inquiry sesuai",
+    "consentLink": "Kebijakan Privasi",
+    "submit": "Kirim Inquiry",
+    "pending": "Mengirim inquiry…",
+    "privacyNote": "Kami hanya meminta data seperlunya. Data Anda dilindungi dan tidak dipublikasikan.",
+    "disclaimer": "Informasi yang diberikan bersifat informatif dan edukatif, bukan nasihat investasi atau perjanjian transaksi.",
+    "errorSummary": "Periksa kembali kolom yang ditandai:",
+    "errors": {
+      "name": "Nama wajib diisi (2–120 karakter).",
+      "email": "Masukkan alamat email yang valid.",
+      "phone": "Nomor telepon maksimal 30 karakter.",
+      "organization": "Nama organisasi maksimal 150 karakter.",
+      "message": "Pesan wajib diisi (10–2.000 karakter).",
+      "consent": "Anda wajib menyetujui Kebijakan Privasi sebelum mengirim inquiry.",
+      "rateLimited": "Terlalu banyak pengiriman inquiry. Coba lagi dalam {minutes} menit.",
+      "captcha": "Verifikasi keamanan gagal. Muat ulang halaman lalu coba kembali.",
+      "spam": "Pengiriman tidak dapat diproses. Mohon isi formulir secara wajar lalu coba lagi.",
+      "generic": "Terjadi kendala saat menyimpan inquiry. Silakan coba lagi."
+    },
+    "success": {
+      "title": "Inquiry berhasil dikirim",
+      "body": "Simpan kode tracking berikut untuk memantau status dan balasan dari tim dinas terkait.",
+      "codeLabel": "Kode Tracking",
+      "copy": "Salin kode",
+      "copied": "Kode tersalin",
+      "mailSent": "Salinan kode tracking juga telah dikirim ke {email}.",
+      "mailFailed": "Email konfirmasi belum terkirim saat ini, namun kode tracking Anda tetap tersimpan dan aktif. Harap catat kode di atas.",
+      "trackCta": "Lacak Status Inquiry",
+      "newCta": "Ajukan inquiry lain",
+      "backHome": "Kembali ke Beranda"
+    }
+  },
+  "track": {
+    "title": "Lacak Inquiry",
+    "intro": "Masukkan kode tracking beserta alamat email yang digunakan saat mengirim inquiry untuk melihat perkembangan tindak lanjut.",
+    "codeLabel": "Kode tracking",
+    "codePlaceholder": "Contoh: INV-7V8N-K4BU-TU",
+    "emailLabel": "Email pengirim",
+    "emailPlaceholder": "nama@contoh.com",
+    "submit": "Lacak status",
+    "pending": "Mencari data…",
+    "privacyNote": "Demi keamanan, detail hanya ditampilkan bila kode tracking dan email cocok persis.",
+    "notFoundTitle": "Inquiry tidak ditemukan",
+    "notFoundBody": "Kombinasi kode tracking dan email tidak cocok atau data telah dianonimkan. Periksa kembali penulisan kode dan email Anda.",
+    "rateLimited": "Terlalu banyak percobaan pelacakan. Silakan coba lagi dalam {minutes} menit.",
+    "invalidInput": "Masukkan kode tracking dan alamat email yang valid.",
+    "genericError": "Terjadi kendala saat melacak inquiry. Silakan coba lagi.",
+    "resultTitle": "Status Inquiry",
+    "oppLabel": "Peluang terkait",
+    "agencyLabel": "Dinas pembina",
+    "unassigned": "Menunggu penugasan",
+    "submittedAt": "Diajukan pada",
+    "timelineTitle": "Linimasa tindak lanjut",
+    "publicOnly": "Hanya pembaruan dan balasan resmi untuk investor yang ditampilkan.",
+    "statuses": {
+      "NEW": "Baru",
+      "IN_PROGRESS": "Diproses",
+      "REPLIED": "Dibalas",
+      "DONE": "Selesai"
+    },
+    "events": {
+      "CREATED": "Inquiry diterima sistem",
+      "STATUS_CHANGED": "Status diperbarui",
+      "ASSIGNED": "Ditugaskan ke dinas terkait",
+      "REPLIED": "Balasan dari dinas",
+      "NOTE": "Pembaruan"
+    },
+    "stepLabel": "Tahap status inquiry",
+    "ctaInquiry": "Ajukan inquiry baru"
+  },
+  "legal": {
+    "draftBadge": "Draf Template — Perlu Tinjauan Tim",
+    "draftNotice": "Teks hukum di halaman ini adalah draf awal untuk simulasi proyek akademik (Kabupaten ABC fiktif) dan wajib ditinjau kembali oleh tim/penasihat hukum sebelum digunakan secara nyata.",
+    "updatedAt": "Versi dokumen: 2026-1",
+    "privacy": {
+      "title": "Kebijakan Privasi",
+      "intro": "INVESTYUK menghormati dan melindungi data pribadi pengunjung serta calon investor sesuai prinsip Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP).",
+      "sections": {
+        "data": {
+          "title": "1. Data yang Kami Kumpulkan",
+          "body": "Kami menerapkan prinsip minimisasi data. Saat mengajukan inquiry, kami hanya mewajibkan nama, alamat email, dan pesan. Nomor telepon dan nama organisasi bersifat opsional. Untuk akun terdaftar, kami menyimpan nama, email, dan kata sandi terenkripsi (hash bcrypt). Log pencarian disimpan secara anonim tanpa mengidentifikasi pengguna."
+        },
+        "purpose": {
+          "title": "2. Tujuan & Dasar Pemrosesan",
+          "body": "Data digunakan semata-mata untuk menindaklanjuti pertanyaan investasi, mengirimkan kode tracking dan balasan, mengelola akun pengguna, serta menjaga keamanan sistem (rate limit dan audit log dengan IP ter-hash). Dasar pemrosesan adalah persetujuan eksplisit yang Anda berikan saat mengirim formulir."
+        },
+        "protection": {
+          "title": "3. Keamanan & Pembatasan Akses",
+          "body": "Kontak investor disamarkan (masking) pada daftar pengelolaan internal. Pembukaan kontak lengkap oleh petugas dinas/admin dicatat di audit log. Staf dinas hanya dapat mengakses inquiry yang berkaitan dengan sektor binaannya."
+        },
+        "retention": {
+          "title": "4. Masa Simpan",
+          "body": "Data inquiry disimpan selama diperlukan untuk tindak lanjut layanan informasi dan pelaporan agregat akademik, kecuali pemilik data mengajukan permintaan penghapusan atau anonimisasi lebih awal."
+        },
+        "rights": {
+          "title": "5. Hak Subjek Data",
+          "body": "Anda berhak meminta akses, koreksi, atau penghapusan/anonimisasi data pribadi Anda. Gunakan formulir di bawah ini untuk mengajukan permintaan penghapusan atau anonimisasi data."
+        }
+      },
+      "deletion": {
+        "title": "Ajukan Penghapusan / Anonimisasi Data",
+        "intro": "Masukkan email yang terkait dengan inquiry atau akun Anda. Tim admin akan memverifikasi dan memproses anonimisasi data pribadi Anda.",
+        "emailLabel": "Email terdaftar",
+        "emailPlaceholder": "nama@contoh.com",
+        "codeLabel": "Kode tracking tertentu",
+        "codeOptional": "(opsional)",
+        "codePlaceholder": "Contoh: INV-7V8N-K4BU-TU",
+        "submit": "Ajukan Permintaan",
+        "pending": "Mengirim permintaan…",
+        "successTitle": "Permintaan telah dicatat",
+        "successBody": "Apabila terdapat data pribadi yang terkait dengan email tersebut, permintaan Anda akan ditinjau dan diproses oleh admin. Kami tidak menampilkan status keberadaan email untuk menjaga privasi Anda.",
+        "errorInvalid": "Masukkan alamat email yang valid.",
+        "errorRateLimited": "Terlalu banyak permintaan. Coba lagi dalam {minutes} menit.",
+        "errorGeneric": "Permintaan belum bisa disimpan. Silakan coba lagi."
+      }
+    },
+    "terms": {
+      "title": "Syarat Penggunaan",
+      "intro": "Dengan mengakses dan menggunakan portal INVESTYUK, Anda memahami dan menyetujui ketentuan penggunaan berikut.",
+      "sections": {
+        "purpose": {
+          "title": "1. Sifat Layanan Informatif & Edukatif",
+          "body": "INVESTYUK adalah sistem informasi peluang investasi daerah berbasis web untuk keperluan simulasi akademik. Portal ini tidak memfasilitasi transaksi keuangan, pembayaran, maupun penandatanganan kontrak investasi secara langsung."
+        },
+        "ai": {
+          "title": "2. Penggunaan Fitur Sistem Cerdas (AI)",
+          "body": "Fitur pencarian cerdas, rekomendasi, dan pengelompokan peluang disediakan untuk membantu eksplorasi informasi berdasarkan data yang tersedia. Seluruh nilai investasi, estimasi ROI, dan balik modal bersifat estimasi. INVESTYUK tidak menggunakan AI untuk mengambil keputusan investasi atau memberikan nasihat keuangan."
+        },
+        "fictional": {
+          "title": "3. Data Simulasi Akademik",
+          "body": "Kabupaten ABC, nama dinas, kecamatan, proyek, angka keuangan, artikel, dan kontak contoh pada situs ini bersifat fiktif dan disusun untuk kebutuhan tugas besar Manajemen Proyek Program Studi S1 Informatika."
+        },
+        "conduct": {
+          "title": "4. Penggunaan yang Wajar",
+          "body": "Pengguna dilarang mengirim spam, menyalahgunakan formulir inquiry, mencoba mengakses akun atau data pihak lain tanpa izin, maupun mengganggu ketersediaan sistem."
+        },
+        "contact": {
+          "title": "5. Kontak Pengelola",
+          "body": "Untuk pertanyaan terkait portal atau ketentuan ini, hubungi Diskominfo Kabupaten ABC (simulasi) melalui email info@investyuk.test atau ajukan melalui halaman Inquiry."
+        }
+      },
+      "ctaPrivacy": "Baca Kebijakan Privasi",
+      "ctaInquiry": "Ajukan Inquiry"
+    }
+  }
+}
