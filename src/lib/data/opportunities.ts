@@ -16,7 +16,7 @@ import {
 } from "@/lib/recommend/score";
 import { getSearchDictionary } from "@/lib/search/dictionary";
 import { applyIgnore, type KeyedDetectedToken } from "@/lib/search/apply-ignore";
-import { parseSearchQuery } from "@/lib/search/parse-query";
+import { parseSearchQuery, type Correction } from "@/lib/search/parse-query";
 import { keywordTokens, scoreRelevance } from "@/lib/search/relevance";
 import { toSectorColor, type SectorColor } from "@/lib/sector-colors";
 
@@ -74,6 +74,8 @@ export type OpportunitySearchParams = {
   includeMarkers?: boolean;
   /** Kunci token terdeteksi yang diabaikan pengguna: "sektor:<slug>", "kecamatan:<slug>", "min", "maks". */
   ignore?: string[];
+  /** true = cari persis seperti yang diketik, tanpa koreksi typo (FR-AI-02). */
+  exact?: boolean;
 };
 
 export type OpportunitySearchResult = {
@@ -84,7 +86,15 @@ export type OpportunitySearchResult = {
   totalPages: number;
   markers: OpportunityMarkerData[];
   /** Hasil penguraian kueri (FR-AI-01); hanya ada bila `q` tidak kosong. */
-  search?: { detected: KeyedDetectedToken[]; residual: string; relaxed: boolean };
+  search?: {
+    detected: KeyedDetectedToken[];
+    residual: string;
+    relaxed: boolean;
+    /** Koreksi typo yang diterapkan; hanya ada bila tidak kosong. */
+    corrections?: Correction[];
+    /** true bila koreksi typo dimatikan (pencarian persis). */
+    exact?: boolean;
+  };
 };
 
 const cardInclude = {
@@ -199,7 +209,10 @@ export async function queryOpportunities(
   // untuk batas nilai; sektor/kecamatan digabung.
   // Token yang dihapus pengguna (parameter "abaikan") dibuang lebih dulu.
   const parsed = q
-    ? applyIgnore(parseSearchQuery(q, await getSearchDictionary()), params.ignore ?? [])
+    ? applyIgnore(
+        parseSearchQuery(q, await getSearchDictionary(), { fuzzy: !params.exact }),
+        params.ignore ?? [],
+      )
     : null;
   const residual = parsed?.residual ?? "";
   const sectors = Array.from(new Set([...explicitSectors, ...(parsed?.sectors ?? [])]));
@@ -338,7 +351,17 @@ export async function queryOpportunities(
       sector: en ? m.sector.nameEn : m.sector.nameId,
       value: formatRupiah(m.investmentValue, locale),
     })),
-    ...(parsed ? { search: { detected: parsed.detected, residual, relaxed } } : {}),
+    ...(parsed
+      ? {
+          search: {
+            detected: parsed.detected,
+            residual,
+            relaxed,
+            ...(parsed.corrections ? { corrections: parsed.corrections } : {}),
+            ...(params.exact ? { exact: true } : {}),
+          },
+        }
+      : {}),
   };
 }
 

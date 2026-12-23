@@ -4,11 +4,23 @@
 //
 // Contoh: "lahan perikanan di bawah 500 juta"
 //   → sectors ["perikanan"], maxJuta 500, residual "lahan".
+//
+// Tahan typo (FR-AI-02): kata yang salah ketik dicocokkan ke kamus/kosakata
+// memakai jarak edit dengan batas konservatif (lihat ./edit-distance.ts).
+// Nonaktif dengan opts.fuzzy = false.
+
+import { COMMON_WORDS } from "./common-words";
+import { editDistance, fuzzyThreshold } from "./edit-distance";
 
 export type SearchDictionary = {
   /** Nama id/en + sinonim, sudah digabung oleh pemanggil. */
   sectors: { slug: string; names: string[] }[];
   districts: { slug: string; names: string[] }[];
+  /**
+   * Kata nyata dari judul/ringkasan peluang (huruf kecil, tanpa diakritik).
+   * Dipakai sebagai pengaman (kata nyata tidak dikoreksi) dan sasaran koreksi kata kunci.
+   */
+  vocabulary?: string[];
 };
 
 export type DetectedToken = {
@@ -16,6 +28,15 @@ export type DetectedToken = {
   value: string | number;
   /** Potongan kueri (sesudah dinormalisasi: huruf kecil, spasi rapat). */
   text: string;
+  /** Ada bila token ini hasil koreksi typo; `to` = frasa kamus yang dicocokkan. */
+  corrected?: { to: string };
+};
+
+export type Correction = {
+  /** Teks ketikan (sesudah dinormalisasi). */
+  from: string;
+  to: string;
+  kind: "sector" | "district" | "keyword";
 };
 
 export type ParsedQuery = {
@@ -25,6 +46,13 @@ export type ParsedQuery = {
   maxJuta?: number;
   residual: string;
   detected: DetectedToken[];
+  /** Hanya ada bila ada koreksi typo (tidak pernah berupa larik kosong). */
+  corrections?: Correction[];
+};
+
+export type ParseOptions = {
+  /** Koreksi typo; default true. false = perilaku persis seperti sebelum koreksi typo. */
+  fuzzy?: boolean;
 };
 
 // ---------------------------------------------------------------------------
@@ -280,15 +308,126 @@ function emptyResult(): ParsedQuery {
   return { sectors: [], districts: [], residual: "", detected: [] };
 }
 
-export function parseSearchQuery(raw: string, dict: SearchDictionary): ParsedQuery {
+export function parseSearchQuery(
+  raw: string,
+  dict: SearchDictionary,
+  opts?: ParseOptions,
+): ParsedQuery {
   try {
-    return parseInner(typeof raw === "string" ? raw : "", dict);
+    return parseInner(typeof raw === "string" ? raw : "", dict, opts?.fuzzy !== false);
   } catch {
     return emptyResult();
   }
 }
 
-function parseInner(raw: string, dict: SearchDictionary): ParsedQuery {
+// ---------------------------------------------------------------------------
+// Koreksi typo
+// ---------------------------------------------------------------------------
+
+/** Token yang tidak boleh ikut dalam jendela koreksi kamus. */
+const FUZZY_BLOCKED = new Set<string>([
+  ...STOPWORDS,
+  ...Object.keys(UNITS),
+  ...[...MAX_INDICATORS, ...MIN_INDICATORS].flatMap((p) => p.split(" ")),
+  ...RANGE_OPENERS,
+  ...RANGE_CONNECTORS_AFTER_OPENER,
+  ...DISTRICT_PREFIXES,
+  "rp",
+]);
+
+const LETTERS_ONLY_RE = /^[a-z]+$/;
+
+/**
+ * Frasa kamus (sektor/kecamatan/sinonim) yang lebih pendek dari ini hanya cocok
+ * persis. Kata pendek terlalu mudah "tertarik" ke kata nyata lain yang berjarak
+ * satu huruf: 5 huruf ("pasir" → "pasar", "utang" → "udang", "motel" → "hotel")
+ * dan juga kata umum 6 huruf ("tampak" → "tambak", "report" → "resort").
+ */
+const PHRASE_FUZZY_MIN_LETTERS = 7;
+
+function letterCount(words: string[]): number {
+  return words.reduce((n, w) => n + w.length, 0);
+}
+
+/**
+ * Cari frasa kamus terdekat untuk jendela token mulai posisi `i`.
+ * Mengembalikan null bila tidak ada kandidat, atau bila kandidat terbaik
+ * seri antara (type, slug) yang berbeda.
+ */
+function fuzzyPhraseAt(
+  tokens: string[],
+  i: number,
+  used: boolean[],
+  phrases: Phrase[],
+  vocabulary: Set<string>,
+): { phrase: Phrase; end: number } | null {
+  let best: { phrase: Phrase; end: number; dist: number } | null = null;
+  let tie = false;
+
+  for (const p of phrases) {
+    const n = p.words.length;
+    const end = i + n;
+    if (end > tokens.length) continue;
+    const window = tokens.slice(i, end);
+    let ok = true;
+    for (let k = 0; k < n; k++) {
+      const w = window[k];
+      if (used[i + k] || FUZZY_BLOCKED.has(w) || !LETTERS_ONLY_RE.test(w)) {
+        ok = false;
+        break;
+      }
+    }
+    if (!ok || letterCount(window) < 5) continue;
+    // Pengaman: satu kata yang memang ada di kosakata adalah kata nyata.
+    // Kata umum bahasa Indonesia ("tampak", "pasir") juga kata nyata.
+    if (n === 1 && (vocabulary.has(window[0]) || COMMON_WORDS.has(window[0]))) continue;
+
+    const phraseLetters = letterCount(p.words);
+    const max = phraseLetters < PHRASE_FUZZY_MIN_LETTERS ? 0 : fuzzyThreshold(phraseLetters);
+    if (max === 0) continue;
+    const dist = editDistance(window.join(" "), p.words.join(" "), max);
+    if (dist > max || dist === 0) continue;
+
+    if (!best || dist < best.dist) {
+      best = { phrase: p, end, dist };
+      tie = false;
+    } else if (
+      dist === best.dist &&
+      (p.type !== best.phrase.type || p.slug !== best.phrase.slug)
+    ) {
+      tie = true;
+    }
+  }
+  return best && !tie ? { phrase: best.phrase, end: best.end } : null;
+}
+
+/** Kata kosakata terdekat yang unik untuk satu kata kunci, atau null. */
+function fuzzyKeyword(token: string, vocabulary: string[], vocabSet: Set<string>): string | null {
+  if (token.length < 5 || !LETTERS_ONLY_RE.test(token) || vocabSet.has(token)) return null;
+  // Kata umum bahasa Indonesia tidak dikoreksi ke kata kosakata listing.
+  if (COMMON_WORDS.has(token)) return null;
+  // Potongan dari kata nyata (mis. "budi" dari "budidaya") tidak dikoreksi.
+  if (vocabulary.some((v) => v.includes(token))) return null;
+  const max = fuzzyThreshold(token.length);
+  let best: string | null = null;
+  let bestDist = max + 1;
+  let tie = false;
+  for (const v of vocabulary) {
+    if (Math.abs(v.length - token.length) > max) continue;
+    const d = editDistance(token, v, max);
+    if (d > max) continue;
+    if (d < bestDist) {
+      best = v;
+      bestDist = d;
+      tie = false;
+    } else if (d === bestDist && v !== best) {
+      tie = true;
+    }
+  }
+  return best && !tie ? best : null;
+}
+
+function parseInner(raw: string, dict: SearchDictionary, fuzzy: boolean): ParsedQuery {
   const tokens = tokenize(raw);
   if (tokens.length === 0) return emptyResult();
 
@@ -352,6 +491,28 @@ function parseInner(raw: string, dict: SearchDictionary): ParsedQuery {
   const phrases = buildPhrases(dict);
   const sectors: string[] = [];
   const districts: string[] = [];
+  const corrections: Correction[] = [];
+  const vocabulary = fuzzy && Array.isArray(dict?.vocabulary) ? dict.vocabulary : [];
+  const vocabSet = new Set(vocabulary);
+
+  const accept = (hit: Phrase, i: number, end: number, correctedTo?: string) => {
+    let start = i;
+    if (hit.type === "district") {
+      if (start > 0 && !used[start - 1] && DISTRICT_PREFIXES.has(tokens[start - 1])) start--;
+      if (!districts.includes(hit.slug)) districts.push(hit.slug);
+    } else if (!sectors.includes(hit.slug)) {
+      sectors.push(hit.slug);
+    }
+    const token: DetectedToken = { type: hit.type, value: hit.slug, text: spanText(start, end) };
+    if (correctedTo !== undefined) {
+      token.corrected = { to: correctedTo };
+      corrections.push({ from: spanText(i, end), to: correctedTo, kind: hit.type });
+    }
+    detected.push({ at: start, token });
+    mark(start, end);
+  };
+
+  // 2a) Kecocokan persis.
   for (let i = 0; i < tokens.length; i++) {
     if (used[i]) continue;
     const hit = phrases.find((p) => {
@@ -362,24 +523,34 @@ function parseInner(raw: string, dict: SearchDictionary): ParsedQuery {
       return true;
     });
     if (!hit) continue;
-    let start = i;
     const end = i + hit.words.length;
-    if (hit.type === "district") {
-      if (start > 0 && !used[start - 1] && DISTRICT_PREFIXES.has(tokens[start - 1])) start--;
-      if (!districts.includes(hit.slug)) districts.push(hit.slug);
-    } else if (!sectors.includes(hit.slug)) {
-      sectors.push(hit.slug);
-    }
-    detected.push({ at: start, token: { type: hit.type, value: hit.slug, text: spanText(start, end) } });
-    mark(start, end);
+    accept(hit, i, end);
     i = end - 1;
   }
 
-  // 3) Sisa kata = residual (tanpa kata bantu).
-  const residual = tokens
-    .filter((t, k) => !used[k] && !STOPWORDS.has(t) && t !== "-")
-    .join(" ")
-    .trim();
+  // 2b) Koreksi typo atas posisi yang tidak punya kecocokan persis. Dijalankan
+  // sesudah 2a agar jendela fuzzy tidak "mencuri" kata yang cocok persis.
+  if (fuzzy) {
+    for (let i = 0; i < tokens.length; i++) {
+      if (used[i]) continue;
+      const hit = fuzzyPhraseAt(tokens, i, used, phrases, vocabSet);
+      if (!hit) continue;
+      accept(hit.phrase, i, hit.end, hit.phrase.words.join(" "));
+      i = hit.end - 1;
+    }
+  }
+
+  // 3) Sisa kata = residual (tanpa kata bantu), dengan koreksi kata kunci dari kosakata.
+  const residualTokens = tokens.filter((t, k) => !used[k] && !STOPWORDS.has(t) && t !== "-");
+  if (vocabulary.length > 0) {
+    for (let k = 0; k < residualTokens.length; k++) {
+      const to = fuzzyKeyword(residualTokens[k], vocabulary, vocabSet);
+      if (to === null) continue;
+      corrections.push({ from: residualTokens[k], to, kind: "keyword" });
+      residualTokens[k] = to;
+    }
+  }
+  const residual = residualTokens.join(" ").trim();
 
   const result: ParsedQuery = {
     sectors,
@@ -389,5 +560,6 @@ function parseInner(raw: string, dict: SearchDictionary): ParsedQuery {
   };
   if (minJuta !== undefined) result.minJuta = minJuta;
   if (maxJuta !== undefined) result.maxJuta = maxJuta;
+  if (corrections.length > 0) result.corrections = corrections;
   return result;
 }

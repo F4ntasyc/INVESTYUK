@@ -4,6 +4,11 @@
     "detectedAria": "Remove filter detected from your sentence: {label}",
     "relevanceLabel": "Relevance",
     "relevanceAria": "Relevance {score} out of 100",
-    "relaxedNote": "No opportunities contain the keywords {words}, so results with the same filters but without those keywords are shown."
+    "relaxedNote": "No opportunities contain the keywords {words}, so results with the same filters but without those keywords are shown.",
+    "correctedNote": "Showing results for {to} (not {from}).",
+    "correctedJoin": ", ",
+    "exactLink": "Search exactly as typed",
+    "exactActive": "Exact search is on: words are not auto-corrected.",
+    "exactBack": "Turn on auto-correction"
   }
 }

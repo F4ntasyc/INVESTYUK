@@ -35,6 +35,8 @@ type Props = {
     view: "list" | "peta";
     /** Kunci chip terdeteksi yang diabaikan (parameter URL "abaikan"). */
     ignore?: string[];
+    /** Pencarian persis aktif (parameter URL "persis=1"). */
+    exact?: boolean;
   };
 };
 
@@ -62,6 +64,7 @@ function FilterFormContent({
             <input key={`ha-${k}`} type="hidden" name="abaikan" value={k} />
           ))
         : null}
+      {current.q && current.exact ? <input type="hidden" name="persis" value="1" /> : null}
       {current.sort !== "relevan" ? (
         <input type="hidden" name="urut" value={current.sort} />
       ) : null}

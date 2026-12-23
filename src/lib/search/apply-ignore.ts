@@ -29,6 +29,8 @@ export function applyIgnore(parsed: ParsedQuery, ignore: string[]): IgnoredParse
   const ignored = new Set((Array.isArray(ignore) ? ignore : []).filter((k) => typeof k === "string"));
   const restored: string[] = [];
   const detected: KeyedDetectedToken[] = [];
+  /** Teks ketikan token terkoreksi yang diabaikan; koreksinya ikut dibuang. */
+  const droppedCorrections = new Set<string>();
 
   for (const token of parsed.detected) {
     const key = detectedKey(token);
@@ -37,9 +39,13 @@ export function applyIgnore(parsed: ParsedQuery, ignore: string[]): IgnoredParse
       continue;
     }
     // Teks sektor/kecamatan dikembalikan ke residual agar tetap dicari sebagai
-    // kata kunci; teks min/maks dibuang.
+    // kata kunci (teks ketikan asli, tidak dikoreksi ulang); teks min/maks dibuang.
     if (token.type === "sector") restored.push(token.text);
     else if (token.type === "district") restored.push(token.text.replace(DISTRICT_PREFIX_RE, ""));
+    if (token.corrected && (token.type === "sector" || token.type === "district")) {
+      droppedCorrections.add(token.text);
+      droppedCorrections.add(token.text.replace(DISTRICT_PREFIX_RE, ""));
+    }
   }
 
   const result: IgnoredParsedQuery = {
@@ -50,5 +56,9 @@ export function applyIgnore(parsed: ParsedQuery, ignore: string[]): IgnoredParse
   };
   if (parsed.minJuta !== undefined && !ignored.has("min")) result.minJuta = parsed.minJuta;
   if (parsed.maxJuta !== undefined && !ignored.has("maks")) result.maxJuta = parsed.maxJuta;
+  const corrections = (parsed.corrections ?? []).filter(
+    (c) => c.kind === "keyword" || !droppedCorrections.has(c.from),
+  );
+  if (corrections.length > 0) result.corrections = corrections.map((c) => ({ ...c }));
   return result;
 }

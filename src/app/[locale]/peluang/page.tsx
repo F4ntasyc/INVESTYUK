@@ -84,6 +84,8 @@ export default async function PeluangPage({
   const selectedDistricts = toArray(sp.kecamatan);
   // Kunci token terdeteksi yang dihapus pengguna (chip "terdeteksi"); hanya berarti bila ada q.
   const ignore = q ? toArray(sp.abaikan) : [];
+  // "persis=1": cari persis seperti yang diketik, tanpa koreksi typo (FR-AI-02).
+  const exact = q !== "" && sp.persis === "1";
   const budgetRaw = typeof sp.modal === "string" ? sp.modal : undefined;
   const budget = VALID_BUDGETS.find((b) => b === budgetRaw);
   const minRaw = typeof sp.min === "string" && sp.min !== "" ? Number(sp.min) : undefined;
@@ -120,6 +122,7 @@ export default async function PeluangPage({
       pageSize: 12,
       includeMarkers: view === "peta",
       ignore,
+      exact,
     })),
   ]);
 
@@ -128,9 +131,15 @@ export default async function PeluangPage({
     after(() =>
       logSearch({
         queryText: q,
+        // Kata ketikan asli dari token terkoreksi TIDAK disimpan (bisa memuat data
+        // pribadi): teks token diganti hasil koreksinya, dan hanya "to" yang dicatat.
         parsedFilters: {
-          detected: results.search?.detected ?? [],
+          detected: (results.search?.detected ?? []).map((d) =>
+            d.corrected ? { ...d, text: d.corrected.to } : d,
+          ),
           relaxed: results.search?.relaxed ?? false,
+          corrected: results.search?.corrections?.length ?? 0,
+          correctedTo: (results.search?.corrections ?? []).map((c) => c.to),
         },
         resultCount: results.total,
         locale,
@@ -150,6 +159,7 @@ export default async function PeluangPage({
     urut: sort !== "relevan" ? sort : undefined,
     tampilan: view === "peta" ? "peta" : undefined,
     abaikan: ignore.length ? ignore : undefined,
+    persis: exact ? "1" : undefined,
   };
 
   const sectorLabel = new Map(options.sectors.map((s) => [s.value, s.label]));
@@ -171,7 +181,7 @@ export default async function PeluangPage({
     chips.push({
       key: "q",
       label: `“${q}”`,
-      hrefQuery: buildQuery(baseQuery, { q: undefined, abaikan: undefined }),
+      hrefQuery: buildQuery(baseQuery, { q: undefined, abaikan: undefined, persis: undefined }),
     });
   }
   for (const s of selectedSectors) {
@@ -244,6 +254,19 @@ export default async function PeluangPage({
       hrefQuery: buildQuery(baseQuery, { abaikan: [...ignore, token.key], hal: undefined }),
     });
   }
+  // Koreksi typo yang ditampilkan: sektor/kecamatan memakai label opsi, kata kunci
+  // memakai kata hasil koreksi.
+  const corrections = !exact ? (results.search?.corrections ?? []) : [];
+  const correctionTo = corrections.map((c) => {
+    if (c.kind === "keyword") return c.to;
+    const token = results.search?.detected.find(
+      (d) => d.type === c.kind && d.corrected?.to === c.to,
+    );
+    const slug = token ? String(token.value) : "";
+    const label = c.kind === "sector" ? sectorLabel.get(slug) : districtLabel.get(slug);
+    return label ?? c.to;
+  });
+  const correctionJoin = ta("correctedJoin");
   const relaxedWords = results.search?.relaxed
     ? keywordTokens(results.search.residual)
         .map((w) => `“${w}”`)
@@ -268,7 +291,7 @@ export default async function PeluangPage({
         {selectedDistricts.map((d) => (
           <input key={`hd-${d}`} type="hidden" name="kecamatan" value={d} />
         ))}
-        {/* "abaikan" sengaja tidak dibawa: kueri baru mereset pengabaian chip. */}
+        {/* "abaikan" & "persis" sengaja tidak dibawa: kueri baru mereset keduanya. */}
         {budget ? <input type="hidden" name="modal" value={budget} /> : null}
         {minJuta !== undefined ? <input type="hidden" name="min" value={String(minJuta)} /> : null}
         {maxJuta !== undefined ? <input type="hidden" name="maks" value={String(maxJuta)} /> : null}
@@ -312,6 +335,7 @@ export default async function PeluangPage({
             sort,
             view,
             ignore,
+            exact,
           }}
         />
 
@@ -409,6 +433,45 @@ export default async function PeluangPage({
                 {tl("resetFilters")}
               </Link>
             </div>
+          ) : null}
+
+          {corrections.length > 0 ? (
+            <div
+              role="status"
+              className="flex items-start gap-2.5 rounded-xl border border-blue/20 bg-tint-blue-soft px-4 py-3 text-sm text-navy"
+            >
+              <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-blue" />
+              <p>
+                {ta("correctedNote", {
+                  to: correctionTo.map((w) => `“${w}”`).join(correctionJoin),
+                  from: corrections.map((c) => `“${c.from}”`).join(correctionJoin),
+                })}{" "}
+                <Link
+                  href={{
+                    pathname: "/peluang",
+                    query: buildQuery(baseQuery, { persis: "1", hal: undefined }),
+                  }}
+                  className="font-semibold text-blue underline-offset-2 hover:underline"
+                >
+                  {ta("exactLink")}
+                </Link>
+              </p>
+            </div>
+          ) : null}
+
+          {exact ? (
+            <p role="status" className="text-xs text-text-2">
+              {ta("exactActive")}{" "}
+              <Link
+                href={{
+                  pathname: "/peluang",
+                  query: buildQuery(baseQuery, { persis: undefined, hal: undefined }),
+                }}
+                className="font-semibold text-blue underline-offset-2 hover:underline"
+              >
+                {ta("exactBack")}
+              </Link>
+            </p>
           ) : null}
 
           {results.search?.relaxed ? (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyIgnore } from "@/lib/search/apply-ignore";
-import type { ParsedQuery } from "@/lib/search/parse-query";
+import { parseSearchQuery, type ParsedQuery, type SearchDictionary } from "@/lib/search/parse-query";
 
 const parsed = (): ParsedQuery => ({
   sectors: ["perikanan", "industri"],
@@ -73,5 +73,37 @@ describe("applyIgnore", () => {
     applyIgnore(input, ["sektor:perikanan", "min", "kecamatan:gunung-damar"]);
     expect(input).toEqual(snapshot);
     expect(input.detected[0]).not.toHaveProperty("key");
+  });
+});
+
+describe("applyIgnore + koreksi typo", () => {
+  const dict: SearchDictionary = {
+    sectors: [{ slug: "perikanan", names: ["Perikanan", "ikan"] }],
+    districts: [{ slug: "gunung-damar", names: ["Gunung Damar"] }],
+    vocabulary: ["lahan", "pesisir"],
+  };
+
+  it("koreksi sektor ikut terbuang dan teks ketikan asli kembali ke residual", () => {
+    const parsed = parseSearchQuery("lahan perikanam pesisr", dict);
+    expect(parsed.corrections).toHaveLength(2);
+    const r = applyIgnore(parsed, ["sektor:perikanan"]);
+    expect(r.sectors).toEqual([]);
+    expect(r.residual).toBe("lahan pesisir perikanam");
+    expect(r.corrections).toEqual([{ from: "pesisr", to: "pesisir", kind: "keyword" }]);
+  });
+
+  it("koreksi kecamatan terbuang; awalan tidak ikut kembali; corrections hilang bila kosong", () => {
+    const parsed = parseSearchQuery("kecamatan ujung damar", dict);
+    expect(parsed.corrections).toHaveLength(1);
+    const r = applyIgnore(parsed, ["kecamatan:gunung-damar"]);
+    expect(r.districts).toEqual([]);
+    expect(r.residual).toBe("ujung damar");
+    expect(r).not.toHaveProperty("corrections");
+  });
+
+  it("token terkoreksi yang aktif tetap membawa corrected dan key", () => {
+    const r = applyIgnore(parseSearchQuery("perikanam", dict), []);
+    expect(r.detected[0]).toMatchObject({ key: "sektor:perikanan", corrected: { to: "perikanan" } });
+    expect(r.corrections).toEqual([{ from: "perikanam", to: "perikanan", kind: "sector" }]);
   });
 });
