@@ -55,7 +55,7 @@ export async function Hero() {
             "linear-gradient(180deg, rgb(11 37 69 / 0.20) 0%, rgb(11 37 69 / 0.10) 55%, rgb(11 37 69 / 0.42) 100%)",
           ].join(", "),
         }}
-      />s
+      />
 
       <div
         className={`${container} flex flex-col items-center pt-16 pb-28 text-center motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-700 sm:pt-20 lg:pt-24 lg:pb-36`}
