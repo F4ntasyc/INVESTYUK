@@ -1,0 +1,165 @@
+{
+  "content": {
+    "breadcrumb": {
+      "home": "Beranda",
+      "opportunities": "Peluang Investasi",
+      "sectors": "Sektor Unggulan",
+      "education": "Edukasi"
+    },
+    "save": {
+      "save": "Simpan",
+      "saved": "Tersimpan",
+      "added": "Peluang disimpan.",
+      "removed": "Dihapus dari daftar simpan.",
+      "guestNote": "Tersimpan di browser ini. Masuk untuk menyinkronkan ke akun.",
+      "error": "Gagal menyimpan peluang."
+    },
+    "detail": {
+      "aboutTitle": "Deskripsi Proyek",
+      "requirementsTitle": "Persyaratan & Dokumen",
+      "locationTitle": "Lokasi Proyek",
+      "agencyTitle": "Dinas Pembina",
+      "similarTitle": "Peluang Serupa",
+      "similarSubtitle": "Dipilih berdasarkan kemiripan skala modal, ROI, balik modal, dan sektor.",
+      "value": "Nilai investasi",
+      "roi": "Estimasi ROI / tahun",
+      "payback": "Estimasi balik modal",
+      "land": "Luas lahan",
+      "jobs": "Estimasi tenaga kerja",
+      "years": "{value} tahun",
+      "hectares": "{value} ha",
+      "people": "{value} orang",
+      "na": "—",
+      "cluster": "Kelompok {name}",
+      "inquiryCta": "Ajukan Inquiry",
+      "disclaimer": "Seluruh angka investasi, ROI, dan balik modal bersifat estimasi (data fiktif), bukan nasihat keuangan.",
+      "galleryLabel": "Galeri foto proyek",
+      "galleryThumb": "Lihat gambar {index}"
+    },
+    "sectors": {
+      "title": "Sektor Unggulan",
+      "intro": "Pelajari sektor-sektor strategis Kabupaten ABC beserta dinas pembina dan peluang investasi yang tersedia di masing-masing sektor.",
+      "count": "{count, plural, other {# peluang terbuka}}",
+      "explore": "Lihat sektor",
+      "agencyLabel": "Dinas pembina",
+      "opportunitiesTitle": "Peluang di Sektor {name}",
+      "empty": "Belum ada peluang yang dipublikasikan di sektor ini.",
+      "backAll": "Semua sektor"
+    },
+    "procedure": {
+      "title": "Prosedur & Persyaratan Investasi",
+      "intro": "Ikuti alur langkah di bawah ini untuk mengajukan minat hingga memulai realisasi investasi di Kabupaten ABC.",
+      "stepsTitle": "Alur Tahapan",
+      "stepLabel": "Langkah {num}",
+      "checklistTitle": "Checklist Dokumen Umum",
+      "checklistItems": [
+        "Identitas penanggung jawab / akta pendirian badan usaha (NIB melalui OSS)",
+        "Ringkasan proposal atau rencana usaha singkat",
+        "Gambaran kebutuhan lahan atau lokasi yang diminati",
+        "Surat pernyataan minat atau pertanyaan resmi melalui formulir Inquiry",
+        "Dokumen lingkungan / teknis sesuai jenis usaha (setelah koordinasi dengan dinas)"
+      ],
+      "faqTitle": "Pertanyaan yang Sering Diajukan",
+      "seeAllFaq": "Lihat semua FAQ",
+      "ctaTitle": "Siap memulai diskusi?",
+      "ctaBody": "Sampaikan pertanyaan Anda melalui formulir Inquiry tanpa perlu membuat akun.",
+      "ctaButton": "Ajukan Inquiry"
+    },
+    "faq": {
+      "title": "Pertanyaan Umum (FAQ)",
+      "intro": "Jawaban singkat mengenai informasi peluang, prosedur, inquiry, dan fitur Sistem Cerdas INVESTYUK.",
+      "searchPlaceholder": "Cari pertanyaan…",
+      "searchLabel": "Cari FAQ",
+      "empty": "Tidak ada pertanyaan yang cocok dengan pencarian Anda.",
+      "ctaTitle": "Belum menemukan jawaban?",
+      "ctaButton": "Hubungi lewat Inquiry"
+    },
+    "education": {
+      "title": "Edukasi Investasi",
+      "intro": "Artikel ringkas dan mudah dipahami untuk membantu calon investor mempelajari dasar investasi daerah, perizinan, analisis, dan manajemen risiko.",
+      "allCategories": "Semua kategori",
+      "categories": {
+        "dasar": "Dasar",
+        "perizinan": "Perizinan",
+        "analisis": "Analisis",
+        "kemitraan": "Kemitraan",
+        "risiko": "Risiko",
+        "daerah": "Daerah"
+      },
+      "readingTime": "{minutes} menit baca",
+      "readMore": "Baca artikel",
+      "empty": "Belum ada artikel pada kategori ini.",
+      "tocTitle": "Daftar isi",
+      "relatedTitle": "Artikel terkait",
+      "backList": "Kembali ke Edukasi",
+      "disclaimer": "Artikel ini bersifat edukatif dan bukan nasihat keuangan."
+    },
+    "potensi": {
+      "title": "Profil Potensi Investasi Kabupaten ABC",
+      "intro": "Gambaran umum keunggulan wilayah, sebaran kecamatan, dan sektor strategis yang siap dikembangkan bersama mitra usaha.",
+      "fictionalBadge": "Data Simulasi Akademik (Kabupaten ABC Fiktif)",
+      "statsTitle": "Ringkasan Angka Terkini",
+      "statOpps": "Peluang Terbuka",
+      "statSectors": "Sektor Unggulan",
+      "statDistricts": "Kecamatan",
+      "statInquiries": "Inquiry Masuk",
+      "zonesTitle": "Karakteristik Wilayah",
+      "zones": [
+        {
+          "title": "Wilayah Utara — Pegunungan",
+          "desc": "Sesuai untuk pertanian hortikultura, kopi, agrowisata, dan energi terbarukan skala kecil."
+        },
+        {
+          "title": "Wilayah Tengah — Kota & Dataran",
+          "desc": "Pusat perdagangan, jasa, industri pengolahan, dan ekosistem ekonomi kreatif."
+        },
+        {
+          "title": "Wilayah Selatan — Pesisir",
+          "desc": "Potensi perikanan budidaya, tambak, wisata bahari, dan logistik pesisir."
+        }
+      ],
+      "sectorsTitle": "Sektor Prioritas",
+      "ctaTitle": "Jelajahi proyek yang sesuai",
+      "ctaBrowse": "Lihat Peluang",
+      "ctaRecommend": "Coba Rekomendasi"
+    },
+    "about": {
+      "title": "Tentang INVESTYUK",
+      "intro": "INVESTYUK (Investment Information & Intelligence) adalah portal informasi peluang investasi daerah yang dilengkapi fitur Sistem Cerdas sederhana untuk mempermudah pencarian dan eksplorasi.",
+      "academicNotice": "Proyek ini merupakan simulasi tugas besar mata kuliah Manajemen Proyek Program Studi S1 Informatika, Universitas Telkom. Kabupaten ABC dan seluruh datanya bersifat fiktif.",
+      "featuresTitle": "Fitur Utama",
+      "features": [
+        {
+          "title": "Informasi Terpusat",
+          "desc": "Profil potensi daerah, sektor unggulan, peluang investasi, lokasi peta, prosedur, dan artikel edukasi."
+        },
+        {
+          "title": "Inquiry & Tracking",
+          "desc": "Komunikasi langsung dengan dinas pembina menggunakan kode tracking tanpa wajib membuat akun."
+        },
+        {
+          "title": "Sistem Cerdas Transparan",
+          "desc": "Rekomendasi rule-based berbobot dengan alasan jelas, serta persiapan integrasi smart search dan pengelompokan K-Means."
+        },
+        {
+          "title": "Pelindungan Data Pribadi",
+          "desc": "Minimisasi data, persetujuan tercatat, masking kontak, audit log, dan hak anonimisasi data."
+        }
+      ],
+      "aiTitle": "Bagaimana AI Digunakan (dan Batasannya)",
+      "aiBody": "INVESTYUK hanya menggunakan pendekatan cerdas sederhana berbasis data yang tersedia (rekomendasi berbobot, pencarian, dan pengelompokan data). Sistem ini TIDAK mengambil keputusan investasi secara otomatis dan TIDAK memberikan nasihat keuangan.",
+      "contactTitle": "Kontak Pengelola",
+      "ctaInquiry": "Ajukan Inquiry",
+      "ctaPrivacy": "Kebijakan Privasi"
+    },
+    "errors": {
+      "notFoundTitle": "Halaman tidak ditemukan",
+      "notFoundBody": "Maaf, halaman atau peluang yang Anda cari tidak tersedia atau telah dipindahkan.",
+      "errorTitle": "Terjadi kesalahan",
+      "errorBody": "Halaman gagal dimuat untuk sementara. Silakan coba muat ulang atau kembali ke beranda.",
+      "retry": "Coba lagi",
+      "backHome": "Kembali ke Beranda",
+      "loading": "Memuat halaman…"
+    }
+  }
+}

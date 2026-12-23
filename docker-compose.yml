@@ -30,6 +30,23 @@ services:
       - "8025:8025" # antarmuka web (kotak masuk email uji)
       - "1025:1025" # SMTP
 
+  # Sekali jalan: terapkan migrasi + isi data contoh sebelum app menyala.
+  migrate:
+    profiles: [ "app" ]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    container_name: investyuk-migrate
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD}@db:3306/${MYSQL_DATABASE}
+      SEED_TEST_PASSWORD: ${SEED_TEST_PASSWORD}
+    command: [ "sh", "-c", "npx prisma migrate deploy && npx prisma db seed" ]
+    restart: "no"
+
   app:
     profiles: [ "app" ]
     build:
@@ -42,6 +59,8 @@ services:
         condition: service_healthy
       mailpit:
         condition: service_started
+      migrate:
+        condition: service_completed_successfully
     environment:
       DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD}@db:3306/${MYSQL_DATABASE}
       SMTP_HOST: mailpit
@@ -49,6 +68,7 @@ services:
       MAIL_FROM: ${MAIL_FROM}
       AUTH_SECRET: ${AUTH_SECRET}
       AUTH_URL: http://localhost:3000
+      UPLOAD_DIR: /app/uploads
     ports:
       - "3000:3000"
     volumes:
