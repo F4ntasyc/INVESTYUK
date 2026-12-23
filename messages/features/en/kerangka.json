@@ -1,0 +1,59 @@
+{
+  "kerangka": {
+    "menu": {
+      "home": "Home",
+      "potensi": "Regions",
+      "potensiProfil": "Regional profile",
+      "potensiProfilKet": "Economic strengths of ABC Regency",
+      "sektor": "Leading sectors",
+      "sektorKet": "Main sectors and their agencies",
+      "lokasi": "Places and projects",
+      "lokasiKet": "Every opportunity on a map",
+      "peluang": "Opportunities",
+      "peluangPanjang": "Opportunities",
+      "panduan": "Guides",
+      "prosedur": "Steps and documents",
+      "prosedurKet": "The steps and documents you need",
+      "edukasi": "Learn",
+      "edukasiKet": "Short reads before you decide",
+      "faq": "FAQ",
+      "faqKet": "Answers to common questions",
+      "tentang": "About",
+      "tentangPanjang": "About us",
+      "lacak": "Track inquiry",
+      "masuk": "Sign in"
+    },
+    "pratinjau": {
+      "wilayah": "ABC Regency, {n, plural, one {# district} other {# districts}}",
+      "peluang": "{n, plural, one {# opportunity} other {# opportunities}}",
+      "menit": "{n, number} min"
+    },
+    "cari": {
+      "label": "Search opportunities",
+      "placeholder": "Search"
+    },
+    "kaki": {
+      "tagline": "Investment Information & Intelligence",
+      "jelajahi": "Explore",
+      "panduan": "Guides",
+      "informasi": "Information",
+      "potensi": "Regional profile",
+      "sektor": "Leading sectors",
+      "peluang": "Opportunities",
+      "rekomendasi": "Recommendations",
+      "bandingkan": "Compare",
+      "prosedur": "Steps and documents",
+      "edukasi": "Learn",
+      "faq": "FAQ",
+      "inquiry": "Send an inquiry",
+      "lacak": "Track inquiry",
+      "tentang": "About us",
+      "privasi": "Privacy policy",
+      "syarat": "Terms of use",
+      "akademik": "Academic project, not an official government site. ABC Regency and all data on this site are fictional.",
+      "batas": "Province borders: Badan Informasi Geospasial, simplified.",
+      "matikan": "Turn off motion",
+      "nyalakan": "Turn on motion"
+    }
+  }
+}

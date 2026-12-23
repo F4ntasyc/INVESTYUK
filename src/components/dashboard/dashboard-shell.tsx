@@ -114,7 +114,7 @@ export function DashboardShell({
   const t = useTranslations("dashboard");
 
   return (
-    <div className="min-h-[calc(100dvh-4rem)] bg-section">
+    <div className="min-h-[calc(100dvh-var(--nav-h))] bg-section">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col lg:flex-row">
         {/* Mobile topbar */}
         <div className="flex items-center justify-between border-b border-border bg-white px-4 py-3 lg:hidden">
@@ -142,7 +142,7 @@ export function DashboardShell({
 
         {/* Desktop sidebar */}
         <aside className="hidden w-64 shrink-0 border-r border-border bg-white lg:block">
-          <div className="sticky top-16 h-[calc(100dvh-4rem)]">
+          <div className="sticky top-(--nav-h-kecil) h-[calc(100dvh-var(--nav-h))]">
             <SidebarContent user={user} />
           </div>
         </aside>

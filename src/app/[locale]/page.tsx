@@ -7,6 +7,7 @@ import { Hero } from "@/components/home/hero";
 import { QuickAccess } from "@/components/home/quick-access";
 import { RecommendSection } from "@/components/home/recommend-section";
 import { StatsStrip } from "@/components/home/stats-strip";
+import { GulirHalus } from "@/components/site/gulir-halus";
 import { routing } from "@/i18n/routing";
 
 // Beranda (PRD FR-PUB-01). Membaca database, jadi dirender saat request:
@@ -24,6 +25,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <QuickAccess />
       <RecommendSection />
       <FeaturedSection />
+      <GulirHalus />
     </>
   );
 }

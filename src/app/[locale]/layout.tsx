@@ -3,6 +3,7 @@ import { Caveat, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { GerakAwal } from "@/components/site/gerak-awal";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { routing } from "@/i18n/routing";
@@ -59,8 +60,11 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       className={`${inter.variable} ${jakarta.variable} ${caveat.variable}`}
+      // data-gerak dipasang GerakAwal sebelum paint, jadi bisa berbeda dari HTML server.
+      suppressHydrationWarning
     >
       <body className="flex min-h-dvh flex-col">
+        <GerakAwal />
         <NextIntlClientProvider>
           <a
             href="#main"
@@ -69,7 +73,7 @@ export default async function LocaleLayout({
             {tn("skip")}
           </a>
           <SiteHeader />
-          <main id="main" tabIndex={-1} className="flex-1 outline-none">
+          <main id="main" tabIndex={-1} className="flex-1 pt-(--nav-h) outline-none">
             {children}
           </main>
           <SiteFooter />

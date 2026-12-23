@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+/* Gaya navbar & footer (Tahap 1 Beranda baru). Layer components: utilitas Tailwind tetap menang. */
+@import "../components/site/kerangka.css" layer(components);
 
 /*
  * Varian `dark:` hanya aktif bila ada class .dark (tidak pernah dipasang).
@@ -28,6 +30,30 @@
   --line-strong: #8291a7; /* batas input (3.2:1, WCAG 1.4.11) */
   --text: #0f172a; /* teks utama */
   --text-2: #475569; /* teks sekunder; JANGAN lebih terang dari ini */
+
+  /* --- Beranda baru: navbar, footer, peta dekoratif ----------------- */
+  --blue-deep: #1b4bbe; /* teks menu aktif/ditunjuk (7.5:1 di putih), hover tombol biru */
+  --blue-light: #79a5fb; /* puncak gelombang peta; dekorasi, bukan teks */
+  --tint-nav: #e8f0fe; /* penanda menu yang bergeser, kotak ikon di panel */
+  --tint-nav-soft: #f1f5fe; /* baris terpilih di panel, hover burger */
+  --tint-field: #f1f5fc; /* latar kolom cari ringkas */
+  --tint-hero: #eaf1fe; /* latar gambar provinsi */
+  --section-blue: #f3f7ff; /* latar section biru sangat muda */
+  --tint-blue-mid: #dde8fd; /* bidang biru muda di atas section-blue */
+  --map-sea: #eef4ff; /* latar pratinjau & garis batas peta terang */
+  --map-land: #c3d6fa; /* daratan peta terang */
+  --map-navy: #0f2e56; /* daratan peta samar di atas navy */
+  --line-nav: #dce5f3; /* garis bawah navbar, batas kolom cari */
+  --line-panel: #d5e0f1; /* tepi panel menu */
+  --line-preview: #d3e0f8; /* pemisah baris pratinjau */
+  --nav-text: #40546f; /* teks menu biasa (7.7:1 di putih) */
+  --nav-text-soft: #5b6b80; /* placeholder & bahasa tidak aktif (5.4:1 di putih) */
+  --on-navy: #c6d5e5; /* teks isi di atas navy */
+
+  /* --- Tinggi header tetap (fixed) ---------------------------------- */
+  --nav-h: 76px; /* ruang header; 64px di bawah 1121px */
+  --nav-h-kecil: 60px; /* tinggi batang setelah halaman digulir */
+  --ease-kerangka: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* --- Ikon kategori: latar pastel + ikon warna tua (kontras >= 4.5:1) */
   --tint-green: #dcfce7;
@@ -78,6 +104,12 @@
   --ring: var(--blue);
 }
 
+@media (width < 1121px) {
+  :root {
+    --nav-h: 64px;
+  }
+}
+
 @theme inline {
   /* warna merek -> bg-navy, text-sky, bg-gold, ... */
   --color-navy: var(--navy);
@@ -87,6 +119,25 @@
   --color-section: var(--section);
   --color-text: var(--text);
   --color-text-2: var(--text-2);
+
+  /* Beranda baru: bg-tint-nav, text-blue-deep, border-line-nav, ... */
+  --color-blue-deep: var(--blue-deep);
+  --color-blue-light: var(--blue-light);
+  --color-tint-nav: var(--tint-nav);
+  --color-tint-nav-soft: var(--tint-nav-soft);
+  --color-tint-field: var(--tint-field);
+  --color-tint-hero: var(--tint-hero);
+  --color-section-blue: var(--section-blue);
+  --color-tint-blue-mid: var(--tint-blue-mid);
+  --color-map-sea: var(--map-sea);
+  --color-map-land: var(--map-land);
+  --color-map-navy: var(--map-navy);
+  --color-line-nav: var(--line-nav);
+  --color-line-panel: var(--line-panel);
+  --color-line-preview: var(--line-preview);
+  --color-nav-text: var(--nav-text);
+  --color-nav-text-soft: var(--nav-text-soft);
+  --color-on-navy: var(--on-navy);
 
   --color-tint-green: var(--tint-green);
   --color-icon-green: var(--icon-green);

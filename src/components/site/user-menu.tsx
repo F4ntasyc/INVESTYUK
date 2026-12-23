@@ -2,7 +2,6 @@
 
 import { ChevronDown, LayoutDashboard, LogOut, User } from "lucide-react";
 import { useLocale } from "next-intl";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,11 +33,11 @@ export function UserMenu({ user, labels, className }: Props) {
     <div className={className}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" className="max-w-48 gap-2 px-3">
-            <User aria-hidden className="size-4 shrink-0" />
-            <span className="truncate">{user.name || user.email}</span>
-            <ChevronDown aria-hidden className="size-4 shrink-0 opacity-70" />
-          </Button>
+          <button type="button" className="nav-tombol nav-masuk nav-akun">
+            <User aria-hidden />
+            <span>{user.name || user.email}</span>
+            <ChevronDown aria-hidden />
+          </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuLabel className="flex flex-col gap-0.5 font-normal">

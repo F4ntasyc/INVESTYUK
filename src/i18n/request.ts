@@ -6,7 +6,7 @@ import { routing } from "./routing";
 // messages/features/{locale}/ agar tim tidak bentrok saat mengedit; namespace
 // tiap berkas tidak boleh sama dengan namespace berkas lain.
 async function loadMessages(locale: "id" | "en") {
-  const [core, inquiry, auth, content, dashboard, dashboard2, extra, search] = await Promise.all([
+  const [core, inquiry, auth, content, dashboard, dashboard2, extra, search, kerangka] = await Promise.all([
     import(`../../messages/${locale}.json`),
     import(`../../messages/features/${locale}/inquiry.json`),
     import(`../../messages/features/${locale}/auth.json`),
@@ -15,6 +15,7 @@ async function loadMessages(locale: "id" | "en") {
     import(`../../messages/features/${locale}/dashboard2.json`),
     import(`../../messages/features/${locale}/extra.json`),
     import(`../../messages/features/${locale}/search.json`),
+    import(`../../messages/features/${locale}/kerangka.json`),
   ]);
   return {
     ...core.default,
@@ -25,6 +26,7 @@ async function loadMessages(locale: "id" | "en") {
     ...dashboard2.default,
     ...extra.default,
     ...search.default,
+    ...kerangka.default,
   };
 }
 

@@ -1,0 +1,59 @@
+{
+  "kerangka": {
+    "menu": {
+      "home": "Beranda",
+      "potensi": "Potensi daerah",
+      "potensiProfil": "Profil potensi",
+      "potensiProfilKet": "Kekuatan ekonomi Kabupaten ABC",
+      "sektor": "Sektor unggulan",
+      "sektorKet": "Sektor utama dan dinas pembinanya",
+      "lokasi": "Lokasi dan proyek",
+      "lokasiKet": "Semua peluang dilihat di peta",
+      "peluang": "Peluang",
+      "peluangPanjang": "Peluang investasi",
+      "panduan": "Panduan",
+      "prosedur": "Prosedur dan persyaratan",
+      "prosedurKet": "Langkah dan dokumen yang diperlukan",
+      "edukasi": "Edukasi",
+      "edukasiKet": "Bacaan singkat sebelum memutuskan",
+      "faq": "FAQ",
+      "faqKet": "Jawaban untuk pertanyaan umum",
+      "tentang": "Tentang",
+      "tentangPanjang": "Tentang kami",
+      "lacak": "Lacak inquiry",
+      "masuk": "Masuk"
+    },
+    "pratinjau": {
+      "wilayah": "Kabupaten ABC, {n, number} kecamatan",
+      "peluang": "{n, number} peluang",
+      "menit": "{n, number} mnt"
+    },
+    "cari": {
+      "label": "Cari peluang",
+      "placeholder": "Cari peluang"
+    },
+    "kaki": {
+      "tagline": "Investment Information & Intelligence",
+      "jelajahi": "Jelajahi",
+      "panduan": "Panduan",
+      "informasi": "Informasi",
+      "potensi": "Profil potensi",
+      "sektor": "Sektor unggulan",
+      "peluang": "Peluang investasi",
+      "rekomendasi": "Rekomendasi",
+      "bandingkan": "Bandingkan",
+      "prosedur": "Prosedur dan persyaratan",
+      "edukasi": "Edukasi",
+      "faq": "FAQ",
+      "inquiry": "Ajukan inquiry",
+      "lacak": "Lacak inquiry",
+      "tentang": "Tentang kami",
+      "privasi": "Kebijakan privasi",
+      "syarat": "Syarat penggunaan",
+      "akademik": "Proyek akademik, bukan situs resmi pemerintah. Kabupaten ABC dan seluruh data di situs ini fiktif.",
+      "batas": "Batas provinsi: Badan Informasi Geospasial, disederhanakan.",
+      "matikan": "Matikan animasi",
+      "nyalakan": "Nyalakan animasi"
+    }
+  }
+}

@@ -16,38 +16,23 @@ function Links({ names, className, query }: Props & { query?: Record<string, str
   const current = useLocale() as Locale;
 
   return (
-    <div className={cn("flex items-center text-sm font-semibold", className)}>
-      {routing.locales.map((locale, i) => (
-        <span key={locale} className="flex items-center">
-          {i > 0 ? (
-            <span aria-hidden className="px-0.5 text-text-2">
-              |
+    <div className={cn("nav-bahasa", className)}>
+      {routing.locales.map((locale) =>
+        locale === current ? (
+          <span key={locale} aria-current="true">
+            {short[locale]}
+            <span className="sr-only"> {names[locale]}</span>
+          </span>
+        ) : (
+          <Link key={locale} href={{ pathname, query }} locale={locale} hrefLang={locale}>
+            <span lang={locale}>{short[locale]}</span>
+            <span lang={locale} className="sr-only">
+              {" "}
+              {names[locale]}
             </span>
-          ) : null}
-          {locale === current ? (
-            <span
-              aria-current="true"
-              className="inline-flex min-h-touch min-w-10 items-center justify-center text-navy"
-            >
-              {short[locale]}
-              <span className="sr-only"> {names[locale]}</span>
-            </span>
-          ) : (
-            <Link
-              href={{ pathname, query }}
-              locale={locale}
-              hrefLang={locale}
-              className="inline-flex min-h-touch min-w-10 items-center justify-center rounded-full font-medium text-text-2 hover:text-blue"
-            >
-              <span lang={locale}>{short[locale]}</span>
-              <span lang={locale} className="sr-only">
-                {" "}
-                {names[locale]}
-              </span>
-            </Link>
-          )}
-        </span>
-      ))}
+          </Link>
+        ),
+      )}
     </div>
   );
 }
@@ -58,7 +43,7 @@ function LinksWithQuery(props: Props) {
   return <Links {...props} query={query} />;
 }
 
-/** ID | EN, tetap di halaman yang sama (termasuk query, mis. ?q=...). */
+/** ID EN, tetap di halaman yang sama (termasuk query, mis. ?q=...). */
 export function LocaleSwitcher(props: Props) {
   return (
     <Suspense fallback={<Links {...props} />}>

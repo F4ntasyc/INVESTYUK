@@ -1,25 +1,29 @@
-import { Search } from "lucide-react";
-import Image from "next/image";
-import { getTranslations } from "next-intl/server";
-import { Button } from "@/components/ui/button";
-import { images } from "@/config/images";
-import { Link } from "@/i18n/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { getPathname, Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth/session";
-import { container } from "./container";
+import { getNavPreview } from "@/lib/data/nav";
 import { DesktopNav } from "./desktop-nav";
 import { HeaderShell } from "./header-shell";
 import { LocaleSwitcher } from "./locale-switcher";
 import { MobileNav } from "./mobile-nav";
 import { buildNav } from "./nav-items";
+import { NavSearch } from "./nav-search";
+import { SiteLogo } from "./site-logo";
 import { UserMenu } from "./user-menu";
 
 export async function SiteHeader() {
-  const [t, tu, user] = await Promise.all([
+  const locale = (await getLocale()) as Locale;
+  // Sesi dibaca lebih dulu: cookies() menghentikan prerender saat build,
+  // jadi pratinjau tidak pernah menyentuh database di sana.
+  const user = await getCurrentUser();
+  const [t, tk, tu, preview] = await Promise.all([
     getTranslations("nav"),
+    getTranslations("kerangka.menu"),
     getTranslations("auth.userMenu"),
-    getCurrentUser(),
+    getNavPreview(locale),
   ]);
-  const items = buildNav((key) => t(key as Parameters<typeof t>[0]));
+  const items = buildNav((key) => tk(key as Parameters<typeof tk>[0]));
   const localeNames = { id: t("langId"), en: t("langEn") };
   const userSummary = user
     ? { name: user.name ?? "", email: user.email, role: user.role }
@@ -27,76 +31,48 @@ export async function SiteHeader() {
 
   return (
     <HeaderShell>
-      <div className={`${container} flex h-16 items-center justify-between gap-4`}>
-        <Link
-          href="/"
-          aria-label={t("logoLabel")}
-          className="flex shrink-0 items-center gap-2 rounded-md"
-        >
-          {/* Ikon dekoratif: nama tautan berasal dari aria-label + teks merek. */}
-          <Image
-            src={images.logo.src}
-            alt=""
-            width={images.logo.width}
-            height={images.logo.height}
-            sizes="44px"
-            className="size-10 sm:size-11"
-            priority
-          />
-          <span className="font-heading text-xl font-extrabold tracking-tight text-navy sm:text-2xl">
-            INVESTYUK
-          </span>
+      <SiteLogo label={t("logoLabel")} priority />
+
+      <DesktopNav items={items} label={t("mainLabel")} preview={preview} />
+
+      <div className="nav-kanan">
+        <NavSearch action={getPathname({ href: "/peluang", locale })} />
+        <Link href="/lacak" className="nav-lacak nav-desktop">
+          {tk("lacak")}
         </Link>
-
-        <DesktopNav items={items} label={t("mainLabel")} />
-
-        <div className="flex items-center gap-1 sm:gap-2">
-          <Button asChild variant="ghost" size="icon" className="text-navy">
-            <Link href={{ pathname: "/peluang", query: { fokus: "cari" } }} aria-label={t("search")}>
-              <Search aria-hidden className="size-5" />
-            </Link>
-          </Button>
-          <Link
-            href="/lacak"
-            className="hidden min-h-touch items-center rounded-full px-2 text-sm font-medium whitespace-nowrap text-text-2 hover:text-blue xl:inline-flex"
-          >
-            {t("track")}
-          </Link>
-          <LocaleSwitcher names={localeNames} className="hidden xl:flex" />
-          {userSummary ? (
-            <UserMenu
-              user={userSummary}
-              className="hidden xl:block"
-              labels={{
-                account: tu("account"),
-                dashboard: tu("dashboard"),
-                logout: tu("logout"),
-                roleLabel: tu(`roles.${userSummary.role}`),
-              }}
-            />
-          ) : (
-            <Button asChild variant="outline" size="sm" className="hidden px-5 xl:inline-flex">
-              <Link href="/masuk">{t("login")}</Link>
-            </Button>
-          )}
-          <MobileNav
-            items={items}
-            localeNames={localeNames}
+        <LocaleSwitcher names={localeNames} />
+        {userSummary ? (
+          <UserMenu
             user={userSummary}
+            className="nav-desktop"
             labels={{
-              open: t("openMenu"),
-              close: t("closeMenu"),
-              title: t("menuTitle"),
-              nav: t("mainLabel"),
-              language: t("language"),
-              track: t("track"),
-              login: t("login"),
               account: tu("account"),
               dashboard: tu("dashboard"),
               logout: tu("logout"),
+              roleLabel: tu(`roles.${userSummary.role}`),
             }}
           />
-        </div>
+        ) : (
+          <Link href="/masuk" className="nav-tombol nav-masuk nav-desktop">
+            {tk("masuk")}
+          </Link>
+        )}
+        <MobileNav
+          items={items}
+          localeNames={localeNames}
+          user={userSummary}
+          labels={{
+            open: t("openMenu"),
+            close: t("closeMenu"),
+            nav: t("mainLabel"),
+            language: t("language"),
+            track: tk("lacak"),
+            login: tk("masuk"),
+            account: tu("account"),
+            dashboard: tu("dashboard"),
+            logout: tu("logout"),
+          }}
+        />
       </div>
     </HeaderShell>
   );
