@@ -14,9 +14,8 @@ import { buildNav } from "./nav-items";
 import { UserMenu } from "./user-menu";
 
 export async function SiteHeader() {
-  const [t, tc, tu, user] = await Promise.all([
+  const [t, tu, user] = await Promise.all([
     getTranslations("nav"),
-    getTranslations("common"),
     getTranslations("auth.userMenu"),
     getCurrentUser(),
   ]);
@@ -29,16 +28,24 @@ export async function SiteHeader() {
   return (
     <HeaderShell>
       <div className={`${container} flex h-16 items-center justify-between gap-4`}>
-        <Link href="/" aria-label={t("logoLabel")} className="shrink-0 rounded-md">
+        <Link
+          href="/"
+          aria-label={t("logoLabel")}
+          className="flex shrink-0 items-center gap-2 rounded-md"
+        >
+          {/* Ikon dekoratif: nama tautan berasal dari aria-label + teks merek. */}
           <Image
             src={images.logo.src}
-            alt={tc(images.logo.altKey)}
+            alt=""
             width={images.logo.width}
             height={images.logo.height}
-            className="h-10 w-auto sm:h-11"
-            unoptimized
+            sizes="44px"
+            className="size-10 sm:size-11"
             priority
           />
+          <span className="font-heading text-xl font-extrabold tracking-tight text-navy sm:text-2xl">
+            INVESTYUK
+          </span>
         </Link>
 
         <DesktopNav items={items} label={t("mainLabel")} />

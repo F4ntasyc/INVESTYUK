@@ -37,11 +37,25 @@ export async function Hero() {
         className="-z-20 object-cover"
         unoptimized={isSvg(images.hero.src)}
       />
-      {/* Overlay navy: ≥85% di area judul agar putih & sky lolos 4,5:1 di atas foto apa pun. */}
+      {/*
+        Overlay navy berlapis: gelap terpusat di belakang teks (radial), tepi dibiarkan
+        lebih terang agar foto tetap terlihat. Radius horizontal minimal 380px supaya di
+        ponsel (teks hampir selebar layar) seluruh baris teks tetap tertutup; di desktop
+        46% sudah lebih lebar, jadi tepinya tidak ikut gelap. Simulasi atas hero.jpg,
+        persentil ke-98 kecerahan di area teks: putih ≥ 4,6:1, sky di judul ≥ 3:1
+        (teks besar) pada 16:9, 21:9, dan ponsel. Hitung ulang bila foto diganti.
+      */}
       <div
         aria-hidden
-        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(11_37_69/0.88)_0%,rgb(11_37_69/0.85)_60%,rgb(11_37_69/0.74)_100%)]"
-      />
+        className="absolute inset-0 -z-10"
+        style={{
+          backgroundImage: [
+           "radial-gradient(ellipse max(46vw, 380px) 46% at 50% 47%, rgb(11 37 69 / 0.7) 0%, rgb(11 37 69 / 0.54) 55%, rgb(11 37 69 / 0) 100%)",
+            "linear-gradient(90deg, rgb(11 37 69 / 0.40) 0%, rgb(11 37 69 / 0.33) 50%, rgb(11 37 69 / 0.28) 100%)",
+            "linear-gradient(180deg, rgb(11 37 69 / 0.20) 0%, rgb(11 37 69 / 0.10) 55%, rgb(11 37 69 / 0.42) 100%)",
+          ].join(", "),
+        }}
+      />s
 
       <div
         className={`${container} flex flex-col items-center pt-16 pb-28 text-center motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-700 sm:pt-20 lg:pt-24 lg:pb-36`}

@@ -18,18 +18,18 @@ export type SiteImage = {
 
 export const images = {
   logo: {
-    src: "/images/logo.svg",
-    width: 280,
-    height: 56,
+    src: "/images/logo-mark.png",
+    width: 512,
+    height: 512,
     altKey: "images.logo",
-    placeholder: true,
+    placeholder: false,
   },
   hero: {
-    src: "/images/hero.svg",
-    width: 1600,
-    height: 900,
+    src: "/images/hero-pantai.jpg",
+    width: 1997,
+    height: 787,
     altKey: "images.hero",
-    placeholder: true,
+    placeholder: false,
   },
   peluang: {
     agrowisata: {
