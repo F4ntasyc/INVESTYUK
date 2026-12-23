@@ -8,6 +8,7 @@ import type dashboard2 from "../messages/features/id/dashboard2.json";
 import type extra from "../messages/features/id/extra.json";
 import type search from "../messages/features/id/search.json";
 import type kerangka from "../messages/features/id/kerangka.json";
+import type beranda from "../messages/features/id/beranda.json";
 
 // Membuat key terjemahan dan locale bertipe (salah ketik key = error tsc).
 // Berkas ID adalah acuan tipe; berkas EN harus punya key yang sama.
@@ -19,7 +20,8 @@ type Messages = typeof core &
   typeof dashboard2 &
   typeof extra &
   typeof search &
-  typeof kerangka;
+  typeof kerangka &
+  typeof beranda;
 
 declare module "next-intl" {
   interface AppConfig {

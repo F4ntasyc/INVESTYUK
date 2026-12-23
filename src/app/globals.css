@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 /* Gaya navbar & footer (Tahap 1 Beranda baru). Layer components: utilitas Tailwind tetap menang. */
 @import "../components/site/kerangka.css" layer(components);
+@import "../components/home/beranda.css" layer(components);
 
 /*
  * Varian `dark:` hanya aktif bila ada class .dark (tidak pernah dipasang).
@@ -49,6 +50,13 @@
   --nav-text: #40546f; /* teks menu biasa (7.7:1 di putih) */
   --nav-text-soft: #5b6b80; /* placeholder & bahasa tidak aktif (5.4:1 di putih) */
   --on-navy: #c6d5e5; /* teks isi di atas navy */
+  --line-field: #c6d3e6; /* tepi kolom cari hero, daftar hasil, dan kartu penunjuk */
+  --line-soft: #d8e2f1; /* pemisah baris di section Beranda */
+  --blue-pale: #b9cffa; /* bagian keempat batang skor; dekorasi */
+  --map-soft: #c6d8fa; /* kecamatan yang bukan hasil, di atas section-blue */
+  --map-near: #cfdffb; /* tetangga di gambar kartu */
+  --map-on-blue: #4a81f2; /* daratan samar di atas biru penuh */
+  --map-on-blue-soft: #2f6bee; /* daratan sangat samar di atas biru penuh */
 
   /* --- Tinggi header tetap (fixed) ---------------------------------- */
   --nav-h: 76px; /* ruang header; 64px di bawah 1121px */

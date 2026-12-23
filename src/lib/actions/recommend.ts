@@ -7,16 +7,28 @@ import {
   type BudgetRange,
   type OpportunityCardData,
 } from "@/lib/data/opportunities";
-import type { RecommendPriority } from "@/lib/recommend/score";
+import type { KontribusiSkor, RecommendPriority } from "@/lib/recommend/score";
 
-export type RecommendState =
-  | { status: "idle" }
+export type RecommendPilihan = {
+  sector?: string;
+  district?: string;
+  budget?: BudgetRange;
+  priority?: RecommendPriority;
+};
+
+/** `pilihan` ikut dikembalikan supaya form tanpa JavaScript tetap menampilkan pilihannya. */
+export type RecommendState = { pilihan: RecommendPilihan } & (
   | { status: "error" }
-  | { status: "empty" }
   | {
       status: "ok";
-      items: { card: OpportunityCardData; reason: string; scorePercent?: number }[];
-    };
+      items: {
+        card: OpportunityCardData;
+        reason: string;
+        scorePercent: number;
+        rincian: KontribusiSkor[];
+      }[];
+    }
+);
 
 const SLUG = /^[a-z0-9-]{1,80}$/;
 const BUDGETS: BudgetRange[] = ["kecil", "menengah", "besar"];
@@ -38,27 +50,30 @@ export async function recommendAction(
     : routing.defaultLocale;
   const budgetRaw = formData.get("budget");
   const priorityRaw = formData.get("priority");
+  const pilihan: RecommendPilihan = {
+    sector: pickSlug(formData.get("sector")),
+    district: pickSlug(formData.get("district")),
+    budget: BUDGETS.find((b) => b === budgetRaw),
+    priority: PRIORITIES.find((p) => p === priorityRaw),
+  };
 
   try {
     const results = await recommendOpportunities(locale, {
-      sector: pickSlug(formData.get("sector")),
-      district: pickSlug(formData.get("district")),
-      budget: BUDGETS.find((b) => b === budgetRaw),
-      priority: PRIORITIES.find((p) => p === priorityRaw),
-      limit: 3,
+      ...pilihan,
+      limit: 6,
     });
-    if (results.length === 0) return { status: "empty" };
-
     return {
       status: "ok",
-      items: results.map(({ card, reason, scorePercent }) => ({
+      pilihan,
+      items: results.map(({ card, reason, scorePercent, rincian }) => ({
         card,
         reason,
         scorePercent,
+        rincian,
       })),
     };
   } catch (error) {
     console.error("[recommend]", error);
-    return { status: "error" };
+    return { status: "error", pilihan };
   }
 }

@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { PetaIndonesia } from "./peta-indonesia";
+import { PetaKabupaten } from "./peta-kabupaten";
 import { SiteLogo } from "./site-logo";
 import { TombolGerak } from "./tombol-gerak";
 
@@ -46,7 +46,7 @@ export async function SiteFooter() {
 
   return (
     <footer className="kaki">
-      <PetaIndonesia className="kaki-peta" />
+      <PetaKabupaten className="kaki-peta" />
       <div className="kaki-kolom">
         <div>
           <SiteLogo label={tn("logoLabel")} />
@@ -84,7 +84,6 @@ export async function SiteFooter() {
           <b>{tk("akademik")}</b>
         </p>
         <p>{t("disclaimer")}</p>
-        <p>{tk("batas")}</p>
         <p>{t("copyright", { year: new Date().getFullYear() })}</p>
         <TombolGerak matikan={tk("matikan")} nyalakan={tk("nyalakan")} />
       </div>

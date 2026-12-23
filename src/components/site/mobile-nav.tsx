@@ -17,7 +17,7 @@ import {
   type NavItem,
   type NavLink,
 } from "./nav-items";
-import { PetaIndonesia } from "./peta-indonesia";
+import { PetaKabupaten } from "./peta-kabupaten";
 
 type Props = {
   items: NavItem[];
@@ -208,7 +208,7 @@ export function MobileNav({ items, labels, localeNames, user }: Props) {
           </div>
         </nav>
         <div className="nav-lembar-peta">
-          <PetaIndonesia />
+          <PetaKabupaten />
         </div>
       </div>
     </>

@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "@/i18n/navigation";
+import { HasilLangsung, useCariLangsung } from "./cari-langsung";
 
 /** Di Beranda, true setelah kolom cari hero (#hero-search) terlewat. */
 function useHeroTerlewat(diBeranda: boolean) {
@@ -35,7 +36,7 @@ function useHeroTerlewat(diBeranda: boolean) {
   return terlewat;
 }
 
-/** Pencarian ringkas: form GET biasa ke /peluang. Halaman itu punya kolom carinya sendiri. */
+/** Pencarian ringkas: form GET ke /peluang dengan hasil langsung saat mengetik. Halaman itu punya kolom carinya sendiri. */
 export function NavSearch({ action }: { action: string }) {
   const t = useTranslations("kerangka.cari");
   const pathname = usePathname();
@@ -44,6 +45,7 @@ export function NavSearch({ action }: { action: string }) {
   const [lebar, setLebar] = useState(false);
   const wadah = useRef<HTMLElement>(null);
   const kolom = useRef<HTMLInputElement>(null);
+  const { hasil, cari, bersih } = useCariLangsung();
   const tampak = !diBeranda || terlewat;
 
   useEffect(() => {
@@ -72,6 +74,7 @@ export function NavSearch({ action }: { action: string }) {
         if (e.key !== "Escape" || !kolom.current) return;
         kolom.current.value = "";
         kolom.current.blur();
+        bersih();
         setLebar(false);
       }}
     >
@@ -96,6 +99,16 @@ export function NavSearch({ action }: { action: string }) {
           aria-label={t("label")}
           placeholder={t("placeholder")}
           onFocus={() => setLebar(true)}
+          onChange={(e) => cari(e.target.value)}
+        />
+        <HasilLangsung
+          hasil={hasil}
+          buka={tampak && lebar}
+          onPilih={() => {
+            if (kolom.current) kolom.current.value = "";
+            bersih();
+            setLebar(false);
+          }}
         />
       </form>
     </search>

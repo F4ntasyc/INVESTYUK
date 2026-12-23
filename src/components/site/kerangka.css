@@ -300,6 +300,105 @@
   display: none;
 }
 
+/* ===== Hasil langsung saat mengetik (kolom cari navbar dan hero) ===== */
+.cari-hasil {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  left: 0;
+  z-index: 6;
+  padding: 12px;
+  border: 1px solid var(--line-field);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--navy);
+  text-align: left;
+  box-shadow: 0 30px 60px -30px rgb(11 37 69 / 0.6);
+}
+.nav-cari .cari-hasil {
+  left: auto;
+  width: min(400px, calc(100vw - 2 * var(--tepi)));
+}
+.cari-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 4px 8px;
+}
+.cari-chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: var(--tint-nav);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--blue-deep);
+}
+.cari-chip small {
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+.cari-catatan {
+  padding: 0 4px 8px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.cari-hasil ul {
+  max-height: min(46vh, 340px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.cari-hasil li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+.cari-hasil li a:hover {
+  background: var(--tint-nav-soft);
+}
+.cari-hasil li small {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--text-2);
+}
+.cari-hasil li b {
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.cari-semua {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 6px;
+  border-radius: 9px;
+  background: var(--tint-field);
+  font: 600 15px/1.3 var(--huruf-judul);
+  color: var(--blue-deep);
+}
+.cari-semua:hover {
+  background: var(--tint-nav);
+}
+.cari-hasil a:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: -3px;
+}
+
 /* ===== Panel menu ===== */
 .nav-panel {
   --x: 0px;
@@ -729,6 +828,9 @@ html[data-terkunci] body {
     box-shadow:
       inset 0 0 0 1.5px var(--blue),
       0 0 0 6px var(--surface);
+  }
+  .nav-cari .cari-hasil {
+    width: 100%;
   }
   .nav-cari[data-lebar] input {
     flex: 1;

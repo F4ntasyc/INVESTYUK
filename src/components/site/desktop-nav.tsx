@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { NavPreview } from "@/lib/data/nav";
+import { KECAMATAN_PETA } from "@/lib/peta/kecamatan";
 import { useGerak } from "./gerak";
 import { NavIkon } from "./nav-ikon";
 import {
@@ -16,22 +17,25 @@ import {
   type NavGroup,
   type NavItem,
 } from "./nav-items";
-import { PetaWilayah, WILAYAH } from "./peta-indonesia";
+import { PetaKecamatan } from "./peta-kabupaten";
 
 const ID_PANEL = "nav-panel";
 const JEDA_TUTUP_MS = 160;
-const JEDA_WILAYAH_MS = 1500;
+const JEDA_KECAMATAN_MS = 1500;
 
 type Baris = { kiri: string; kanan?: string };
 
-/** Peta dekoratif; wilayah menyala bergantian selama `jalan`. */
+/** Peta dekoratif; kecamatan menyala bergantian selama `jalan`. */
 function PratinjauPeta({ jalan, keterangan }: { jalan: boolean; keterangan?: string }) {
   const [nyala, setNyala] = useState(0);
   const gerak = useGerak();
 
   useEffect(() => {
     if (!jalan || gerak === "mati") return;
-    const jam = setInterval(() => setNyala((i) => (i + 1) % WILAYAH.length), JEDA_WILAYAH_MS);
+    const jam = setInterval(
+      () => setNyala((i) => (i + 1) % KECAMATAN_PETA.length),
+      JEDA_KECAMATAN_MS,
+    );
     return () => {
       clearInterval(jam);
       setNyala(0);
@@ -40,7 +44,7 @@ function PratinjauPeta({ jalan, keterangan }: { jalan: boolean; keterangan?: str
 
   return (
     <>
-      <PetaWilayah nyala={nyala} className="nav-peta" />
+      <PetaKecamatan nyala={nyala} className="nav-peta" />
       {keterangan ? <p className="nav-keterangan">{keterangan}</p> : null}
     </>
   );

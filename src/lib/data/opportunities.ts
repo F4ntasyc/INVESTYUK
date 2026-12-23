@@ -24,8 +24,10 @@ export type OpportunityCardData = {
   id: number;
   slug: string;
   title: string;
+  sectorSlug: string;
   sectorName: string;
   sectorColor: SectorColor;
+  districtSlug: string;
   districtName: string;
   value: string;
   imageSrc: string;
@@ -72,6 +74,8 @@ export type OpportunitySearchParams = {
   page?: number;
   pageSize?: number;
   includeMarkers?: boolean;
+  /** true = sertakan slug kecamatan dari SEMUA peluang yang cocok, bukan hanya halaman ini. */
+  includeDistricts?: boolean;
   /** Kunci token terdeteksi yang diabaikan pengguna: "sektor:<slug>", "kecamatan:<slug>", "min", "maks". */
   ignore?: string[];
   /** true = cari persis seperti yang diketik, tanpa koreksi typo (FR-AI-02). */
@@ -85,6 +89,8 @@ export type OpportunitySearchResult = {
   pageSize: number;
   totalPages: number;
   markers: OpportunityMarkerData[];
+  /** Hanya ada bila `includeDistricts`. */
+  districtSlugs?: string[];
   /** Hasil penguraian kueri (FR-AI-01); hanya ada bila `q` tidak kosong. */
   search?: {
     detected: KeyedDetectedToken[];
@@ -97,18 +103,18 @@ export type OpportunitySearchResult = {
   };
 };
 
-const cardInclude = {
+export const cardInclude = {
   sector: true,
   district: true,
   cluster: true,
   images: { orderBy: { sortOrder: "asc" }, take: 1 },
 } satisfies Prisma.OpportunityInclude;
 
-type OpportunityWithCard = Prisma.OpportunityGetPayload<{
+export type OpportunityWithCard = Prisma.OpportunityGetPayload<{
   include: typeof cardInclude;
 }>;
 
-const PUBLISHED = { status: "PUBLISHED" } as const;
+export const PUBLISHED = { status: "PUBLISHED" } as const;
 const JUTA = BigInt(1_000_000);
 /** Batas kandidat yang diberi skor relevansi di memori (urut "relevan" + kata kunci). */
 const RELEVANCE_CANDIDATE_LIMIT = 200;
@@ -120,15 +126,17 @@ const budgetWhere: Record<BudgetPreset, Prisma.BigIntFilter> = {
   besar: { gt: BigInt(25) * MILIAR },
 };
 
-function toCard(o: OpportunityWithCard, locale: Locale): OpportunityCardData {
+export function toCard(o: OpportunityWithCard, locale: Locale): OpportunityCardData {
   const en = locale === "en";
   const image = o.images[0];
   return {
     id: o.id,
     slug: o.slug,
     title: en ? o.titleEn : o.titleId,
+    sectorSlug: o.sector.slug,
     sectorName: en ? o.sector.nameEn : o.sector.nameId,
     sectorColor: toSectorColor(o.sector.color),
+    districtSlug: o.district.slug,
     districtName: o.district.name,
     value: formatRupiah(o.investmentValue, locale),
     imageSrc: o.coverImageUrl ?? image?.url ?? "/images/hero.svg",
@@ -163,16 +171,6 @@ export async function getHomeStats() {
     prisma.inquiry.count(),
   ]);
   return { opportunities, sectors, districts, inquiries };
-}
-
-export async function getFeaturedOpportunities(locale: Locale) {
-  const rows = await prisma.opportunity.findMany({
-    where: { ...PUBLISHED, featured: true },
-    include: cardInclude,
-    orderBy: { publishedAt: "asc" },
-    take: 3,
-  });
-  return rows.map((o) => toCard(o, locale));
 }
 
 function buildOrderBy(
@@ -301,7 +299,7 @@ export async function queryOpportunities(
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   if (rows === null) page = Math.min(requestedPage, totalPages);
 
-  const [pageRows, markerRows] = await Promise.all([
+  const [pageRows, markerRows, districtRows] = await Promise.all([
     rows !== null
       ? Promise.resolve(rows)
       : prisma.opportunity.findMany({
@@ -327,6 +325,13 @@ export async function queryOpportunities(
           take: 200,
         })
       : Promise.resolve([]),
+    params.includeDistricts
+      ? prisma.opportunity.findMany({
+          where,
+          distinct: ["districtId"],
+          select: { district: { select: { slug: true } } },
+        })
+      : null,
   ]);
 
   const showRelevance = keywords.length > 0 && !relaxed;
@@ -351,6 +356,7 @@ export async function queryOpportunities(
       sector: en ? m.sector.nameEn : m.sector.nameId,
       value: formatRupiah(m.investmentValue, locale),
     })),
+    ...(districtRows ? { districtSlugs: districtRows.map((r) => r.district.slug) } : {}),
     ...(parsed
       ? {
           search: {
@@ -481,5 +487,6 @@ export async function recommendOpportunities(
     featured: r.item.featured,
     scorePercent: r.scorePercent,
     reason: r.reason,
+    rincian: r.rincian,
   }));
 }

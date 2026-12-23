@@ -43,11 +43,16 @@ export function SaveButton({
   initialSaved = false,
   isLoggedIn = false,
   className,
+  varian = "teks",
+  judul,
 }: {
   opportunityId: number;
   initialSaved?: boolean;
   isLoggedIn?: boolean;
   className?: string;
+  /** "ikon": tombol persegi tanpa teks (kartu Beranda); `judul` peluang masuk ke labelnya. */
+  varian?: "teks" | "ikon";
+  judul?: string;
 }) {
   const t = useTranslations("content.save");
   const guestRaw = useSyncExternalStore(subscribe, readRaw, () => "[]");
@@ -97,6 +102,26 @@ export function SaveButton({
     } catch {
       announce(t("error"));
     }
+  }
+
+  if (varian === "ikon") {
+    return (
+      <div className={cn("relative", className)}>
+        <button
+          type="button"
+          onClick={handleClick}
+          disabled={pending}
+          aria-pressed={saved}
+          aria-label={judul ? `${t("save")}: ${judul}` : t("save")}
+          className="kartu-ikon"
+        >
+          <Bookmark aria-hidden className={cn(saved && "fill-current")} />
+        </button>
+        <p role="status" className="kartu-pesan">
+          {message}
+        </p>
+      </div>
+    );
   }
 
   return (

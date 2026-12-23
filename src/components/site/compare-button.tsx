@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Plus } from "lucide-react";
+import { Check, Plus, Scale } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "cn";
@@ -39,7 +39,16 @@ function subscribe(onChange: () => void) {
   };
 }
 
-export function CompareButton({ id }: { id: number }) {
+export function CompareButton({
+  id,
+  varian = "teks",
+  judul,
+}: {
+  id: number;
+  /** "ikon": tombol persegi tanpa teks (kartu Beranda); `judul` peluang masuk ke labelnya. */
+  varian?: "teks" | "ikon";
+  judul?: string;
+}) {
   const t = useTranslations("peluang.card");
   const raw = useSyncExternalStore(subscribe, readRaw, () => "[]");
   const ids = parse(raw);
@@ -75,6 +84,25 @@ export function CompareButton({ id }: { id: number }) {
     } catch {
       announce(t("compareError"));
     }
+  }
+
+  if (varian === "ikon") {
+    return (
+      <div className="relative">
+        <button
+          type="button"
+          onClick={toggle}
+          aria-pressed={selected}
+          aria-label={judul ? `${t("compare")}: ${judul}` : t("compare")}
+          className="kartu-ikon"
+        >
+          <Scale aria-hidden />
+        </button>
+        <p role="status" className="kartu-pesan">
+          {message}
+        </p>
+      </div>
+    );
   }
 
   return (

@@ -2,11 +2,13 @@ import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
-import { FeaturedSection } from "@/components/home/featured-section";
+import { AksesCepat } from "@/components/home/akses-cepat";
+import { AlurInquiry } from "@/components/home/alur-inquiry";
+import { Edukasi } from "@/components/home/edukasi";
 import { Hero } from "@/components/home/hero";
-import { QuickAccess } from "@/components/home/quick-access";
-import { RecommendSection } from "@/components/home/recommend-section";
-import { StatsStrip } from "@/components/home/stats-strip";
+import { PeluangPilihan } from "@/components/home/peluang-pilihan";
+import { Rekomendasi } from "@/components/home/rekomendasi";
+import { CompareBar } from "@/components/listing/compare-bar";
 import { GulirHalus } from "@/components/site/gulir-halus";
 import { routing } from "@/i18n/routing";
 
@@ -19,13 +21,15 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   await connection();
 
   return (
-    <>
+    <div className="beranda">
       <Hero />
-      <StatsStrip />
-      <QuickAccess />
-      <RecommendSection />
-      <FeaturedSection />
+      <PeluangPilihan />
+      <Rekomendasi />
+      <AksesCepat />
+      <AlurInquiry />
+      <Edukasi />
+      <CompareBar />
       <GulirHalus />
-    </>
+    </div>
   );
 }
