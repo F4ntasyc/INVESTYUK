@@ -14,6 +14,8 @@ import {
   type RecommendPriority,
   type ScorableOpportunity,
 } from "@/lib/recommend/score";
+import { getSearchDictionary } from "@/lib/search/dictionary";
+import { parseSearchQuery, type DetectedToken } from "@/lib/search/parse-query";
 import { toSectorColor, type SectorColor } from "@/lib/sector-colors";
 
 export type OpportunityCardData = {
@@ -75,6 +77,8 @@ export type OpportunitySearchResult = {
   pageSize: number;
   totalPages: number;
   markers: OpportunityMarkerData[];
+  /** Hasil penguraian kueri (FR-AI-01); hanya ada bila `q` tidak kosong. */
+  search?: { detected: DetectedToken[]; residual: string; relaxed: boolean };
 };
 
 const cardInclude = {
@@ -177,24 +181,23 @@ export async function queryOpportunities(
   params: OpportunitySearchParams = {},
 ): Promise<OpportunitySearchResult> {
   const q = (params.q ?? "").trim().slice(0, 100);
-  const sectors = (params.sectors ?? []).filter(Boolean);
-  const districts = (params.districts ?? []).filter(Boolean);
+  const explicitSectors = (params.sectors ?? []).filter(Boolean);
+  const explicitDistricts = (params.districts ?? []).filter(Boolean);
   const sort: OpportunitySort = params.sort ?? "relevan";
   const pageSize = Math.min(Math.max(params.pageSize ?? 12, 1), 48);
   const requestedPage = Math.max(params.page ?? 1, 1);
 
+  // Urai kueri bahasa alami → filter (FR-AI-01). Parameter eksplisit menang
+  // untuk batas nilai; sektor/kecamatan digabung.
+  const parsed = q ? parseSearchQuery(q, await getSearchDictionary()) : null;
+  const residual = parsed?.residual ?? "";
+  const sectors = Array.from(new Set([...explicitSectors, ...(parsed?.sectors ?? [])]));
+  const districts = Array.from(new Set([...explicitDistricts, ...(parsed?.districts ?? [])]));
+  const minJuta = isJuta(params.minJuta) ? params.minJuta : parsed?.minJuta;
+  const maxJuta = isJuta(params.maxJuta) ? params.maxJuta : parsed?.maxJuta;
+
   const andFilters: Prisma.OpportunityWhereInput[] = [PUBLISHED];
 
-  if (q) {
-    andFilters.push({
-      OR: [
-        { titleId: { contains: q } },
-        { titleEn: { contains: q } },
-        { summaryId: { contains: q } },
-        { summaryEn: { contains: q } },
-      ],
-    });
-  }
   if (sectors.length > 0) {
     andFilters.push({ sector: { slug: { in: sectors } } });
   }
@@ -209,19 +212,41 @@ export async function queryOpportunities(
   if (params.budget) {
     Object.assign(valueFilter, budgetWhere[params.budget]);
   }
-  if (typeof params.minJuta === "number" && Number.isFinite(params.minJuta) && params.minJuta >= 0) {
-    valueFilter.gte = BigInt(Math.round(params.minJuta)) * JUTA;
+  if (isJuta(minJuta)) {
+    valueFilter.gte = jutaToRupiah(minJuta);
   }
-  if (typeof params.maxJuta === "number" && Number.isFinite(params.maxJuta) && params.maxJuta >= 0) {
-    valueFilter.lte = BigInt(Math.round(params.maxJuta)) * JUTA;
+  if (isJuta(maxJuta)) {
+    valueFilter.lte = jutaToRupiah(maxJuta);
   }
   if (Object.keys(valueFilter).length > 0) {
     andFilters.push({ investmentValue: valueFilter });
   }
 
-  const where: Prisma.OpportunityWhereInput = { AND: andFilters };
+  // Pencarian kata kunci memakai sisa kata (residual), bukan q mentah.
+  const keywordFilter: Prisma.OpportunityWhereInput | null = residual
+    ? {
+        OR: [
+          { titleId: { contains: residual } },
+          { titleEn: { contains: residual } },
+          { summaryId: { contains: residual } },
+          { summaryEn: { contains: residual } },
+        ],
+      }
+    : null;
 
-  const total = await prisma.opportunity.count({ where });
+  let where: Prisma.OpportunityWhereInput = {
+    AND: keywordFilter ? [...andFilters, keywordFilter] : andFilters,
+  };
+  let total = await prisma.opportunity.count({ where });
+
+  // Relaksasi: tanpa hasil → ulangi tanpa filter kata kunci saja
+  // (sektor/kecamatan/nilai tetap berlaku).
+  let relaxed = false;
+  if (total === 0 && keywordFilter) {
+    where = { AND: andFilters };
+    total = await prisma.opportunity.count({ where });
+    relaxed = true;
+  }
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const page = Math.min(requestedPage, totalPages);
 
@@ -251,10 +276,10 @@ export async function queryOpportunities(
       : Promise.resolve([]),
   ]);
 
-  // Untuk sort relevan + ada query, naikkan kecocokan pada judul di atas ringkasan.
+  // Untuk sort relevan + ada kata kunci, naikkan kecocokan pada judul di atas ringkasan.
   let orderedRows = rows;
-  if (q && sort === "relevan") {
-    const ql = q.toLowerCase();
+  if (residual && !relaxed && sort === "relevan") {
+    const ql = residual.toLowerCase();
     orderedRows = [...rows].sort((a, b) => {
       const aTitle = `${a.titleId} ${a.titleEn}`.toLowerCase().includes(ql) ? 1 : 0;
       const bTitle = `${b.titleId} ${b.titleEn}`.toLowerCase().includes(ql) ? 1 : 0;
@@ -278,7 +303,17 @@ export async function queryOpportunities(
       sector: en ? m.sector.nameEn : m.sector.nameId,
       value: formatRupiah(m.investmentValue, locale),
     })),
+    ...(parsed ? { search: { detected: parsed.detected, residual, relaxed } } : {}),
   };
+}
+
+function isJuta(n: number | undefined): n is number {
+  return typeof n === "number" && Number.isFinite(n) && n >= 0;
+}
+
+/** Juta → rupiah (BigInt); mendukung pecahan seperti 1,5 juta. */
+function jutaToRupiah(juta: number): bigint {
+  return BigInt(Math.round(juta * 1_000)) * (JUTA / BigInt(1_000));
 }
 
 /** Wrapper kompatibel untuk pemanggil sederhana. */

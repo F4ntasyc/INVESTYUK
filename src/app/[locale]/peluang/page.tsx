@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, List, Map as MapIcon, Search, SearchX, X } from "lucide-react";
 import type { Metadata } from "next";
-import { connection } from "next/server";
+import { after, connection } from "next/server";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -18,6 +18,7 @@ import {
   type BudgetRange,
   type OpportunitySort,
 } from "@/lib/data/opportunities";
+import { logSearch } from "@/lib/search/log";
 
 export async function generateMetadata({
   params,
@@ -44,6 +45,13 @@ function buildQuery(
     out[k] = v;
   }
   return out;
+}
+
+/** Jalankan `run` dan ukur durasinya (ms) untuk SearchLog. */
+async function withDuration<T>(run: () => Promise<T>): Promise<[T, number]> {
+  const start = performance.now();
+  const value = await run();
+  return [value, Math.round(performance.now() - start)];
 }
 
 const VALID_BUDGETS: BudgetRange[] = ["kecil", "menengah", "besar"];
@@ -80,11 +88,11 @@ export default async function PeluangPage({
   const pageRaw = typeof sp.hal === "string" ? Number(sp.hal) : 1;
   const page = Number.isInteger(pageRaw) && pageRaw > 0 ? pageRaw : 1;
 
-  const [t, tl, options, results] = await Promise.all([
+  const [t, tl, options, [results, searchMs]] = await Promise.all([
     getTranslations("peluang"),
     getTranslations("listing"),
     getRecommendOptions(locale),
-    queryOpportunities(locale, {
+    withDuration(() => queryOpportunities(locale, {
       q,
       sectors: selectedSectors,
       districts: selectedDistricts,
@@ -96,8 +104,24 @@ export default async function PeluangPage({
       page,
       pageSize: 12,
       includeMarkers: view === "peta",
-    }),
+    })),
   ]);
+
+  // Catat pencarian (FR-AI-01) sesudah respons terkirim; tidak menghambat halaman.
+  if (q && page === 1) {
+    after(() =>
+      logSearch({
+        queryText: q,
+        parsedFilters: {
+          detected: results.search?.detected ?? [],
+          relaxed: results.search?.relaxed ?? false,
+        },
+        resultCount: results.total,
+        locale,
+        durationMs: searchMs,
+      }),
+    );
+  }
 
   const baseQuery: Record<string, string | string[] | undefined> = {
     q: q || undefined,
