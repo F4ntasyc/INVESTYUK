@@ -1,4 +1,14 @@
-import { ChevronLeft, ChevronRight, List, Map as MapIcon, Search, SearchX, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Info,
+  List,
+  Map as MapIcon,
+  Search,
+  SearchX,
+  Sparkles,
+  X,
+} from "lucide-react";
 import type { Metadata } from "next";
 import { after, connection } from "next/server";
 import { notFound } from "next/navigation";
@@ -19,6 +29,7 @@ import {
   type OpportunitySort,
 } from "@/lib/data/opportunities";
 import { logSearch } from "@/lib/search/log";
+import { keywordTokens } from "@/lib/search/relevance";
 
 export async function generateMetadata({
   params,
@@ -71,6 +82,8 @@ export default async function PeluangPage({
   const focusSearch = sp.fokus === "cari";
   const selectedSectors = toArray(sp.sektor);
   const selectedDistricts = toArray(sp.kecamatan);
+  // Kunci token terdeteksi yang dihapus pengguna (chip "terdeteksi"); hanya berarti bila ada q.
+  const ignore = q ? toArray(sp.abaikan) : [];
   const budgetRaw = typeof sp.modal === "string" ? sp.modal : undefined;
   const budget = VALID_BUDGETS.find((b) => b === budgetRaw);
   const minRaw = typeof sp.min === "string" && sp.min !== "" ? Number(sp.min) : undefined;
@@ -88,9 +101,11 @@ export default async function PeluangPage({
   const pageRaw = typeof sp.hal === "string" ? Number(sp.hal) : 1;
   const page = Number.isInteger(pageRaw) && pageRaw > 0 ? pageRaw : 1;
 
-  const [t, tl, options, [results, searchMs]] = await Promise.all([
+  const [t, tl, tf, ta, options, [results, searchMs]] = await Promise.all([
     getTranslations("peluang"),
     getTranslations("listing"),
+    getTranslations("footer"),
+    getTranslations("pencarianAi"),
     getRecommendOptions(locale),
     withDuration(() => queryOpportunities(locale, {
       q,
@@ -104,6 +119,7 @@ export default async function PeluangPage({
       page,
       pageSize: 12,
       includeMarkers: view === "peta",
+      ignore,
     })),
   ]);
 
@@ -133,6 +149,7 @@ export default async function PeluangPage({
     kelompok: clusterId !== undefined ? String(clusterId) : undefined,
     urut: sort !== "relevan" ? sort : undefined,
     tampilan: view === "peta" ? "peta" : undefined,
+    abaikan: ignore.length ? ignore : undefined,
   };
 
   const sectorLabel = new Map(options.sectors.map((s) => [s.value, s.label]));
@@ -144,9 +161,18 @@ export default async function PeluangPage({
     besar: tl("budgetLarge"),
   };
 
-  const chips: { key: string; label: string; hrefQuery: Record<string, string | string[]> }[] = [];
+  const chips: {
+    key: string;
+    label: string;
+    hrefQuery: Record<string, string | string[]>;
+    detected?: boolean;
+  }[] = [];
   if (q) {
-    chips.push({ key: "q", label: `“${q}”`, hrefQuery: buildQuery(baseQuery, { q: undefined }) });
+    chips.push({
+      key: "q",
+      label: `“${q}”`,
+      hrefQuery: buildQuery(baseQuery, { q: undefined, abaikan: undefined }),
+    });
   }
   for (const s of selectedSectors) {
     chips.push({
@@ -190,6 +216,39 @@ export default async function PeluangPage({
       hrefQuery: buildQuery(baseQuery, { kelompok: undefined }),
     });
   }
+  // Chip terdeteksi dari kalimat (FR-AI-05). Hapus = tambah key ke "abaikan".
+  // Dilewati bila filter yang sama sudah tampil sebagai chip eksplisit dari URL,
+  // dan satu chip per key (mis. "pabrik pengolahan" → satu chip Industri).
+  const shownDetected = new Set<string>();
+  for (const token of results.search?.detected ?? []) {
+    if (shownDetected.has(token.key)) continue;
+    let label: string;
+    if (token.type === "sector") {
+      if (selectedSectors.includes(String(token.value))) continue;
+      label = sectorLabel.get(String(token.value)) ?? String(token.value);
+    } else if (token.type === "district") {
+      if (selectedDistricts.includes(String(token.value))) continue;
+      label = districtLabel.get(String(token.value)) ?? String(token.value);
+    } else if (token.type === "min") {
+      if (minJuta !== undefined) continue;
+      label = `≥ Rp${token.value} jt`;
+    } else {
+      if (maxJuta !== undefined) continue;
+      label = `≤ Rp${token.value} jt`;
+    }
+    shownDetected.add(token.key);
+    chips.push({
+      key: `ai-${token.key}`,
+      label,
+      detected: true,
+      hrefQuery: buildQuery(baseQuery, { abaikan: [...ignore, token.key], hal: undefined }),
+    });
+  }
+  const relaxedWords = results.search?.relaxed
+    ? keywordTokens(results.search.residual)
+        .map((w) => `“${w}”`)
+        .join(", ")
+    : "";
 
   return (
     <div className={`${container} py-12 pb-24 lg:py-16`}>
@@ -209,6 +268,7 @@ export default async function PeluangPage({
         {selectedDistricts.map((d) => (
           <input key={`hd-${d}`} type="hidden" name="kecamatan" value={d} />
         ))}
+        {/* "abaikan" sengaja tidak dibawa: kueri baru mereset pengabaian chip. */}
         {budget ? <input type="hidden" name="modal" value={budget} /> : null}
         {minJuta !== undefined ? <input type="hidden" name="min" value={String(minJuta)} /> : null}
         {maxJuta !== undefined ? <input type="hidden" name="maks" value={String(maxJuta)} /> : null}
@@ -251,6 +311,7 @@ export default async function PeluangPage({
             clusterId: clusterId !== undefined ? String(clusterId) : undefined,
             sort,
             view,
+            ignore,
           }}
         />
 
@@ -327,9 +388,19 @@ export default async function PeluangPage({
                 <Link
                   key={chip.key}
                   href={{ pathname: "/peluang", query: chip.hrefQuery }}
-                  aria-label={tl("removeFilter", { label: chip.label })}
+                  aria-label={
+                    chip.detected
+                      ? ta("detectedAria", { label: chip.label })
+                      : tl("removeFilter", { label: chip.label })
+                  }
                   className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-blue/30 bg-tint-blue-soft px-3 text-xs font-semibold text-navy hover:bg-tint-blue"
                 >
+                  {chip.detected ? (
+                    <>
+                      <Sparkles aria-hidden className="size-3.5 text-blue" />
+                      <span className="sr-only">{ta("detectedBadge")}: </span>
+                    </>
+                  ) : null}
                   {chip.label}
                   <X aria-hidden className="size-3.5 text-blue" />
                 </Link>
@@ -337,6 +408,16 @@ export default async function PeluangPage({
               <Link href="/peluang" className="px-2 text-xs font-semibold text-blue hover:underline">
                 {tl("resetFilters")}
               </Link>
+            </div>
+          ) : null}
+
+          {results.search?.relaxed ? (
+            <div
+              role="status"
+              className="flex items-start gap-2.5 rounded-xl border border-blue/20 bg-tint-blue-soft px-4 py-3 text-sm text-navy"
+            >
+              <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-blue" />
+              <p>{ta("relaxedNote", { words: relaxedWords })}</p>
             </div>
           ) : null}
 
@@ -412,6 +493,8 @@ export default async function PeluangPage({
               </Button>
             </div>
           )}
+
+          <p className="text-xs text-text-2">{tf("disclaimer")}</p>
         </div>
       </div>
 

@@ -1,0 +1,9 @@
+{
+  "pencarianAi": {
+    "detectedBadge": "Terdeteksi dari kalimat pencarian",
+    "detectedAria": "Hapus filter yang terdeteksi dari kalimat: {label}",
+    "relevanceLabel": "Relevansi",
+    "relevanceAria": "Relevansi {score} dari 100",
+    "relaxedNote": "Tidak ada peluang yang memuat kata kunci {words}, sehingga ditampilkan hasil dengan filter yang sama tanpa kata kunci tersebut."
+  }
+}

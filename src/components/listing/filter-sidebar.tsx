@@ -33,6 +33,8 @@ type Props = {
     clusterId?: string;
     sort: string;
     view: "list" | "peta";
+    /** Kunci chip terdeteksi yang diabaikan (parameter URL "abaikan"). */
+    ignore?: string[];
   };
 };
 
@@ -55,6 +57,11 @@ function FilterFormContent({
       className="flex flex-col gap-5"
     >
       {current.q ? <input type="hidden" name="q" value={current.q} /> : null}
+      {current.q
+        ? (current.ignore ?? []).map((k) => (
+            <input key={`ha-${k}`} type="hidden" name="abaikan" value={k} />
+          ))
+        : null}
       {current.sort !== "relevan" ? (
         <input type="hidden" name="urut" value={current.sort} />
       ) : null}

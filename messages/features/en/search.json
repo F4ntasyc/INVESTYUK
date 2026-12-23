@@ -1,0 +1,9 @@
+{
+  "pencarianAi": {
+    "detectedBadge": "Detected from your search sentence",
+    "detectedAria": "Remove filter detected from your sentence: {label}",
+    "relevanceLabel": "Relevance",
+    "relevanceAria": "Relevance {score} out of 100",
+    "relaxedNote": "No opportunities contain the keywords {words}, so results with the same filters but without those keywords are shown."
+  }
+}

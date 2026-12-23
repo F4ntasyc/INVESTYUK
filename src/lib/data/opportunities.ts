@@ -15,7 +15,9 @@ import {
   type ScorableOpportunity,
 } from "@/lib/recommend/score";
 import { getSearchDictionary } from "@/lib/search/dictionary";
-import { parseSearchQuery, type DetectedToken } from "@/lib/search/parse-query";
+import { applyIgnore, type KeyedDetectedToken } from "@/lib/search/apply-ignore";
+import { parseSearchQuery } from "@/lib/search/parse-query";
+import { keywordTokens, scoreRelevance } from "@/lib/search/relevance";
 import { toSectorColor, type SectorColor } from "@/lib/sector-colors";
 
 export type OpportunityCardData = {
@@ -29,6 +31,8 @@ export type OpportunityCardData = {
   imageSrc: string;
   imageAlt: string;
   clusterLabel: string | null;
+  /** Skor relevansi kata kunci 0..100 (FR-AI-05); hanya ada saat pencarian kata kunci aktif. */
+  relevance?: number;
 };
 
 export type OpportunityMarkerData = {
@@ -68,6 +72,8 @@ export type OpportunitySearchParams = {
   page?: number;
   pageSize?: number;
   includeMarkers?: boolean;
+  /** Kunci token terdeteksi yang diabaikan pengguna: "sektor:<slug>", "kecamatan:<slug>", "min", "maks". */
+  ignore?: string[];
 };
 
 export type OpportunitySearchResult = {
@@ -78,7 +84,7 @@ export type OpportunitySearchResult = {
   totalPages: number;
   markers: OpportunityMarkerData[];
   /** Hasil penguraian kueri (FR-AI-01); hanya ada bila `q` tidak kosong. */
-  search?: { detected: DetectedToken[]; residual: string; relaxed: boolean };
+  search?: { detected: KeyedDetectedToken[]; residual: string; relaxed: boolean };
 };
 
 const cardInclude = {
@@ -94,6 +100,8 @@ type OpportunityWithCard = Prisma.OpportunityGetPayload<{
 
 const PUBLISHED = { status: "PUBLISHED" } as const;
 const JUTA = BigInt(1_000_000);
+/** Batas kandidat yang diberi skor relevansi di memori (urut "relevan" + kata kunci). */
+const RELEVANCE_CANDIDATE_LIMIT = 200;
 const MILIAR = BigInt(1_000_000_000);
 
 const budgetWhere: Record<BudgetPreset, Prisma.BigIntFilter> = {
@@ -189,7 +197,10 @@ export async function queryOpportunities(
 
   // Urai kueri bahasa alami → filter (FR-AI-01). Parameter eksplisit menang
   // untuk batas nilai; sektor/kecamatan digabung.
-  const parsed = q ? parseSearchQuery(q, await getSearchDictionary()) : null;
+  // Token yang dihapus pengguna (parameter "abaikan") dibuang lebih dulu.
+  const parsed = q
+    ? applyIgnore(parseSearchQuery(q, await getSearchDictionary()), params.ignore ?? [])
+    : null;
   const residual = parsed?.residual ?? "";
   const sectors = Array.from(new Set([...explicitSectors, ...(parsed?.sectors ?? [])]));
   const districts = Array.from(new Set([...explicitDistricts, ...(parsed?.districts ?? [])]));
@@ -222,42 +233,71 @@ export async function queryOpportunities(
     andFilters.push({ investmentValue: valueFilter });
   }
 
-  // Pencarian kata kunci memakai sisa kata (residual), bukan q mentah.
-  const keywordFilter: Prisma.OpportunityWhereInput | null = residual
-    ? {
-        OR: [
-          { titleId: { contains: residual } },
-          { titleEn: { contains: residual } },
-          { summaryId: { contains: residual } },
-          { summaryEn: { contains: residual } },
-        ],
-      }
-    : null;
+  // Kata kunci = sisa kata (residual), dicocokkan PER KATA: peluang lolos bila
+  // memuat salah satu kata di judul/ringkasan (id atau en).
+  const keywords = keywordTokens(residual);
+  const keywordFilter: Prisma.OpportunityWhereInput | null =
+    keywords.length > 0
+      ? {
+          OR: keywords.flatMap((k) => [
+            { titleId: { contains: k } },
+            { titleEn: { contains: k } },
+            { summaryId: { contains: k } },
+            { summaryEn: { contains: k } },
+          ]),
+        }
+      : null;
 
-  let where: Prisma.OpportunityWhereInput = {
-    AND: keywordFilter ? [...andFilters, keywordFilter] : andFilters,
-  };
-  let total = await prisma.opportunity.count({ where });
-
-  // Relaksasi: tanpa hasil → ulangi tanpa filter kata kunci saja
-  // (sektor/kecamatan/nilai tetap berlaku).
+  const baseWhere: Prisma.OpportunityWhereInput = { AND: andFilters };
+  let where: Prisma.OpportunityWhereInput = keywordFilter
+    ? { AND: [...andFilters, keywordFilter] }
+    : baseWhere;
   let relaxed = false;
-  if (total === 0 && keywordFilter) {
-    where = { AND: andFilters };
-    total = await prisma.opportunity.count({ where });
-    relaxed = true;
-  }
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const page = Math.min(requestedPage, totalPages);
+  let total = 0;
+  let page = 1;
+  let rows: OpportunityWithCard[] | null = null;
 
-  const [rows, markerRows] = await Promise.all([
-    prisma.opportunity.findMany({
+  if (keywordFilter && sort === "relevan") {
+    // Urut relevan: ambil semua kandidat (maks. RELEVANCE_CANDIDATE_LIMIT), beri skor,
+    // urutkan global (skor lalu urutan default dari DB; sort JS stabil), paginasi di memori.
+    const candidates = await prisma.opportunity.findMany({
       where,
       include: cardInclude,
       orderBy: buildOrderBy(sort),
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    }),
+      take: RELEVANCE_CANDIDATE_LIMIT,
+    });
+    if (candidates.length > 0) {
+      const ranked = candidates
+        .map((o) => ({ o, score: scoreRelevance(keywords, o) }))
+        .sort((a, b) => b.score - a.score);
+      total = ranked.length;
+      page = Math.min(requestedPage, Math.max(1, Math.ceil(total / pageSize)));
+      rows = ranked.slice((page - 1) * pageSize, page * pageSize).map((r) => r.o);
+    }
+  } else {
+    total = await prisma.opportunity.count({ where });
+  }
+
+  // Relaksasi: ada kata kunci tetapi tanpa hasil → ulangi tanpa filter kata kunci
+  // saja (sektor/kecamatan/nilai tetap berlaku), tanpa skor relevansi.
+  if (keywordFilter && rows === null && total === 0) {
+    relaxed = true;
+    where = baseWhere;
+    total = await prisma.opportunity.count({ where });
+  }
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  if (rows === null) page = Math.min(requestedPage, totalPages);
+
+  const [pageRows, markerRows] = await Promise.all([
+    rows !== null
+      ? Promise.resolve(rows)
+      : prisma.opportunity.findMany({
+          where,
+          include: cardInclude,
+          orderBy: buildOrderBy(sort),
+          skip: (page - 1) * pageSize,
+          take: pageSize,
+        }),
     params.includeMarkers
       ? prisma.opportunity.findMany({
           where,
@@ -276,20 +316,15 @@ export async function queryOpportunities(
       : Promise.resolve([]),
   ]);
 
-  // Untuk sort relevan + ada kata kunci, naikkan kecocokan pada judul di atas ringkasan.
-  let orderedRows = rows;
-  if (residual && !relaxed && sort === "relevan") {
-    const ql = residual.toLowerCase();
-    orderedRows = [...rows].sort((a, b) => {
-      const aTitle = `${a.titleId} ${a.titleEn}`.toLowerCase().includes(ql) ? 1 : 0;
-      const bTitle = `${b.titleId} ${b.titleEn}`.toLowerCase().includes(ql) ? 1 : 0;
-      return bTitle - aTitle;
-    });
-  }
+  const showRelevance = keywords.length > 0 && !relaxed;
 
   const en = locale === "en";
   return {
-    items: orderedRows.map((o) => toCard(o, locale)),
+    items: pageRows.map((o) =>
+      showRelevance
+        ? { ...toCard(o, locale), relevance: scoreRelevance(keywords, o) }
+        : toCard(o, locale),
+    ),
     total,
     page,
     pageSize,

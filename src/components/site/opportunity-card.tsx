@@ -21,6 +21,7 @@ type Props = {
 // tautan bersarang. Bisa dipakai di Server maupun Client Component.
 export function OpportunityCard({ opportunity: o, reason, className, priority }: Props) {
   const t = useTranslations("peluang.card");
+  const ta = useTranslations("pencarianAi");
 
   return (
     <article
@@ -50,6 +51,14 @@ export function OpportunityCard({ opportunity: o, reason, className, priority }:
         {o.clusterLabel ? (
           <span className="absolute top-3 left-3 rounded-full bg-navy/90 px-2.5 py-1 text-xs font-semibold text-white">
             {t("cluster", { name: o.clusterLabel })}
+          </span>
+        ) : null}
+        {o.relevance !== undefined ? (
+          <span className="absolute top-3 right-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-navy tabular-nums shadow-sm">
+            <span aria-hidden>
+              {ta("relevanceLabel")} {o.relevance}
+            </span>
+            <span className="sr-only">{ta("relevanceAria", { score: o.relevance })}</span>
           </span>
         ) : null}
       </div>
