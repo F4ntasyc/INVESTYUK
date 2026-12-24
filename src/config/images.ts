@@ -24,13 +24,6 @@ export const images = {
     altKey: "images.logo",
     placeholder: false,
   },
-  inquiryGedung: {
-    src: "/images/inquiry-gedung.svg",
-    width: 600,
-    height: 400,
-    altKey: "images.inquiryGedung",
-    placeholder: true,
-  },
   /** Gambar umum per sektor (key = slug sektor). Dipakai seed untuk peluang yang belum punya foto. */
   sektor: {
     pertanian: {
@@ -85,7 +78,6 @@ export const images = {
   },
 } as const satisfies {
   logo: SiteImage;
-  inquiryGedung: SiteImage;
   sektor: Record<string, SiteImage>;
 };
 

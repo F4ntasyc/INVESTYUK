@@ -2,6 +2,7 @@
 // Deterministik, mudah diuji unit, dan tidak bergantung database.
 
 import type { Locale } from "@/i18n/routing";
+import { formatNumber } from "@/lib/format";
 
 export type BudgetPreset = "kecil" | "menengah" | "besar";
 export type RecommendPriority = "payback" | "roi" | "jobs";
@@ -113,6 +114,7 @@ export function scoreOpportunities<T extends ScorableOpportunity>(
   const jobsRange = minMax(items.map((i) => i.jobsEstimate ?? 0));
 
   const en = locale === "en";
+  const angka = (n: number) => formatNumber(n, locale);
   const activeWeightSum =
     (hasSector ? WEIGHTS.sector : 0) +
     (hasDistrict ? WEIGHTS.location : 0) +
@@ -140,8 +142,8 @@ export function scoreOpportunities<T extends ScorableOpportunity>(
       }
       reasons.push(
         en
-          ? `Est. ROI ${item.estRoiPercent}% · payback ${item.paybackYears} yrs`
-          : `Est. ROI ${item.estRoiPercent}% · balik modal ${item.paybackYears} th`,
+          ? `Est. ROI ${angka(item.estRoiPercent)}% · payback ${angka(item.paybackYears)} years`
+          : `Est. ROI ${angka(item.estRoiPercent)}% · balik modal ${angka(item.paybackYears)} tahun`,
       );
     } else {
       let weighted = 0;
@@ -187,19 +189,23 @@ export function scoreOpportunities<T extends ScorableOpportunity>(
           p = 1 - norm(item.paybackYears, paybackRange);
           if (p >= 0.6) {
             reasons.push(
-              en ? `payback ${item.paybackYears} yrs` : `balik modal ${item.paybackYears} th`,
+              en
+                ? `payback ${angka(item.paybackYears)} years`
+                : `balik modal ${angka(item.paybackYears)} tahun`,
             );
           }
         } else if (prefs.priority === "roi") {
           p = norm(item.estRoiPercent, roiRange);
           if (p >= 0.6) {
-            reasons.push(en ? `est. ROI ${item.estRoiPercent}%` : `est. ROI ${item.estRoiPercent}%`);
+            reasons.push(`est. ROI ${angka(item.estRoiPercent)}%`);
           }
         } else {
           p = norm(item.jobsEstimate ?? 0, jobsRange);
           if (p >= 0.5 && item.jobsEstimate) {
             reasons.push(
-              en ? `${item.jobsEstimate} est. jobs` : `${item.jobsEstimate} est. tenaga kerja`,
+              en
+                ? `${angka(item.jobsEstimate)} est. jobs`
+                : `${angka(item.jobsEstimate)} est. tenaga kerja`,
             );
           }
         }

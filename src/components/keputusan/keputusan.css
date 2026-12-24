@@ -154,6 +154,16 @@
   margin-top: -3px;
   font: 700 16px/1 var(--huruf-judul);
 }
+/* Nama yang digeser dari bawah pin bisa berada di atas laut, jadi diberi garis tepi putih. */
+.peta-lokasi[data-hindari] .peta-label text {
+  fill: var(--navy);
+  stroke: #fff;
+  stroke-width: 0.26em;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  translate: var(--gx, 0) var(--gy, 0);
+  transition: translate 0.35s var(--ease-kerangka);
+}
 .peta-lokasi .peta .pelabuhan {
   display: flex;
 }

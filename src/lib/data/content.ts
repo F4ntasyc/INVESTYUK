@@ -146,6 +146,8 @@ export async function getFaqs(locale: Locale) {
   const en = locale === "en";
   return rows.map((f) => ({
     id: f.id,
+    /** Pertanyaan versi Indonesia: pengenal untuk TAUTAN_FAQ. */
+    key: f.questionId,
     question: en ? f.questionEn : f.questionId,
     answer: en ? f.answerEn : f.answerId,
   }));
@@ -170,14 +172,14 @@ export async function getArticles(locale: Locale, category?: string) {
         contentId: true,
         contentEn: true,
         category: true,
-        coverImageUrl: true,
         publishedAt: true,
       },
     }),
-    prisma.article.findMany({
+    prisma.article.groupBy({
+      by: ["category"],
       where: { status: "PUBLISHED", category: { not: null } },
-      distinct: ["category"],
-      select: { category: true },
+      _count: { _all: true },
+      orderBy: { category: "asc" },
     }),
   ]);
   const en = locale === "en";
@@ -188,15 +190,17 @@ export async function getArticles(locale: Locale, category?: string) {
       title: en ? a.titleEn : a.titleId,
       excerpt: (en ? a.excerptEn : a.excerptId) ?? "",
       category: a.category,
-      coverImageUrl: a.coverImageUrl,
       publishedAt: a.publishedAt?.toISOString() ?? null,
       readingMinutes: estimateReadingMinutes(en ? a.contentEn : a.contentId),
     })),
-    categories: allCats.map((c) => c.category!).filter(Boolean),
+    categories: allCats.flatMap((c) =>
+      c.category ? [{ key: c.category, count: c._count._all }] : [],
+    ),
   };
 }
 
-export async function getArticleDetail(locale: Locale, slug: string) {
+/** Dipanggil halaman dan metadatanya; database cukup dibaca sekali per permintaan. */
+export const getArticleDetail = cache(async (locale: Locale, slug: string) => {
   const a = await prisma.article.findFirst({
     where: { slug, status: "PUBLISHED" },
     select: {
@@ -209,29 +213,10 @@ export async function getArticleDetail(locale: Locale, slug: string) {
       contentId: true,
       contentEn: true,
       category: true,
-      coverImageUrl: true,
       publishedAt: true,
     },
   });
   if (!a) return null;
-
-  const related = await prisma.article.findMany({
-    where: {
-      status: "PUBLISHED",
-      id: { not: a.id },
-      ...(a.category ? { category: a.category } : {}),
-    },
-    orderBy: { publishedAt: "desc" },
-    take: 3,
-    select: {
-      id: true,
-      slug: true,
-      titleId: true,
-      titleEn: true,
-      category: true,
-      publishedAt: true,
-    },
-  });
 
   const en = locale === "en";
   const content = en ? a.contentEn : a.contentId;
@@ -242,15 +227,7 @@ export async function getArticleDetail(locale: Locale, slug: string) {
     excerpt: (en ? a.excerptEn : a.excerptId) ?? "",
     content,
     category: a.category,
-    coverImageUrl: a.coverImageUrl,
     publishedAt: a.publishedAt?.toISOString() ?? null,
     readingMinutes: estimateReadingMinutes(content),
-    related: related.map((r) => ({
-      id: r.id,
-      slug: r.slug,
-      title: en ? r.titleEn : r.titleId,
-      category: r.category,
-      publishedAt: r.publishedAt?.toISOString() ?? null,
-    })),
   };
-}
+});

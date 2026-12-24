@@ -1,102 +1,97 @@
 "use client";
 
-import { CheckCircle2, Loader2, Trash2 } from "lucide-react";
+import { Check, CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  submitDeletionRequestAction,
-  type DeletionRequestState,
-} from "@/lib/actions/inquiry";
+import { startTransition, useActionState, useEffect, useRef } from "react";
+import { submitDeletionRequestAction, type DeletionRequestState } from "@/lib/actions/inquiry";
+import { rapiKode } from "@/lib/inquiry/kode";
+import { isi } from "@/lib/teks";
+import { Kolom } from "./kolom";
 
+/** Form hapus data. Jawabannya selalu sama, baik email itu terdaftar maupun tidak. */
 export function DeletionRequestForm() {
   const t = useTranslations("legal.privacy.deletion");
-  const [state, formAction, pending] = useActionState<DeletionRequestState, FormData>(
+  const [state, kirim, mengirim] = useActionState<DeletionRequestState, FormData>(
     submitDeletionRequestAction,
     { status: "idle" },
   );
+  const hasil = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (state.status === "ok") hasil.current?.focus();
+    else if (state.status !== "idle") document.getElementById("del-email")?.focus();
+  }, [state]);
 
   if (state.status === "ok") {
     return (
-      <div
-        role="status"
-        className="flex items-start gap-3 rounded-2xl border border-tint-green bg-tint-green/50 p-5 text-navy"
-      >
-        <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0 text-icon-green" />
-        <div>
-          <h3 className="font-bold">{t("successTitle")}</h3>
-          <p className="mt-1 text-sm leading-relaxed">{t("successBody")}</p>
-        </div>
+      <div ref={hasil} className="legal-terkirim" tabIndex={-1} role="status">
+        <h3>
+          <Check aria-hidden />
+          {t("successTitle")}
+        </h3>
+        <p>{t("successBody")}</p>
       </div>
     );
   }
 
+  const salahEmail = !mengirim && state.status === "invalid" ? t("errorInvalid") : null;
+  const gagal =
+    mengirim || state.status === "idle" || state.status === "invalid"
+      ? null
+      : state.status === "rateLimited"
+        ? isi(t.raw("errorRateLimited"), {
+            minutes: Math.max(1, Math.ceil(state.retryAfterSec / 60)),
+          })
+        : t("errorGeneric");
+
   return (
     <form
-      action={formAction}
+      action={kirim}
       noValidate
-      className="flex flex-col gap-4 rounded-2xl border border-border bg-section p-5 sm:p-6"
+      aria-busy={mengirim}
+      onSubmit={(e) => {
+        // Isian dipertahankan saat gagal; tanpa JavaScript form dikirim lewat `action`.
+        e.preventDefault();
+        if (mengirim) return;
+        const data = new FormData(e.currentTarget);
+        startTransition(() => kirim(data));
+      }}
     >
-      {state.status === "invalid" ? (
-        <p role="alert" className="rounded-xl bg-tint-pink px-4 py-3 text-sm font-medium text-icon-pink">
-          {t("errorInvalid")}
-        </p>
-      ) : null}
-      {state.status === "rateLimited" ? (
-        <p role="alert" className="rounded-xl bg-tint-pink px-4 py-3 text-sm font-medium text-icon-pink">
-          {t("errorRateLimited", {
-            minutes: Math.max(1, Math.ceil(state.retryAfterSec / 60)),
-          })}
-        </p>
-      ) : null}
-      {state.status === "error" ? (
-        <p role="alert" className="rounded-xl bg-tint-pink px-4 py-3 text-sm font-medium text-icon-pink">
-          {t("errorGeneric")}
-        </p>
-      ) : null}
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="del-email" className="text-sm font-semibold text-navy">
-            {t("emailLabel")} <span className="text-destructive">*</span>
-          </Label>
-          <Input
-            id="del-email"
-            name="email"
-            type="email"
-            required
-            maxLength={190}
-            placeholder={t("emailPlaceholder")}
-            className="bg-white"
-          />
+      {gagal ? (
+        <div className="gagal" role="alert">
+          <CircleAlert aria-hidden />
+          <p>{gagal}</p>
         </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="del-code" className="text-sm font-semibold text-navy">
-            {t("codeLabel")} <span className="font-normal text-text-2">{t("codeOptional")}</span>
-          </Label>
-          <Input
-            id="del-code"
-            name="trackingCode"
-            type="text"
-            maxLength={40}
-            placeholder={t("codePlaceholder")}
-            className="bg-white font-mono uppercase"
-          />
-        </div>
+      ) : null}
+      <div className="iq-data">
+        <Kolom
+          id="del-email"
+          name="email"
+          type="email"
+          label={t("emailLabel")}
+          autoComplete="email"
+          required
+          maxLength={190}
+          salah={salahEmail}
+        />
+        <Kolom
+          id="del-code"
+          name="trackingCode"
+          label={t("codeLabel")}
+          opsional={t("codeOptional")}
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          maxLength={40}
+          placeholder="INV-XXXX-XXXX-XX"
+          onBlur={(e) => {
+            e.currentTarget.value = rapiKode(e.currentTarget.value);
+          }}
+        />
       </div>
-
-      <div>
-        <Button type="submit" variant="secondary" disabled={pending}>
-          {pending ? (
-            <Loader2 aria-hidden className="animate-spin motion-reduce:animate-none" />
-          ) : (
-            <Trash2 aria-hidden />
-          )}
-          {pending ? t("pending") : t("submit")}
-        </Button>
-      </div>
+      <button type="submit" className="tombol" aria-disabled={mengirim}>
+        {mengirim ? t("pending") : t("submit")}
+      </button>
     </form>
   );
 }

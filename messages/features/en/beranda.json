@@ -134,7 +134,6 @@
     "edukasi": {
       "judul": "Learn to invest",
       "semua": "All articles",
-      "menit": "{n, number} min read",
       "kosong": "There are no articles yet."
     }
   }

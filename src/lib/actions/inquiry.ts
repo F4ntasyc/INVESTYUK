@@ -7,6 +7,8 @@ import { writeAudit } from "@/lib/audit";
 import { getCurrentUser } from "@/lib/auth/session";
 import { verifyCaptcha } from "@/lib/captcha";
 import { getClientIp } from "@/lib/client-ip";
+import { cardInclude, toCard } from "@/lib/data/opportunities";
+import { pecahRupiah, type RupiahPendek } from "@/lib/format";
 import { sendInquiryUpdateEmail } from "@/lib/inquiry-mail";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
@@ -230,8 +232,18 @@ export type TrackLookupState =
         trackingCode: string;
         status: InquiryStatus;
         createdAt: string;
-        opportunity: { slug: string; title: string } | null;
-        agencyName: string | null;
+        name: string;
+        message: string;
+        opportunity: {
+          slug: string;
+          title: string;
+          image: string;
+          imageAlt: string;
+          value: RupiahPendek;
+          /** false = tidak lagi dipublikasikan, jadi tidak punya halaman. */
+          published: boolean;
+        } | null;
+        agency: { name: string; email: string | null; phone: string | null } | null;
         events: TrackEventView[];
       };
     };
@@ -268,8 +280,6 @@ export async function trackInquiryAction(
         status: true,
         anonymizedAt: true,
         createdAt: true,
-        opportunity: { select: { slug: true, titleId: true, titleEn: true } },
-        assignedAgency: { select: { nameId: true, nameEn: true } },
         events: {
           where: { isPublic: true },
           orderBy: { createdAt: "asc" },
@@ -298,24 +308,41 @@ export async function trackInquiryAction(
 
     if (!matched || !row) return { status: "not_found" };
 
-    const en = locale === "en";
+    // Isi inquiry baru dibaca setelah kode dan email cocok.
+    const detail = await prisma.inquiry.findUnique({
+      where: { trackingCode: row.trackingCode },
+      select: {
+        name: true,
+        message: true,
+        opportunity: { include: cardInclude },
+        assignedAgency: { select: { nameId: true, nameEn: true, email: true, phone: true } },
+      },
+    });
+    if (!detail) return { status: "not_found" };
+
+    const { opportunity, assignedAgency } = detail;
+    const kartu = opportunity && toCard(opportunity, locale);
     return {
       status: "ok",
       inquiry: {
         trackingCode: row.trackingCode,
         status: row.status,
         createdAt: row.createdAt.toISOString(),
-        opportunity: row.opportunity
-          ? {
-              slug: row.opportunity.slug,
-              title: en ? row.opportunity.titleEn : row.opportunity.titleId,
-            }
-          : null,
-        agencyName: row.assignedAgency
-          ? en
-            ? row.assignedAgency.nameEn
-            : row.assignedAgency.nameId
-          : null,
+        name: detail.name,
+        message: detail.message,
+        opportunity: kartu && {
+          slug: kartu.slug,
+          title: kartu.title,
+          image: kartu.imageSrc,
+          imageAlt: kartu.imageAlt,
+          value: pecahRupiah(opportunity.investmentValue, locale),
+          published: opportunity.status === "PUBLISHED",
+        },
+        agency: assignedAgency && {
+          name: locale === "en" ? assignedAgency.nameEn : assignedAgency.nameId,
+          email: assignedAgency.email,
+          phone: assignedAgency.phone,
+        },
         events: row.events.map((ev) => ({
           id: ev.id,
           type: ev.type,

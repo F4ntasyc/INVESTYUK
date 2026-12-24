@@ -134,7 +134,6 @@
     "edukasi": {
       "judul": "Edukasi investasi",
       "semua": "Semua artikel",
-      "menit": "{n, number} menit baca",
       "kosong": "Belum ada artikel."
     }
   }

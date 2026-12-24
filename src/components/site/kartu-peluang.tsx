@@ -18,12 +18,15 @@ export function KartuPeluang({
   sizes,
   masuk,
   tersimpan,
+  utama = false,
 }: {
   peluang: OpportunityCardData;
   /** Lebar foto di tata letak pemakainya (atribut sizes next/image). */
   sizes: string;
   masuk: boolean;
   tersimpan: boolean;
+  /** Kartu pertama yang langsung terlihat: fotonya tidak ditunda. */
+  utama?: boolean;
 }) {
   const t = useTranslations("peluang.card");
   const ta = useTranslations("pencarianAi");
@@ -37,6 +40,8 @@ export function KartuPeluang({
           alt={o.imageAlt}
           fill
           sizes={sizes}
+          loading={utama ? "eager" : undefined}
+          fetchPriority={utama ? "high" : undefined}
           unoptimized={isSvg(o.imageSrc)}
         />
         <span className="kartu-sektor">

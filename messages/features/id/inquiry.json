@@ -1,92 +1,153 @@
 {
   "inquiry": {
-    "title": "Ajukan Inquiry Investasi",
-    "intro": "Sampaikan pertanyaan atau minat investasi Anda kepada Pemerintah Kabupaten ABC. Anda tidak perlu membuat akun; kami akan mengirimkan kode tracking untuk memantau tindak lanjut.",
+    "title": "Ajukan inquiry",
+    "intro": "Tanyakan apa saja ke dinas pembina. Tidak perlu membuat akun.",
     "selectedLabel": "Peluang yang diminati",
-    "changeOpp": "Pilih peluang lain",
-    "noOpp": "Pertanyaan umum (tanpa peluang tertentu)",
-    "agencyNote": "Inquiry ini akan disarankan ke {agency}.",
+    "general": "Pertanyaan umum",
+    "generalNote": "Tanpa peluang tertentu",
+    "change": "Ganti",
+    "choose": "Pilih peluang",
+    "close": "Tutup",
+    "message": "Pertanyaan Anda",
+    "topicHint": "Pilih topik untuk memulai, lalu tambahkan sendiri.",
+    "topics": {
+      "lahan": {
+        "label": "Status lahan",
+        "text": "Bagaimana status dan kepemilikan lahannya saat ini?"
+      },
+      "izin": {
+        "label": "Perizinan",
+        "text": "Izin apa saja yang perlu disiapkan, dan berapa lama prosesnya?"
+      },
+      "kerjaSama": {
+        "label": "Kerja sama",
+        "text": "Seperti apa skema kerja sama yang ditawarkan?"
+      },
+      "kunjungan": {
+        "label": "Kunjungan lokasi",
+        "text": "Saya ingin menjadwalkan kunjungan ke lokasi."
+      },
+      "data": {
+        "label": "Data pendukung",
+        "text": "Apakah ada studi kelayakan atau data pendukung yang bisa dibagikan?"
+      }
+    },
+    "messagePlaceholder": "Tulis hal yang ingin Anda ketahui",
+    "count": "{n} dari {maks} karakter",
+    "details": "Data Anda",
     "name": "Nama lengkap",
-    "namePlaceholder": "Mis. Budi Santoso",
     "email": "Email",
-    "emailPlaceholder": "nama@contoh.com",
-    "emailHint": "Digunakan untuk mengirim kode tracking dan memverifikasi saat melacak status.",
-    "phone": "Nomor telepon / WhatsApp",
-    "phoneOptional": "(opsional)",
-    "organization": "Perusahaan / organisasi",
-    "organizationOptional": "(opsional)",
-    "message": "Pesan / pertanyaan",
-    "messagePlaceholder": "Tuliskan hal yang ingin Anda ketahui (lokasi, perizinan, skema kerja sama, jadwal kunjungan, dll.)",
-    "messageHint": "Minimal 10 karakter, maksimal 2.000 karakter.",
-    "consentPrefix": "Saya menyetujui pengolahan data pribadi ini untuk keperluan tindak lanjut inquiry sesuai",
+    "emailHint": "Untuk menerima kode dan melacak status.",
+    "phone": "Telepon atau WhatsApp",
+    "organization": "Perusahaan atau organisasi",
+    "optional": "(opsional)",
+    "consentPrefix": "Saya setuju data pribadi ini dipakai untuk menindaklanjuti inquiry sesuai",
     "consentLink": "Kebijakan Privasi",
-    "submit": "Kirim Inquiry",
-    "pending": "Mengirim inquiry…",
-    "privacyNote": "Kami hanya meminta data seperlunya. Data Anda dilindungi dan tidak dipublikasikan.",
+    "submit": "Kirim inquiry",
+    "pending": "Mengirim…",
     "disclaimer": "Informasi yang diberikan bersifat informatif dan edukatif, bukan nasihat investasi atau perjanjian transaksi.",
-    "errorSummary": "Periksa kembali kolom yang ditandai:",
+    "errorSummary": "Periksa kembali:",
+    "fields": {
+      "message": "pertanyaan",
+      "name": "nama",
+      "email": "email",
+      "phone": "telepon",
+      "organization": "organisasi",
+      "consent": "persetujuan"
+    },
     "errors": {
-      "name": "Nama wajib diisi (2–120 karakter).",
-      "email": "Masukkan alamat email yang valid.",
+      "name": "Tulis nama Anda, 2 sampai 120 karakter.",
+      "email": "Tulis alamat email yang lengkap, misalnya nama@contoh.com.",
       "phone": "Nomor telepon maksimal 30 karakter.",
       "organization": "Nama organisasi maksimal 150 karakter.",
-      "message": "Pesan wajib diisi (10–2.000 karakter).",
-      "consent": "Anda wajib menyetujui Kebijakan Privasi sebelum mengirim inquiry.",
+      "message": "Tulis pertanyaan Anda, 10 sampai 2.000 karakter.",
+      "consent": "Centang persetujuan ini untuk mengirim inquiry.",
       "rateLimited": "Terlalu banyak pengiriman inquiry. Coba lagi dalam {minutes} menit.",
       "captcha": "Verifikasi keamanan gagal. Muat ulang halaman lalu coba kembali.",
       "spam": "Pengiriman tidak dapat diproses. Mohon isi formulir secara wajar lalu coba lagi.",
       "generic": "Terjadi kendala saat menyimpan inquiry. Silakan coba lagi."
     },
+    "summary": "Ringkasan",
+    "answeredBy": "Dijawab oleh <b>{dinas}</b>",
+    "generalAnsweredBy": "Pertanyaan umum dijawab oleh <b>{dinas}</b>",
+    "nextTitle": "Yang terjadi setelah dikirim",
+    "next": {
+      "NEW": "Anda langsung mendapat kode tracking.",
+      "IN_PROGRESS": "Admin meneruskannya ke dinas pembina.",
+      "REPLIED": "Jawaban muncul di halaman lacak dan email Anda, secepatnya pada hari kerja.",
+      "DONE": "Inquiry ditutup setelah terjawab."
+    },
     "success": {
       "title": "Inquiry berhasil dikirim",
-      "body": "Simpan kode tracking berikut untuk memantau status dan balasan dari tim dinas terkait.",
-      "codeLabel": "Kode Tracking",
+      "body": "Simpan kode ini. Anda memerlukannya untuk melihat jawaban.",
+      "codeLabel": "Kode tracking",
       "copy": "Salin kode",
       "copied": "Kode tersalin",
-      "mailSent": "Salinan kode tracking juga telah dikirim ke {email}.",
+      "copyFailed": "Kode terpilih, tekan Ctrl+C",
+      "mailSent": "Salinan kode dikirim ke {email}.",
       "mailFailed": "Email konfirmasi belum terkirim saat ini, namun kode tracking Anda tetap tersimpan dan aktif. Harap catat kode di atas.",
-      "trackCta": "Lacak Status Inquiry",
+      "trackCta": "Lihat statusnya",
       "newCta": "Ajukan inquiry lain",
-      "backHome": "Kembali ke Beranda"
+      "more": "Lihat peluang lain"
     }
   },
   "track": {
-    "title": "Lacak Inquiry",
-    "intro": "Masukkan kode tracking beserta alamat email yang digunakan saat mengirim inquiry untuk melihat perkembangan tindak lanjut.",
+    "title": "Lacak inquiry",
+    "intro": "Masukkan kode tracking dan email yang dipakai saat mengirim.",
     "codeLabel": "Kode tracking",
-    "codePlaceholder": "Contoh: INV-7V8N-K4BU-TU",
-    "emailLabel": "Email pengirim",
-    "emailPlaceholder": "nama@contoh.com",
+    "codePlaceholder": "INV-XXXX-XXXX-XX",
+    "emailLabel": "Email",
     "submit": "Lacak status",
-    "pending": "Mencari data…",
-    "privacyNote": "Demi keamanan, detail hanya ditampilkan bila kode tracking dan email cocok persis.",
+    "pending": "Mencari…",
+    "privacyNote": "Detail hanya tampil bila kode dan email cocok.",
+    "ctaInquiry": "Belum punya kode? Ajukan inquiry",
     "notFoundTitle": "Inquiry tidak ditemukan",
     "notFoundBody": "Kombinasi kode tracking dan email tidak cocok atau data telah dianonimkan. Periksa kembali penulisan kode dan email Anda.",
     "rateLimited": "Terlalu banyak percobaan pelacakan. Silakan coba lagi dalam {minutes} menit.",
     "invalidInput": "Masukkan kode tracking dan alamat email yang valid.",
     "genericError": "Terjadi kendala saat melacak inquiry. Silakan coba lagi.",
-    "resultTitle": "Status Inquiry",
-    "oppLabel": "Peluang terkait",
-    "agencyLabel": "Dinas pembina",
-    "unassigned": "Menunggu penugasan",
-    "submittedAt": "Diajukan pada",
-    "timelineTitle": "Linimasa tindak lanjut",
-    "publicOnly": "Hanya pembaruan dan balasan resmi untuk investor yang ditampilkan.",
+    "back": "Lacak kode lain",
+    "heading": {
+      "NEW": "Pertanyaan Anda sudah diterima",
+      "IN_PROGRESS": "Dinas sedang memeriksa",
+      "REPLIED": "Dinas sudah membalas",
+      "DONE": "Inquiry selesai"
+    },
     "statuses": {
       "NEW": "Baru",
       "IN_PROGRESS": "Diproses",
       "REPLIED": "Dibalas",
       "DONE": "Selesai"
     },
+    "stepLabel": "Tahap status inquiry",
+    "reached": "Tercapai",
+    "waitingAssign": "Menunggu diteruskan ke dinas pembina.",
+    "waitingReply": "{dinas} akan menjawab secepatnya pada hari kerja.",
+    "agencyFallback": "Dinas pembina",
+    "historyTitle": "Riwayat",
+    "publicOnly": "Hanya pembaruan resmi untuk Anda yang ditampilkan.",
     "events": {
       "CREATED": "Inquiry diterima sistem",
-      "STATUS_CHANGED": "Status diperbarui",
+      "STATUS_CHANGED": "Status diperbarui: {status}",
       "ASSIGNED": "Ditugaskan ke dinas terkait",
       "REPLIED": "Balasan dari dinas",
       "NOTE": "Pembaruan"
     },
-    "stepLabel": "Tahap status inquiry",
-    "ctaInquiry": "Ajukan inquiry baru"
+    "sent": "Dikirim",
+    "answeredIn": "Dibalas dalam",
+    "waiting": "Menunggu",
+    "closedNoReply": "–",
+    "sameDay": "Hari itu juga",
+    "days": "{n, plural, other {# hari}}",
+    "general": "Pertanyaan umum",
+    "summary": "Ringkasan inquiry",
+    "ask": "Ajukan pertanyaan lain",
+    "deletion": {
+      "ask": "Minta hapus data saya",
+      "confirm": "Nama, kontak, dan pesan Anda akan dianonimkan setelah ditinjau admin. Setelah itu kode ini tidak bisa dipakai lagi.",
+      "yes": "Kirim permintaan",
+      "cancel": "Batal"
+    }
   },
   "legal": {
     "draftBadge": "Draf Template — Perlu Tinjauan Tim",
@@ -161,6 +222,7 @@
       },
       "ctaPrivacy": "Baca Kebijakan Privasi",
       "ctaInquiry": "Ajukan Inquiry"
-    }
+    },
+    "toc": "Daftar isi"
   }
 }

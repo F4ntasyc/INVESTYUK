@@ -1,4 +1,5 @@
 import "server-only";
+import type { Calon } from "@/components/site/kotak-cari";
 import type { Locale } from "@/i18n/routing";
 import { baris, getDasar, nilaiTerbesarDulu } from "@/lib/data/jelajah";
 import { toCard, type OpportunityWithCard } from "@/lib/data/opportunities";
@@ -77,6 +78,20 @@ export async function getContohBanding(locale: Locale) {
   ].filter((c) => c.isi.length > 1);
 }
 
+/** Satu baris di kotak pencarian peluang. */
+export function calonDari(o: OpportunityWithCard, locale: Locale): Calon {
+  const k = toCard(o, locale);
+  return {
+    id: k.id,
+    slug: k.slug,
+    judul: k.title,
+    sektor: k.sectorName,
+    kecamatan: k.districtName,
+    nilai: k.valueShort,
+    foto: k.imageSrc,
+  };
+}
+
 /** Isi awal kotak pencarian: nilai terbesar dulu. */
 export async function getPilihanAwal(locale: Locale, kecuali: number[], jumlah: number) {
   const { terbit } = await getDasar();
@@ -84,15 +99,5 @@ export async function getPilihanAwal(locale: Locale, kecuali: number[], jumlah: 
     .filter((o) => !kecuali.includes(o.id))
     .sort(nilaiTerbesarDulu)
     .slice(0, jumlah)
-    .map((o) => {
-      const k = toCard(o, locale);
-      return {
-        id: k.id,
-        judul: k.title,
-        sektor: k.sectorName,
-        kecamatan: k.districtName,
-        nilai: k.valueShort,
-        foto: k.imageSrc,
-      };
-    });
+    .map((o) => calonDari(o, locale));
 }

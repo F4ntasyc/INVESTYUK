@@ -1,18 +1,12 @@
 "use client";
 
-import { Plus, Search, X } from "lucide-react";
-import Image from "next/image";
+import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { useCariLangsung } from "@/components/site/cari-langsung";
-import { isSvg } from "@/components/site/container";
+import { KotakCari, type Calon } from "@/components/site/kotak-cari";
 import { bacaBanding } from "@/components/site/pilihan-banding";
 import { useRouter } from "@/i18n/navigation";
-import { PANJANG_MIN } from "@/lib/beranda/cari";
-import { isi } from "@/lib/teks";
 import { TautanBanding } from "./tautan-banding";
-
-const JUMLAH = 12;
 
 const Buka = createContext<{ buka: boolean; setBuka: (buka: boolean) => void }>({
   buka: false,
@@ -42,15 +36,6 @@ export function TombolTambah() {
   );
 }
 
-export type Calon = {
-  id: number;
-  judul: string;
-  sektor: string;
-  kecamatan: string;
-  nilai: string;
-  foto: string;
-};
-
 /** Pencarian peluang untuk ditambahkan ke perbandingan. */
 export function KotakPemilih({
   ids,
@@ -65,93 +50,24 @@ export function KotakPemilih({
 }) {
   const t = useTranslations("keputusan.banding");
   const { buka, setBuka } = useContext(Buka);
-  const { hasil, cari } = useCariLangsung(JUMLAH);
-  const [teks, setTeks] = useState("");
-  const isian = useRef<HTMLInputElement>(null);
-  const daftar = useRef<HTMLUListElement>(null);
-  const terbuka = tetap || buka;
-
-  useEffect(() => {
-    if (!tetap && buka) isian.current?.focus();
-  }, [tetap, buka]);
-
-  if (!terbuka) return null;
-
-  const mencari = teks.trim().length >= PANJANG_MIN;
-  const calon = (mencari && hasil ? hasil.data.hasil : awal).filter((o) => !ids.includes(o.id));
-  const selesai = mencari && hasil?.q === teks.trim();
-
-  const tutup = () => {
-    setTeks("");
-    cari("");
-    if (tetap) return isian.current?.focus();
-    setBuka(false);
-    document.getElementById("tambah-banding")?.focus();
-  };
+  if (!tetap && !buka) return null;
 
   return (
-    <div
-      className="pemilih perlu-js"
-      role="group"
-      aria-label={t("tambah")}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") tutup();
+    <KotakCari
+      label={t("tambah")}
+      awal={awal}
+      kecuali={ids}
+      tetap={tetap}
+      onTutup={() => {
+        setBuka(false);
+        document.getElementById("tambah-banding")?.focus();
       }}
-    >
-      <div className="pemilih-cari">
-        <Search aria-hidden />
-        <input
-          ref={isian}
-          type="search"
-          value={teks}
-          maxLength={100}
-          autoComplete="off"
-          aria-label={t("cari")}
-          placeholder={t("cariContoh")}
-          onChange={(e) => {
-            setTeks(e.target.value);
-            cari(e.target.value);
-          }}
-          onKeyDown={(e) => {
-            // Enter memilih yang teratas, tetapi hanya bila daftarnya sudah untuk teks ini.
-            if (e.key === "Enter" && (selesai || !mencari))
-              daftar.current?.querySelector("a")?.click();
-          }}
-        />
-        {tetap && !teks ? null : (
-          <button type="button" aria-label={t("tutup")} onClick={tutup}>
-            <X aria-hidden />
-          </button>
-        )}
-      </div>
-      <p role="status" className="sr-only">
-        {selesai && calon.length ? isi(t.raw("ditemukan"), { n: calon.length }) : ""}
-      </p>
-      {calon.length > 0 ? (
-        <ul ref={daftar} data-lenis-prevent>
-          {calon.map((o) => (
-            <li key={o.id}>
-              <TautanBanding ids={[...ids, o.id]} replace scroll={false}>
-                <span className="pemilih-foto">
-                  <Image src={o.foto} alt="" fill sizes="66px" unoptimized={isSvg(o.foto)} />
-                </span>
-                <span>
-                  <b>{o.judul}</b>
-                  <small>
-                    {o.sektor}, {o.kecamatan}
-                  </small>
-                </span>
-                <strong>{o.nilai}</strong>
-              </TautanBanding>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="pemilih-kosong" role="status">
-          {selesai ? t("takCocok") : ""}
-        </p>
+      bungkus={(o, isi) => (
+        <TautanBanding ids={[...ids, o.id]} replace scroll={false}>
+          {isi}
+        </TautanBanding>
       )}
-    </div>
+    />
   );
 }
 

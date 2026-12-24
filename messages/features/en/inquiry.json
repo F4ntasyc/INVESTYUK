@@ -1,92 +1,153 @@
 {
   "inquiry": {
-    "title": "Submit Investment Inquiry",
-    "intro": "Send your questions or investment interest to Regency ABC. No account is required; we will issue a tracking code so you can follow progress.",
+    "title": "Send an inquiry",
+    "intro": "Ask the responsible agency anything. No account needed.",
     "selectedLabel": "Opportunity of interest",
-    "changeOpp": "Choose another opportunity",
-    "noOpp": "General inquiry (no specific opportunity)",
-    "agencyNote": "This inquiry will be suggested for {agency}.",
+    "general": "General question",
+    "generalNote": "Not about a specific opportunity",
+    "change": "Change",
+    "choose": "Choose an opportunity",
+    "close": "Close",
+    "message": "Your question",
+    "topicHint": "Pick a topic to start, then add your own words.",
+    "topics": {
+      "lahan": {
+        "label": "Land status",
+        "text": "What is the current status and ownership of the land?"
+      },
+      "izin": {
+        "label": "Permits",
+        "text": "Which permits are needed, and how long do they take?"
+      },
+      "kerjaSama": {
+        "label": "Partnership",
+        "text": "What partnership terms are offered?"
+      },
+      "kunjungan": {
+        "label": "Site visit",
+        "text": "I would like to schedule a site visit."
+      },
+      "data": {
+        "label": "Supporting data",
+        "text": "Is there a feasibility study or supporting data you can share?"
+      }
+    },
+    "messagePlaceholder": "Write what you would like to know",
+    "count": "{n} of {maks} characters",
+    "details": "Your details",
     "name": "Full name",
-    "namePlaceholder": "e.g. Budi Santoso",
     "email": "Email",
-    "emailPlaceholder": "name@example.com",
-    "emailHint": "Used to send your tracking code and verify access when checking status.",
-    "phone": "Phone / WhatsApp number",
-    "phoneOptional": "(optional)",
-    "organization": "Company / organization",
-    "organizationOptional": "(optional)",
-    "message": "Message / question",
-    "messagePlaceholder": "Share what you would like to know (site details, licensing, partnership scheme, visit schedule, etc.)",
-    "messageHint": "Minimum 10 characters, maximum 2,000 characters.",
-    "consentPrefix": "I agree to the processing of this personal data for inquiry follow-up in accordance with the",
+    "emailHint": "To receive your code and track the status.",
+    "phone": "Phone or WhatsApp",
+    "organization": "Company or organization",
+    "optional": "(optional)",
+    "consentPrefix": "I agree to this personal data being used to follow up my inquiry under the",
     "consentLink": "Privacy Policy",
-    "submit": "Submit Inquiry",
-    "pending": "Submitting inquiry…",
-    "privacyNote": "We only ask for minimal data. Your contact details are protected and never published.",
-    "disclaimer": "Information provided is informative and educational, not financial advice or a transaction agreement.",
-    "errorSummary": "Please check the highlighted fields:",
+    "submit": "Send inquiry",
+    "pending": "Sending…",
+    "disclaimer": "Information provided is informative and educational, not investment advice or a transaction agreement.",
+    "errorSummary": "Please check:",
+    "fields": {
+      "message": "question",
+      "name": "name",
+      "email": "email",
+      "phone": "phone",
+      "organization": "organization",
+      "consent": "consent"
+    },
     "errors": {
-      "name": "Name is required (2–120 characters).",
-      "email": "Enter a valid email address.",
+      "name": "Enter your name, 2 to 120 characters.",
+      "email": "Enter a full email address, such as name@example.com.",
       "phone": "Phone number must be at most 30 characters.",
       "organization": "Organization name must be at most 150 characters.",
-      "message": "Message is required (10–2,000 characters).",
-      "consent": "You must accept the Privacy Policy before submitting.",
+      "message": "Write your question, 10 to 2,000 characters.",
+      "consent": "Tick this box to send your inquiry.",
       "rateLimited": "Too many inquiry submissions. Try again in {minutes} minutes.",
       "captcha": "Security verification failed. Reload the page and try again.",
       "spam": "Submission could not be processed. Please complete the form normally and try again.",
       "generic": "Unable to save your inquiry right now. Please try again."
     },
+    "summary": "Summary",
+    "answeredBy": "Answered by <b>{dinas}</b>",
+    "generalAnsweredBy": "General questions are answered by <b>{dinas}</b>",
+    "nextTitle": "What happens next",
+    "next": {
+      "NEW": "You get a tracking code right away.",
+      "IN_PROGRESS": "An admin passes it to the responsible agency.",
+      "REPLIED": "The answer appears on the tracking page and in your email, as soon as possible on working days.",
+      "DONE": "It closes once answered."
+    },
     "success": {
-      "title": "Inquiry submitted",
-      "body": "Save the tracking code below to follow status updates and replies from the relevant agency.",
-      "codeLabel": "Tracking Code",
+      "title": "Inquiry sent",
+      "body": "Keep this code. You will need it to see the answer.",
+      "codeLabel": "Tracking code",
       "copy": "Copy code",
       "copied": "Code copied",
-      "mailSent": "A copy of your tracking code was also sent to {email}.",
+      "copyFailed": "Code selected, press Ctrl+C",
+      "mailSent": "A copy of the code was sent to {email}.",
       "mailFailed": "The confirmation email could not be delivered right now, but your tracking code is active and saved. Please copy the code above.",
-      "trackCta": "Track Inquiry Status",
-      "newCta": "Submit another inquiry",
-      "backHome": "Back to Home"
+      "trackCta": "See its status",
+      "newCta": "Send another inquiry",
+      "more": "See other opportunities"
     }
   },
   "track": {
-    "title": "Track Inquiry",
-    "intro": "Enter your tracking code and the email address used when submitting your inquiry to view follow-up updates.",
+    "title": "Track your inquiry",
+    "intro": "Enter your tracking code and the email you used.",
     "codeLabel": "Tracking code",
-    "codePlaceholder": "Example: INV-7V8N-K4BU-TU",
-    "emailLabel": "Sender email",
-    "emailPlaceholder": "name@example.com",
-    "submit": "Check status",
+    "codePlaceholder": "INV-XXXX-XXXX-XX",
+    "emailLabel": "Email",
+    "submit": "See status",
     "pending": "Looking up…",
-    "privacyNote": "For privacy, details are shown only when both the tracking code and email match.",
+    "privacyNote": "Details appear only when the code and email match.",
+    "ctaInquiry": "No code yet? Send an inquiry",
     "notFoundTitle": "Inquiry not found",
     "notFoundBody": "The tracking code and email combination did not match or the record has been anonymized. Please check your entries and try again.",
     "rateLimited": "Too many lookup attempts. Try again in {minutes} minutes.",
     "invalidInput": "Enter a valid tracking code and email address.",
     "genericError": "Unable to look up inquiry right now. Please try again.",
-    "resultTitle": "Inquiry Status",
-    "oppLabel": "Related opportunity",
-    "agencyLabel": "Assigned agency",
-    "unassigned": "Pending assignment",
-    "submittedAt": "Submitted on",
-    "timelineTitle": "Follow-up timeline",
-    "publicOnly": "Only official updates and replies for investors are displayed.",
+    "back": "Track another code",
+    "heading": {
+      "NEW": "We have received your question",
+      "IN_PROGRESS": "The agency is looking into it",
+      "REPLIED": "The agency has replied",
+      "DONE": "This inquiry is closed"
+    },
     "statuses": {
       "NEW": "New",
       "IN_PROGRESS": "In Progress",
       "REPLIED": "Replied",
       "DONE": "Completed"
     },
+    "stepLabel": "Inquiry status progress",
+    "reached": "Reached",
+    "waitingAssign": "Waiting to be passed to the responsible agency.",
+    "waitingReply": "{dinas} will answer as soon as possible on working days.",
+    "agencyFallback": "The responsible agency",
+    "historyTitle": "History",
+    "publicOnly": "Only official updates meant for you are shown.",
     "events": {
       "CREATED": "Inquiry received",
-      "STATUS_CHANGED": "Status updated",
+      "STATUS_CHANGED": "Status updated: {status}",
       "ASSIGNED": "Assigned to agency",
       "REPLIED": "Reply from agency",
       "NOTE": "Update"
     },
-    "stepLabel": "Inquiry status progress",
-    "ctaInquiry": "Submit a new inquiry"
+    "sent": "Sent",
+    "answeredIn": "Answered in",
+    "waiting": "Waiting",
+    "closedNoReply": "–",
+    "sameDay": "The same day",
+    "days": "{n, plural, one {# day} other {# days}}",
+    "general": "General question",
+    "summary": "Inquiry summary",
+    "ask": "Ask another question",
+    "deletion": {
+      "ask": "Request removal of my data",
+      "confirm": "Your name, contact and message will be anonymized once an admin reviews this. After that, this code will stop working.",
+      "yes": "Send the request",
+      "cancel": "Cancel"
+    }
   },
   "legal": {
     "draftBadge": "Draft Template — Team Review Needed",
@@ -161,6 +222,7 @@
       },
       "ctaPrivacy": "Read Privacy Policy",
       "ctaInquiry": "Submit Inquiry"
-    }
+    },
+    "toc": "Contents"
   }
 }

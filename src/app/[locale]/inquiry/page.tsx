@@ -1,14 +1,20 @@
-import { ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { InquiryForm } from "@/components/inquiry/inquiry-form";
-import { container } from "@/components/site/container";
+import { PanggungInquiry } from "@/components/inquiry/panggung-inquiry";
+import { RingkasanPeluang } from "@/components/inquiry/ringkasan-peluang";
+import { KeteranganFoto } from "@/components/site/kartu-peluang";
+import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth/session";
-import { prisma } from "@/lib/prisma";
+import { calonDari, getPilihanAwal } from "@/lib/data/banding";
+import { getDinasUmum } from "@/lib/data/inquiry";
+import { getDasar } from "@/lib/data/jelajah";
+import { toCard } from "@/lib/data/opportunities";
+import { formatNumber, pecahRupiah } from "@/lib/format";
+import { TAHAP } from "@/lib/inquiry/tahap";
 
 export async function generateMetadata({
   params,
@@ -16,7 +22,7 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "inquiry" });
-  return { title: t("title") };
+  return { title: t("title"), description: t("intro") };
 }
 
 export default async function InquiryPage({
@@ -28,60 +34,82 @@ export default async function InquiryPage({
   setRequestLocale(locale);
   await connection();
 
-  const sp = await searchParams;
-  const initialSlug = typeof sp.peluang === "string" ? sp.peluang : undefined;
-  const t = await getTranslations("inquiry");
-  const en = locale === "en";
-
-  const [opportunities, user] = await Promise.all([
-    prisma.opportunity.findMany({
-      where: { status: "PUBLISHED" },
-      orderBy: [{ featured: "desc" }, { titleId: "asc" }],
-      select: {
-        slug: true,
-        titleId: true,
-        titleEn: true,
-        sector: {
-          select: {
-            nameId: true,
-            nameEn: true,
-            agency: { select: { nameId: true, nameEn: true } },
-          },
-        },
-      },
-    }),
-    getCurrentUser(),
-  ]);
-
-  const options = opportunities.map((o) => ({
-    slug: o.slug,
-    title: en ? o.titleEn : o.titleId,
-    sectorName: en ? o.sector.nameEn : o.sector.nameId,
-    agencyName: en ? o.sector.agency.nameEn : o.sector.agency.nameId,
-  }));
+  const [{ peluang: slug }, t, tu, tk, ts, { terbit, sektor }, awal, user, umum] =
+    await Promise.all([
+      searchParams,
+      getTranslations("inquiry"),
+      getTranslations("jelajah.umum"),
+      getTranslations("keputusan.umum"),
+      getTranslations("track.statuses"),
+      getDasar(),
+      getPilihanAwal(locale, [], 40),
+      getCurrentUser(),
+      getDinasUmum(locale),
+    ]);
+  const o = terbit.find((p) => p.slug === slug);
+  const kartu = o ? toCard(o, locale) : null;
+  const dinas = sektor.find((s) => s.id === o?.sectorId)?.agency;
+  const tebal = (isi: React.ReactNode) => <b>{isi}</b>;
 
   return (
-    <div className={`${container} py-12 lg:py-16`}>
-      <div className="mx-auto max-w-3xl">
-        <div className="mb-8">
-          <span className="inline-flex items-center gap-2 rounded-full bg-tint-blue px-3 py-1 text-xs font-semibold text-icon-blue">
-            <ShieldCheck aria-hidden className="size-3.5" />
-            {t("consentLink")}
-          </span>
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            {t("title")}
-          </h1>
-          <p className="mt-3 text-base leading-relaxed text-text-2">{t("intro")}</p>
-        </div>
-
-        <InquiryForm
-          opportunities={options}
-          initialSlug={initialSlug}
-          defaultName={user?.name ?? ""}
-          defaultEmail={user?.email ?? ""}
-          turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-        />
-      </div>
+    <div className="halaman">
+      <PanggungInquiry
+        aksi={getPathname({ href: "/inquiry", locale })}
+        terpilih={o ? calonDari(o, locale) : null}
+        awal={awal}
+        nama={user?.name ?? ""}
+        email={user?.email ?? ""}
+        // Halaman ini dibuat ulang di setiap permintaan, jadi waktunya memang waktu sekarang.
+        // eslint-disable-next-line react-hooks/purity
+        dibuat={Date.now()}
+        turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+        samping={
+          <>
+            {o && kartu ? (
+              <div className="iq-ringkasan" key={o.slug}>
+                <RingkasanPeluang
+                  judul={kartu.title}
+                  foto={kartu.imageSrc}
+                  alt={kartu.imageAlt}
+                  nilai={pecahRupiah(o.investmentValue, locale)}
+                />
+                <dl className="iq-angka">
+                  <div>
+                    <dt>{tu("roi")}</dt>
+                    <dd>{formatNumber(kartu.estRoiPercent, locale)}%</dd>
+                  </div>
+                  <div>
+                    <dt>{tu("balikModal")}</dt>
+                    <dd>{tk("tahun", { n: formatNumber(kartu.paybackYears, locale) })}</dd>
+                  </div>
+                </dl>
+                {dinas ? (
+                  <p className="iq-dinas">
+                    {t.rich("answeredBy", {
+                      dinas: locale === "en" ? dinas.nameEn : dinas.nameId,
+                      b: tebal,
+                    })}
+                  </p>
+                ) : null}
+                <KeteranganFoto />
+              </div>
+            ) : umum ? (
+              <p className="iq-ringkasan iq-umum">
+                {t.rich("generalAnsweredBy", { dinas: umum, b: tebal })}
+              </p>
+            ) : null}
+            <h2>{t("nextTitle")}</h2>
+            <ol className="iq-tahap">
+              {TAHAP.map((s) => (
+                <li key={s}>
+                  <b>{ts(s)}</b>
+                  <span>{t(`next.${s}`)}</span>
+                </li>
+              ))}
+            </ol>
+          </>
+        }
+      />
     </div>
   );
 }

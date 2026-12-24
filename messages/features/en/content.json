@@ -15,18 +15,31 @@
       "error": "Could not save opportunity."
     },
     "faq": {
-      "title": "Frequently Asked Questions",
-      "intro": "Quick answers about opportunities, procedures, inquiries, and INVESTYUK's smart features.",
-      "searchPlaceholder": "Search questions…",
-      "searchLabel": "Search FAQs",
-      "empty": "No questions match your search.",
-      "ctaTitle": "Still have questions?",
-      "ctaButton": "Contact via Inquiry"
+      "title": "Frequently asked questions",
+      "intro": "Short answers about opportunities, inquiries, personal data and the search feature.",
+      "searchPlaceholder": "Search questions",
+      "searchLabel": "Search questions and answers",
+      "clear": "Clear search",
+      "count": "{n, plural, one {# question} other {# questions}}",
+      "emptyTitle": "No answer here yet",
+      "empty": "Ask the agency directly. No account needed.",
+      "ctaButton": "Send an inquiry",
+      "links": {
+        "inquiry": "Send an inquiry",
+        "lacak": "Track an inquiry",
+        "roi": "Read how to understand ROI",
+        "tentang": "See how AI is used",
+        "sektor": "See the sectors and their agencies",
+        "privasi": "Read the Privacy Policy",
+        "hapus": "Open the data deletion form",
+        "kecil": "See opportunities up to IDR 1 billion"
+      }
     },
     "education": {
-      "title": "Investment Education",
-      "intro": "Short, practical articles to help prospective investors understand regional investment basics, licensing, analysis, and risk management.",
-      "allCategories": "All categories",
+      "title": "Investment education",
+      "intro": "Short reads on regional investment, permits, analysis and risk.",
+      "categoriesLabel": "Article categories",
+      "allCategories": "All",
       "categories": {
         "dasar": "Basics",
         "perizinan": "Licensing",
@@ -36,41 +49,76 @@
         "daerah": "Regional"
       },
       "readingTime": "{minutes} min read",
-      "readMore": "Read article",
       "empty": "No articles in this category yet.",
       "tocTitle": "Contents",
-      "relatedTitle": "Related articles",
-      "backList": "Back to Education",
+      "relatedTitle": "More articles",
+      "allArticles": "All articles",
+      "nextTitle": "Next step",
+      "next": {
+        "peluang": "See all opportunities",
+        "roi": "See opportunities with the highest estimated ROI",
+        "prosedur": "See the seven steps and documents",
+        "potensi": "Open the regional profile",
+        "pertanian": "See agriculture opportunities",
+        "banding": "Compare a few opportunities",
+        "inquiry": "Ask an agency for supporting data",
+        "cari": "Try the search"
+      },
       "disclaimer": "This article is for educational purposes only and is not financial advice."
     },
     "about": {
       "title": "About INVESTYUK",
-      "intro": "INVESTYUK (Investment Information & Intelligence) is a regional investment information portal with simple smart features to help users discover relevant projects.",
+      "intro": "INVESTYUK (Investment Information & Intelligence) is a portal for regional investment opportunities, with search and recommendations that help you find a good match.",
+      "numbers": "INVESTYUK in numbers",
+      "opportunities": "Opportunities",
+      "districts": "Districts",
+      "sectors": "Sectors",
       "academicNotice": "This project is an academic simulation for an Informatics Project Management course at Telkom University. Regency ABC and all displayed data are fictional.",
-      "featuresTitle": "Key Features",
+      "featuresTitle": "What you can do",
       "features": [
         {
-          "title": "Centralized Information",
-          "desc": "Regional profile, key sectors, opportunities, map locations, procedures, and educational articles."
+          "title": "Information in one place",
+          "desc": "Regional profile, leading sectors, investment opportunities, map locations, procedures and educational articles."
         },
         {
-          "title": "Inquiry & Tracking",
-          "desc": "Direct communication with lead agencies using a tracking code with no account required."
+          "title": "Inquiry and tracking",
+          "desc": "Ask the responsible agency directly and follow the answer with a tracking code, no account required."
         },
         {
-          "title": "Transparent Smart Features",
-          "desc": "Weighted rule-based recommendations with clear reasons, prepared for smart search and K-Means clustering."
+          "title": "Help you can check",
+          "desc": "Search in plain sentences and recommendations that show where their points come from."
         },
         {
-          "title": "Personal Data Protection",
-          "desc": "Data minimization, recorded consent, contact masking, audit logs, and data anonymization requests."
+          "title": "Personal data protection",
+          "desc": "Only necessary data is requested, consent is recorded, contacts are masked, and you can ask for your data to be removed."
         }
       ],
-      "aiTitle": "How AI Is Used (and Its Limits)",
-      "aiBody": "INVESTYUK only uses simple data-driven intelligence (weighted recommendations, search, and clustering). It does NOT make automated investment decisions and does NOT provide financial advice.",
+      "aiTitle": "How AI is used",
+      "aiBody": "AI here helps you search and compare, based on the available data. It does not make investment decisions, and its results are not financial advice.",
+      "ai": {
+        "search": {
+          "title": "Search in plain sentences",
+          "desc": "Type the way you speak, for example \"{contoh}\". Small typos are still understood.",
+          "example": "a seaside business under 500 million",
+          "example2": "fisheries land under 500 million",
+          "read": "Read as",
+          "tech": "Technique: keyword and semantic search."
+        },
+        "recommend": {
+          "title": "Recommendations you can check",
+          "desc": "Each opportunity gets a score of up to 100, and you can see where the points come from.",
+          "weights": "How the 100 points are split",
+          "tech": "Technique: weighted scoring with fixed rules."
+        },
+        "cluster": {
+          "title": "Similar opportunities are grouped",
+          "desc": "Opportunities with similar capital, ROI and jobs are grouped so they are easy to compare.",
+          "tech": "Technique: K-Means."
+        }
+      },
       "contactTitle": "Contact",
-      "ctaInquiry": "Submit Inquiry",
-      "ctaPrivacy": "Privacy Policy"
+      "ctaInquiry": "Send an inquiry",
+      "ctaPrivacy": "Privacy policy"
     },
     "errors": {
       "notFoundTitle": "Page not found",

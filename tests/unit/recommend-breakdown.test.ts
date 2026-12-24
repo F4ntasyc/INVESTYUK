@@ -91,7 +91,7 @@ describe("rincian skor rekomendasi", () => {
       expect(hasil.map((r) => [r.item.id, r.scorePercent])).toEqual(lama[i]);
     });
     expect(scoreOpportunities(data, pilihan[2][1], "id", 1)[0].reason).toBe(
-      "Cocok: sektor perikanan, sesuai kisaran modal, balik modal 4.2 th",
+      "Cocok: sektor perikanan, sesuai kisaran modal, balik modal 4,2 tahun",
     );
   });
 });

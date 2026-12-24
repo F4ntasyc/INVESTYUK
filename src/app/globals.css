@@ -8,6 +8,8 @@
 @import "../components/jelajah/jelajah.css" layer(components);
 @import "../components/peluang/peluang.css" layer(components);
 @import "../components/keputusan/keputusan.css" layer(components);
+@import "../components/inquiry/inquiry.css" layer(components);
+@import "../components/content/baca.css" layer(components);
 
 /*
  * Varian `dark:` hanya aktif bila ada class .dark (tidak pernah dipasang).
@@ -64,6 +66,14 @@
   --map-soft: #c6d8fa; /* kecamatan yang bukan hasil, di atas section-blue */
   --map-on-blue: #4a81f2; /* daratan samar di atas biru penuh */
   --map-on-blue-soft: #2f6bee; /* daratan sangat samar di atas biru penuh */
+
+  /* --- Form dan halaman baca ---------------------------------------- */
+  --line-input: #8a9bb5; /* tepi isian form (3:1 di putih) */
+  --salah: #a31f39; /* teks dan tepi isian yang salah (7.4:1 di putih) */
+  --tint-salah: #fceef1; /* latar ringkasan kesalahan */
+  --tint-draf: #fff7e3; /* latar kotak "Draf" halaman legal */
+  --ikon-draf: #8a5b00; /* ikon di tint-draf (5.4:1) */
+  --tanda: #cfe0ff; /* kata yang cocok di pencarian FAQ */
 
   /* --- Tinggi header tetap (fixed) ---------------------------------- */
   --nav-h: 76px; /* ruang header; 64px di bawah 1121px */

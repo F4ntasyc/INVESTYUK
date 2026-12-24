@@ -456,7 +456,10 @@ export default async function PeluangPage({
         teksTampilkan={hasil.total ? t("tampilkan", { n: hasil.total }) : t("tidakAda")}
       />
 
-      <section className="peluang-hasil" aria-label={t("tampilan")}>
+      <section className="peluang-hasil" aria-labelledby="peluang-hasil">
+        <h2 id="peluang-hasil" className="sr-only">
+          {t("tampilan")}
+        </h2>
         {peta ? (
           <>
             <PetaPeluang
@@ -503,10 +506,11 @@ export default async function PeluangPage({
         ) : hasil.items.length > 0 ? (
           <>
             <ul className="daftar-kartu">
-              {hasil.items.map((o) => (
+              {hasil.items.map((o, i) => (
                 <li key={o.id}>
                   <KartuPeluang
                     peluang={o}
+                    utama={i === 0}
                     sizes="(width >= 1500px) 22vw, (width >= 1181px) 30vw, (width > 620px) 45vw, 90vw"
                     masuk={masuk}
                     tersimpan={tersimpan.has(o.id)}

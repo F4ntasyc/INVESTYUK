@@ -39,11 +39,17 @@ function renderInline(tokens: InlineToken[], keyPrefix: string) {
 }
 
 /** Merender Markdown artikel secara aman sebagai React JSX (tanpa dangerouslySetInnerHTML). */
-export function MarkdownView({ content }: { content: string }) {
+export function MarkdownView({
+  content,
+  className = "space-y-5 text-base leading-relaxed text-text",
+}: {
+  content: string;
+  className?: string;
+}) {
   const blocks = parseMarkdown(content);
 
   return (
-    <div className="space-y-5 text-base leading-relaxed text-text">
+    <div className={className}>
       {blocks.map((block, i) => {
         switch (block.type) {
           case "hr":

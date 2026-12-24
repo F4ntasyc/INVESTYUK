@@ -53,12 +53,6 @@ export type OpportunityMarkerData = {
   value: string;
 };
 
-export type OpportunityCompareData = OpportunityCardData & {
-  investmentValueNum: number;
-  landAreaHa: number | null;
-  jobsEstimate: number | null;
-};
-
 export type OpportunitySort = "relevan" | "terbaru" | "nilai-asc" | "nilai-desc" | "roi-desc";
 
 /**
@@ -419,29 +413,6 @@ export async function getRecommendOptions(locale: Locale) {
         }))
       : [],
   };
-}
-
-export async function getOpportunitiesByIds(
-  locale: Locale,
-  ids: number[],
-): Promise<OpportunityCompareData[]> {
-  const cleanIds = Array.from(new Set(ids.filter((n) => Number.isInteger(n) && n > 0))).slice(0, 3);
-  if (cleanIds.length === 0) return [];
-
-  const rows = await prisma.opportunity.findMany({
-    where: { ...PUBLISHED, id: { in: cleanIds } },
-    include: cardInclude,
-  });
-  const byId = new Map(rows.map((r) => [r.id, r]));
-  return cleanIds
-    .map((id) => byId.get(id))
-    .filter((o): o is OpportunityWithCard => Boolean(o))
-    .map((o) => ({
-      ...toCard(o, locale),
-      investmentValueNum: Number(o.investmentValue),
-      landAreaHa: o.landAreaHa ? Number(o.landAreaHa) : null,
-      jobsEstimate: o.jobsEstimate,
-    }));
 }
 
 export type BudgetRange = BudgetPreset;

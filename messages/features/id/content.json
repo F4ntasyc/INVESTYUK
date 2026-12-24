@@ -15,18 +15,31 @@
       "error": "Gagal menyimpan peluang."
     },
     "faq": {
-      "title": "Pertanyaan Umum (FAQ)",
-      "intro": "Jawaban singkat mengenai informasi peluang, prosedur, inquiry, dan fitur Sistem Cerdas INVESTYUK.",
-      "searchPlaceholder": "Cari pertanyaan…",
-      "searchLabel": "Cari FAQ",
-      "empty": "Tidak ada pertanyaan yang cocok dengan pencarian Anda.",
-      "ctaTitle": "Belum menemukan jawaban?",
-      "ctaButton": "Hubungi lewat Inquiry"
+      "title": "Pertanyaan umum",
+      "intro": "Jawaban singkat tentang peluang, inquiry, data pribadi, dan fitur pencarian.",
+      "searchPlaceholder": "Cari pertanyaan",
+      "searchLabel": "Cari di pertanyaan dan jawaban",
+      "clear": "Hapus pencarian",
+      "count": "{n, plural, other {# pertanyaan}}",
+      "emptyTitle": "Belum ada jawabannya di sini",
+      "empty": "Tanyakan langsung ke dinas. Tidak perlu membuat akun.",
+      "ctaButton": "Ajukan inquiry",
+      "links": {
+        "inquiry": "Ajukan inquiry",
+        "lacak": "Lacak inquiry",
+        "roi": "Baca cara memahami ROI",
+        "tentang": "Lihat cara AI dipakai",
+        "sektor": "Lihat sektor dan dinasnya",
+        "privasi": "Baca Kebijakan Privasi",
+        "hapus": "Buka form hapus data",
+        "kecil": "Lihat peluang sampai Rp1 miliar"
+      }
     },
     "education": {
-      "title": "Edukasi Investasi",
-      "intro": "Artikel ringkas dan mudah dipahami untuk membantu calon investor mempelajari dasar investasi daerah, perizinan, analisis, dan manajemen risiko.",
-      "allCategories": "Semua kategori",
+      "title": "Edukasi investasi",
+      "intro": "Bacaan singkat tentang investasi daerah, perizinan, analisis, dan risiko.",
+      "categoriesLabel": "Kategori artikel",
+      "allCategories": "Semua",
       "categories": {
         "dasar": "Dasar",
         "perizinan": "Perizinan",
@@ -36,41 +49,76 @@
         "daerah": "Daerah"
       },
       "readingTime": "{minutes} menit baca",
-      "readMore": "Baca artikel",
       "empty": "Belum ada artikel pada kategori ini.",
       "tocTitle": "Daftar isi",
-      "relatedTitle": "Artikel terkait",
-      "backList": "Kembali ke Edukasi",
+      "relatedTitle": "Artikel lain",
+      "allArticles": "Semua artikel",
+      "nextTitle": "Langkah berikutnya",
+      "next": {
+        "peluang": "Lihat semua peluang",
+        "roi": "Lihat peluang dengan estimasi ROI tertinggi",
+        "prosedur": "Lihat tujuh langkah dan dokumennya",
+        "potensi": "Buka profil potensi",
+        "pertanian": "Lihat peluang pertanian",
+        "banding": "Bandingkan beberapa peluang",
+        "inquiry": "Minta data pendukung ke dinas",
+        "cari": "Coba pencariannya"
+      },
       "disclaimer": "Artikel ini bersifat edukatif dan bukan nasihat keuangan."
     },
     "about": {
       "title": "Tentang INVESTYUK",
-      "intro": "INVESTYUK (Investment Information & Intelligence) adalah portal informasi peluang investasi daerah yang dilengkapi fitur Sistem Cerdas sederhana untuk mempermudah pencarian dan eksplorasi.",
+      "intro": "INVESTYUK (Investment Information & Intelligence) adalah portal informasi peluang investasi daerah, dengan pencarian dan rekomendasi yang membantu Anda menemukan peluang yang cocok.",
+      "numbers": "INVESTYUK dalam angka",
+      "opportunities": "Peluang",
+      "districts": "Kecamatan",
+      "sectors": "Sektor",
       "academicNotice": "Proyek ini merupakan simulasi tugas besar mata kuliah Manajemen Proyek Program Studi S1 Informatika, Universitas Telkom. Kabupaten ABC dan seluruh datanya bersifat fiktif.",
-      "featuresTitle": "Fitur Utama",
+      "featuresTitle": "Yang bisa Anda lakukan",
       "features": [
         {
-          "title": "Informasi Terpusat",
+          "title": "Informasi terpusat",
           "desc": "Profil potensi daerah, sektor unggulan, peluang investasi, lokasi peta, prosedur, dan artikel edukasi."
         },
         {
-          "title": "Inquiry & Tracking",
-          "desc": "Komunikasi langsung dengan dinas pembina menggunakan kode tracking tanpa wajib membuat akun."
+          "title": "Inquiry dan pelacakan",
+          "desc": "Bertanya langsung ke dinas pembina dan memantau jawabannya dengan kode tracking, tanpa wajib membuat akun."
         },
         {
-          "title": "Sistem Cerdas Transparan",
-          "desc": "Rekomendasi rule-based berbobot dengan alasan jelas, serta persiapan integrasi smart search dan pengelompokan K-Means."
+          "title": "Bantuan yang bisa diperiksa",
+          "desc": "Pencarian dengan kalimat biasa dan rekomendasi yang menunjukkan asal poinnya."
         },
         {
-          "title": "Pelindungan Data Pribadi",
-          "desc": "Minimisasi data, persetujuan tercatat, masking kontak, audit log, dan hak anonimisasi data."
+          "title": "Pelindungan data pribadi",
+          "desc": "Data yang diminta seperlunya, persetujuan dicatat, kontak disamarkan, dan Anda bisa meminta datanya dihapus."
         }
       ],
-      "aiTitle": "Bagaimana AI Digunakan (dan Batasannya)",
-      "aiBody": "INVESTYUK hanya menggunakan pendekatan cerdas sederhana berbasis data yang tersedia (rekomendasi berbobot, pencarian, dan pengelompokan data). Sistem ini TIDAK mengambil keputusan investasi secara otomatis dan TIDAK memberikan nasihat keuangan.",
-      "contactTitle": "Kontak Pengelola",
-      "ctaInquiry": "Ajukan Inquiry",
-      "ctaPrivacy": "Kebijakan Privasi"
+      "aiTitle": "Bagaimana AI digunakan",
+      "aiBody": "AI di sini membantu Anda mencari dan membandingkan, berdasarkan data yang tersedia. AI tidak mengambil keputusan investasi, dan hasilnya bukan nasihat keuangan.",
+      "ai": {
+        "search": {
+          "title": "Cari dengan kalimat biasa",
+          "desc": "Ketik seperti berbicara, misalnya \"{contoh}\". Salah ketik sedikit tetap dimengerti.",
+          "example": "usaha di pinggir laut di bawah 500 juta",
+          "example2": "lahan perikanan di bawah 500 juta",
+          "read": "Dibaca sebagai",
+          "tech": "Teknik: pencarian kata kunci dan semantic."
+        },
+        "recommend": {
+          "title": "Rekomendasi yang bisa diperiksa",
+          "desc": "Tiap peluang diberi skor sampai 100, dan Anda bisa melihat asal poinnya.",
+          "weights": "Pembagian 100 poin",
+          "tech": "Teknik: skor berbobot dengan aturan tetap."
+        },
+        "cluster": {
+          "title": "Peluang yang mirip dikelompokkan",
+          "desc": "Peluang dengan modal, ROI, dan tenaga kerja yang serupa dikumpulkan supaya mudah dibandingkan.",
+          "tech": "Teknik: K-Means."
+        }
+      },
+      "contactTitle": "Kontak pengelola",
+      "ctaInquiry": "Ajukan inquiry",
+      "ctaPrivacy": "Kebijakan privasi"
     },
     "errors": {
       "notFoundTitle": "Halaman tidak ditemukan",

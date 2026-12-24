@@ -330,6 +330,7 @@ export default async function BandingkanPage({
                   label={t("petaLabel")}
                   fokus={[...new Set(peluang.map((o) => o.districtSlug))]}
                   pin={pin}
+                  hindariNama
                 />
               ) : null}
               <ol>

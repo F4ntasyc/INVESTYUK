@@ -1,7 +1,16 @@
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 const TEST_EMAIL = "e2e.probe@investyuk.test";
+
+/** Ambil satu nilai dari .env, sama seperti scripts/dev-session.mjs. */
+function env(name: string): string {
+  const line = readFileSync(".env", "utf8")
+    .split(/\r?\n/)
+    .find((l) => l.startsWith(`${name}=`));
+  return (line ?? "").slice(name.length + 1).replace(/^"|"$/g, "");
+}
 
 function cleanupTestInquiry() {
   try {
@@ -12,8 +21,8 @@ function cleanupTestInquiry() {
         "investyuk-db",
         "mysql",
         "-uroot",
-        "-pinvestyuk123",
-        "investyuk",
+        `-p${env("MYSQL_ROOT_PASSWORD")}`,
+        env("MYSQL_DATABASE"),
         "-e",
         `DELETE FROM inquiries WHERE email='${TEST_EMAIL}'; DELETE FROM audit_logs WHERE action='inquiry.create' AND entityId NOT IN (SELECT id FROM inquiries);`,
       ],
@@ -49,7 +58,7 @@ test.describe("Inquiry & tracking flow", () => {
     await page.getByRole("button", { name: /Kirim Inquiry/i }).click();
 
     await expect(page.getByText(/Inquiry berhasil dikirim/i)).toBeVisible();
-    const codeText = (await page.locator("p.font-mono").first().textContent())?.trim() ?? "";
+    const codeText = (await page.locator("[data-kode]").first().textContent())?.trim() ?? "";
     expect(codeText).toMatch(/^INV-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{2}$/);
 
     // Lacak dengan email salah -> tidak ditemukan
@@ -61,7 +70,8 @@ test.describe("Inquiry & tracking flow", () => {
     // Lacak dengan email benar -> berhasil tampilkan status
     await page.fill("#track-email", TEST_EMAIL);
     await page.getByRole("button", { name: /Lacak status/i }).click();
-    await expect(page.getByRole("heading", { name: codeText })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Pertanyaan Anda sudah diterima/i })).toBeVisible();
+    await expect(page.getByText(codeText).first()).toBeVisible();
     await expect(page.getByText(/Inquiry diterima sistem/i)).toBeVisible();
   });
 });

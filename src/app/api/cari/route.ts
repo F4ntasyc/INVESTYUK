@@ -2,8 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { bacaJumlah, validasiCari, type HasilCari } from "@/lib/beranda/cari";
 import { getClientIp, hashIp } from "@/lib/client-ip";
+import { chipCari } from "@/lib/data/chip-cari";
 import { queryOpportunities } from "@/lib/data/opportunities";
-import { formatJutaTepat } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -53,20 +53,7 @@ export async function GET(request: NextRequest) {
       ...kecamatan.map((d) => [`district:${d.slug}`, d.name] as const),
     ]);
 
-    // Satu chip per filter, walau beberapa kata menunjuk filter yang sama.
-    const chip = new Map<string, string>();
-    for (const d of token) {
-      if (chip.has(d.key)) continue;
-      const n = nama.get(`${d.type}:${d.value}`) ?? String(d.value);
-      chip.set(
-        d.key,
-        d.type === "sector"
-          ? t("sektor", { nama: n })
-          : d.type === "district"
-            ? t("kecamatan", { nama: n })
-            : t(d.type === "min" ? "min" : "maks", { nilai: formatJutaTepat(Number(d.value), locale) }),
-      );
-    }
+    const chip = chipCari(token, nama, t, locale);
 
     const koreksi = res.search?.corrections ?? [];
     const ke = koreksi.map((c) => {
@@ -77,12 +64,12 @@ export async function GET(request: NextRequest) {
     const dilonggarkan = res.search?.relaxed ?? false;
     // Kata kunci tidak ditemukan dan tidak ada filter: /peluang menampilkan semua peluang,
     // tetapi di sini itu bukan hasil yang cocok.
-    const kosong = dilonggarkan && chip.size === 0;
+    const kosong = dilonggarkan && chip.length === 0;
 
     const balasan: HasilCari = {
       total: kosong ? 0 : res.total,
       dilonggarkan,
-      chip: [...chip].map(([key, label]) => ({ key, label })),
+      chip,
       koreksi: koreksi.length
         ? { dari: koreksi.map((c) => c.from).join(", "), ke: ke.join(", ") }
         : null,
