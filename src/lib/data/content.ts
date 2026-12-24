@@ -166,60 +166,6 @@ export async function getOpportunityDetail(
   };
 }
 
-export async function getSectorsWithCounts(locale: Locale) {
-  const rows = await prisma.sector.findMany({
-    orderBy: { sortOrder: "asc" },
-    include: {
-      agency: true,
-      _count: {
-        select: { opportunities: { where: { status: "PUBLISHED" } } },
-      },
-    },
-  });
-  const en = locale === "en";
-  return rows.map((s) => ({
-    id: s.id,
-    slug: s.slug,
-    name: en ? s.nameEn : s.nameId,
-    description: en ? s.descriptionEn : s.descriptionId,
-    icon: s.icon,
-    color: toSectorColor(s.color),
-    agencyName: en ? s.agency.nameEn : s.agency.nameId,
-    opportunityCount: s._count.opportunities,
-  }));
-}
-
-export async function getSectorDetail(locale: Locale, slug: string) {
-  const sector = await prisma.sector.findUnique({
-    where: { slug },
-    include: {
-      agency: true,
-      opportunities: {
-        where: { status: "PUBLISHED" },
-        include: cardInclude,
-        orderBy: [{ featured: "desc" }, { investmentValue: "asc" }],
-      },
-    },
-  });
-  if (!sector) return null;
-
-  const en = locale === "en";
-  return {
-    id: sector.id,
-    slug: sector.slug,
-    name: en ? sector.nameEn : sector.nameId,
-    description: en ? sector.descriptionEn : sector.descriptionId,
-    icon: sector.icon,
-    color: toSectorColor(sector.color),
-    agency: {
-      name: en ? sector.agency.nameEn : sector.agency.nameId,
-      email: sector.agency.email,
-      phone: sector.agency.phone,
-    },
-    opportunities: sector.opportunities.map((o) => toCard(o, locale)),
-  };
-}
-
 export async function getProceduresData(locale: Locale) {
   const [steps, faqs] = await Promise.all([
     prisma.procedureStep.findMany({ orderBy: { stepOrder: "asc" } }),
@@ -352,18 +298,5 @@ export async function getArticleDetail(locale: Locale, slug: string) {
       category: r.category,
       publishedAt: r.publishedAt?.toISOString() ?? null,
     })),
-  };
-}
-
-export async function getPotensiData(locale: Locale) {
-  const [opportunities, sectors, districts, inquiries] = await Promise.all([
-    prisma.opportunity.count({ where: { status: "PUBLISHED" } }),
-    getSectorsWithCounts(locale),
-    prisma.district.count(),
-    prisma.inquiry.count(),
-  ]);
-  return {
-    stats: { opportunities, sectors: sectors.length, districts, inquiries },
-    sectors,
   };
 }

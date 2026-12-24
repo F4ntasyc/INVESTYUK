@@ -1,0 +1,240 @@
+/*
+ * Peta fiktif Kabupaten ABC (PetaHidup). Kecamatan memakai .timbul dari beranda.css.
+ * kendali.ts menulis --x0, --y0, --k, dan --huruf ke .peta setiap bidang pandang berubah.
+ */
+.peta {
+  /* Tinggi permukaan kecamatan pada gaya datar: 0.6 x 5 lapis x 4.6. */
+  --atas: 13.8;
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.peta > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.peta .timbul {
+  --f: 0.32;
+  --u: 4.6px;
+  --sw: 3;
+}
+.peta [data-klik] .timbul {
+  cursor: pointer;
+}
+.peta .timbul[data-ombak] {
+  --f: 1.35;
+}
+.peta .timbul[data-ombak] .timbul-atas {
+  fill: var(--map-on-blue);
+}
+.peta .timbul[data-nyala] {
+  --f: 1;
+}
+.peta .timbul[data-nyala][data-ombak] {
+  --f: 1.7;
+}
+.peta .timbul[data-redup] {
+  --f: 0;
+}
+.peta .timbul[data-redup] .timbul-atas {
+  fill: var(--tint-blue-mid);
+}
+.peta .timbul[data-redup] .timbul-sisi {
+  opacity: 0;
+}
+.peta .timbul[data-sorot]:not([data-redup]) {
+  --f: 1.7;
+}
+.peta .timbul[data-sorot]:not([data-redup]) .timbul-atas {
+  fill: var(--blue-deep);
+}
+.peta-label {
+  pointer-events: none;
+}
+.peta-label text {
+  font: 600 var(--huruf, 28px) var(--font-heading);
+  fill: #fff;
+  letter-spacing: -0.01em;
+  text-anchor: middle;
+  transition:
+    opacity 0.35s,
+    transform 0.7s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.peta:not([data-gaya="datar"]) .peta-label [data-nyala] {
+  transform: translateY(-26px);
+}
+.peta-label .peta-ket {
+  font: 500 0.84em var(--font-inter), sans-serif;
+  fill: var(--on-blue);
+  letter-spacing: 0;
+}
+.peta-label [data-redup],
+.peta[data-tanpa-label] .peta-label text {
+  opacity: 0;
+}
+.peta[data-ringkas] .peta-ket {
+  display: none;
+}
+.peta[data-ringkas] .peta-label text {
+  transform: translateY(5px);
+}
+.peta[data-ringkas]:not([data-gaya="datar"]) .peta-label [data-nyala] {
+  transform: translateY(-20px);
+}
+/* Sebelum ukurannya diketahui, label di layar sempit terlalu kecil untuk dibaca. */
+@media (width < 900px) {
+  .peta:not([data-siap]) .peta-label {
+    opacity: 0;
+  }
+}
+
+/* ===== Lapisan HTML: titiknya mengikuti bidang pandang ===== */
+.peta-lapis {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.peta:not([data-siap]) .peta-lapis {
+  visibility: hidden;
+}
+.peta-titik {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(
+    calc((var(--x) - var(--x0)) * var(--k) * 1px),
+    calc((var(--y) - var(--atas) - var(--y0)) * var(--k) * 1px)
+  );
+}
+
+/* ===== Gaya datar: jalan dan pin ===== */
+.peta[data-gaya="datar"] .timbul {
+  --f: 0.6;
+}
+.peta[data-gaya="datar"] .timbul[data-redup] .timbul-atas {
+  fill: var(--map-soft);
+}
+.peta[data-gaya="datar"] .timbul[data-redup] .timbul-sisi {
+  fill: var(--blue-pale);
+  opacity: 1;
+}
+.peta[data-gaya="datar"] .timbul[data-redup][data-sorot] .timbul-atas {
+  fill: var(--blue-pale);
+}
+.peta[data-gaya="datar"] .peta-label text,
+.peta[data-gaya="datar"][data-ringkas] .peta-label text {
+  opacity: 1;
+  transform: translateY(calc(var(--huruf, 28px) * -1.32 - 13.8px));
+}
+.peta[data-gaya="datar"] .peta-label [data-redup] {
+  fill: var(--nav-text);
+}
+.peta[data-gaya="datar"]:is([data-jumlah], [data-tanpa-label]) .peta-label text {
+  opacity: 0;
+}
+.peta-jalan {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transform: translateY(-13.8px);
+}
+.jalan-kecil {
+  stroke: var(--line-on-blue);
+  stroke-width: 2.2;
+}
+.jalan-utama {
+  stroke: var(--map-land);
+  stroke-width: 4.6;
+  stroke-dasharray: 1;
+  animation: jalan-utama 2.6s ease-out backwards;
+}
+@keyframes jalan-utama {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.peta-jalan circle {
+  fill: #fff;
+  stroke: var(--blue-deep);
+  stroke-width: 3;
+}
+.rute-kapal {
+  stroke: var(--line-on-blue);
+  stroke-width: 3;
+  stroke-dasharray: 2 10;
+  animation: rute-kapal 26s linear infinite;
+}
+@keyframes rute-kapal {
+  to {
+    stroke-dashoffset: -240;
+  }
+}
+.peta[data-jumlah] .jalan-kecil {
+  opacity: 0;
+}
+.peta[data-dekat] .peta-jalan circle {
+  r: 4.5px;
+  stroke-width: 2;
+}
+.peta[data-dekat] .jalan-utama {
+  stroke-width: 3.4;
+}
+.peta[data-dekat] .jalan-kecil {
+  stroke-width: 1.6;
+}
+.pin {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 48px;
+  margin: -46px 0 0 -22px;
+  color: var(--blue-deep);
+  z-index: 2;
+}
+.pin::before {
+  position: absolute;
+  top: 9px;
+  left: 7px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50% 50% 50% 5px;
+  background: #fff;
+  box-shadow: -4px 5px 9px -3px rgb(11 37 69 / 0.55);
+  content: "";
+  rotate: -45deg;
+  transition:
+    background-color 0.2s,
+    scale 0.3s var(--ease-kerangka);
+}
+.pin svg {
+  position: relative;
+  width: 17px;
+  height: 17px;
+}
+.pin[data-aktif] {
+  color: #fff;
+  z-index: 5;
+}
+.pin[data-aktif]::before {
+  background: var(--navy);
+  scale: 1.28;
+}
+/* Peta kecil di halaman detail peluang. */
+.peta-lokasi {
+  display: flex;
+  height: 20rem;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--section-blue);
+}
+
+html[data-gerak="mati"] :is(.peta *, .peta *::before) {
+  animation: none !important;
+  transition: none !important;
+}

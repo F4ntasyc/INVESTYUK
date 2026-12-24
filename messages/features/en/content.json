@@ -36,16 +36,6 @@
       "galleryLabel": "Project image gallery",
       "galleryThumb": "View image {index}"
     },
-    "sectors": {
-      "title": "Key Sectors",
-      "intro": "Explore Regency ABC's strategic sectors, lead agencies, and open investment opportunities in each sector.",
-      "count": "{count, plural, one {# open opportunity} other {# open opportunities}}",
-      "explore": "Explore sector",
-      "agencyLabel": "Lead agency",
-      "opportunitiesTitle": "Opportunities in {name}",
-      "empty": "No opportunities are published in this sector yet.",
-      "backAll": "All sectors"
-    },
     "procedure": {
       "title": "Investment Procedures & Requirements",
       "intro": "Follow the steps below from expressing initial interest through realizing an investment in Regency ABC.",
@@ -93,35 +83,6 @@
       "relatedTitle": "Related articles",
       "backList": "Back to Education",
       "disclaimer": "This article is for educational purposes only and is not financial advice."
-    },
-    "potensi": {
-      "title": "Regency ABC Investment Potential Profile",
-      "intro": "An overview of regional strengths, district distribution, and priority sectors ready for business partnerships.",
-      "fictionalBadge": "Academic Simulation Data (Fictional Regency ABC)",
-      "statsTitle": "Current Figures",
-      "statOpps": "Open Opportunities",
-      "statSectors": "Key Sectors",
-      "statDistricts": "Districts",
-      "statInquiries": "Inquiries",
-      "zonesTitle": "Regional Characteristics",
-      "zones": [
-        {
-          "title": "North — Highlands",
-          "desc": "Well suited for horticulture, coffee, agrotourism, and small-scale renewable energy."
-        },
-        {
-          "title": "Center — Urban & Plains",
-          "desc": "Hub for trade, services, manufacturing, and the creative economy ecosystem."
-        },
-        {
-          "title": "South — Coastline",
-          "desc": "Strong potential for aquaculture, shrimp ponds, coastal tourism, and maritime logistics."
-        }
-      ],
-      "sectorsTitle": "Priority Sectors",
-      "ctaTitle": "Explore matching projects",
-      "ctaBrowse": "Browse Opportunities",
-      "ctaRecommend": "Try Recommendations"
     },
     "about": {
       "title": "About INVESTYUK",

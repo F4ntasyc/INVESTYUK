@@ -9,11 +9,15 @@ import { useEffect, useRef } from "react";
 export function TumbuhSaatTampak({
   className,
   children,
+  sebagai = "dl",
 }: {
   className: string;
+  sebagai?: "dl" | "ul";
   children: React.ReactNode;
 }) {
+  // Kedua elemen berperilaku sama di sini; tipenya cukup salah satu.
   const daftar = useRef<HTMLDListElement>(null);
+  const Daftar = sebagai as "dl";
 
   useEffect(() => {
     const el = daftar.current;
@@ -37,8 +41,8 @@ export function TumbuhSaatTampak({
   }, []);
 
   return (
-    <dl ref={daftar} className={className}>
+    <Daftar ref={daftar} className={className}>
       {children}
-    </dl>
+    </Daftar>
   );
 }

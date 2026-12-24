@@ -4,6 +4,9 @@
 @import "../components/site/kerangka.css" layer(components);
 @import "../components/site/bersama.css" layer(components);
 @import "../components/home/beranda.css" layer(components);
+@import "../components/peta/peta.css" layer(components);
+@import "../components/jelajah/jelajah.css" layer(components);
+@import "../components/peluang/peluang.css" layer(components);
 
 /*
  * Varian `dark:` hanya aktif bila ada class .dark (tidak pernah dipasang).

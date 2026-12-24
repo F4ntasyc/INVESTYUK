@@ -32,7 +32,7 @@ export async function aman<T>(nama: string, kerja: Promise<T>): Promise<T | null
 }
 
 /** Semua peluang terbit, dibaca sekali per permintaan dan dipakai beberapa bagian. */
-const getTerbit = cache(() =>
+export const getTerbit = cache(() =>
   prisma.opportunity.findMany({
     where: PUBLISHED,
     include: cardInclude,

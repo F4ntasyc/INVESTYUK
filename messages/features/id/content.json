@@ -36,16 +36,6 @@
       "galleryLabel": "Galeri foto proyek",
       "galleryThumb": "Lihat gambar {index}"
     },
-    "sectors": {
-      "title": "Sektor Unggulan",
-      "intro": "Pelajari sektor-sektor strategis Kabupaten ABC beserta dinas pembina dan peluang investasi yang tersedia di masing-masing sektor.",
-      "count": "{count, plural, other {# peluang terbuka}}",
-      "explore": "Lihat sektor",
-      "agencyLabel": "Dinas pembina",
-      "opportunitiesTitle": "Peluang di Sektor {name}",
-      "empty": "Belum ada peluang yang dipublikasikan di sektor ini.",
-      "backAll": "Semua sektor"
-    },
     "procedure": {
       "title": "Prosedur & Persyaratan Investasi",
       "intro": "Ikuti alur langkah di bawah ini untuk mengajukan minat hingga memulai realisasi investasi di Kabupaten ABC.",
@@ -93,35 +83,6 @@
       "relatedTitle": "Artikel terkait",
       "backList": "Kembali ke Edukasi",
       "disclaimer": "Artikel ini bersifat edukatif dan bukan nasihat keuangan."
-    },
-    "potensi": {
-      "title": "Profil Potensi Investasi Kabupaten ABC",
-      "intro": "Gambaran umum keunggulan wilayah, sebaran kecamatan, dan sektor strategis yang siap dikembangkan bersama mitra usaha.",
-      "fictionalBadge": "Data Simulasi Akademik (Kabupaten ABC Fiktif)",
-      "statsTitle": "Ringkasan Angka Terkini",
-      "statOpps": "Peluang Terbuka",
-      "statSectors": "Sektor Unggulan",
-      "statDistricts": "Kecamatan",
-      "statInquiries": "Inquiry Masuk",
-      "zonesTitle": "Karakteristik Wilayah",
-      "zones": [
-        {
-          "title": "Wilayah Utara — Pegunungan",
-          "desc": "Sesuai untuk pertanian hortikultura, kopi, agrowisata, dan energi terbarukan skala kecil."
-        },
-        {
-          "title": "Wilayah Tengah — Kota & Dataran",
-          "desc": "Pusat perdagangan, jasa, industri pengolahan, dan ekosistem ekonomi kreatif."
-        },
-        {
-          "title": "Wilayah Selatan — Pesisir",
-          "desc": "Potensi perikanan budidaya, tambak, wisata bahari, dan logistik pesisir."
-        }
-      ],
-      "sectorsTitle": "Sektor Prioritas",
-      "ctaTitle": "Jelajahi proyek yang sesuai",
-      "ctaBrowse": "Lihat Peluang",
-      "ctaRecommend": "Coba Rekomendasi"
     },
     "about": {
       "title": "Tentang INVESTYUK",

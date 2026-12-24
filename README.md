@@ -21,7 +21,7 @@
 ### Ringkasan Perubahan dari Branch `main`
 
 - **Halaman Publik & SEO (ID/EN):** detail peluang (`/peluang/[slug]` + JSON-LD), sektor, prosedur, FAQ, edukasi (Markdown aman), potensi, tentang, `404`/`error.tsx`, `robots.txt`, dan `sitemap.xml`.
-- **Katalog, Peta, Bandingkan & Rekomendasi:** `/peluang` (filter multi, urutan, paginasi, toggle Daftar/Peta Leaflet+OSM), `/bandingkan` (+ salin tautan), dan `/rekomendasi` rule-based berbobot.
+- **Katalog, Peta, Bandingkan & Rekomendasi:** `/peluang` (filter multi, urutan, paginasi, toggle Daftar/Peta fiksi Kabupaten ABC), `/bandingkan` (+ salin tautan), dan `/rekomendasi` rule-based berbobot.
 - **Inquiry, Tracking & UU PDP:** `/inquiry` (validasi Zod, consent, anti-spam, email Mailpit), `/lacak` (event publik, respons seragam), `/kebijakan-privasi` (+ form hapus/anonimisasi), dan `/syarat` (draf template).
 - **Autentikasi & Akun:** JWT `httpOnly`, kontrol peran di server, `/masuk`, `/daftar`, `/verifikasi-email`, `/lupa-password`, `/reset-password`, `/akun` (profil, password, riwayat inquiry, simpan peluang), dan menu pengguna di header.
 - **Dashboard Pengelola (9 Modul):** ringkasan KPI & grafik Recharts, CRUD peluang (upload gambar aman + pilih sampul), kelola inquiry (filter, masking, audit reveal kontak, balasan email, catatan internal), CRUD sektor/kecamatan/dinas & konten (dengan pratinjau Markdown), pengguna & peran (paginasi & filter), hapus/anonimisasi data (paginasi & transaksi atomik), audit log (filter aksi, aktor, tanggal), serta halaman status AI.
@@ -189,7 +189,7 @@ Versi diambil dari `package.json` dan `docker-compose.yml`.
 | Ikon | lucide-react | `1.63.0` |
 | Internasionalisasi | next-intl (ID default tanpa prefix, EN di `/en`) | `4.14.9` |
 | Autentikasi | Auth.js (email + password, Google) | (direncanakan) |
-| Grafik & peta | Recharts, react-leaflet (OpenStreetMap) | (direncanakan) |
+| Grafik & peta | Recharts, peta fiksi SVG buatan sendiri | (direncanakan) |
 | Pengujian | Vitest, Playwright | (direncanakan) |
 
 ## Arsitektur
@@ -319,7 +319,7 @@ Direncanakan: isi halaman detail peluang, sektor, prosedur, FAQ, edukasi, auth, 
 
 ## Roadmap
 
-Status: seluruh halaman publik, SEO (`robots.txt`, `sitemap.xml`, JSON-LD), inquiry & tracking, autentikasi + akun investor, 9 modul dashboard pengelola, peta Leaflet, bandingkan, rekomendasi rule-based, unit test Vitest, dan E2E Playwright sudah tersedia. **Belum selesai:** parser kueri bahasa alami, fuzzy/semantic hybrid search, pengelompokan K-Means, serta dokumen formal proyek.
+Status: seluruh halaman publik, SEO (`robots.txt`, `sitemap.xml`, JSON-LD), inquiry & tracking, autentikasi + akun investor, 9 modul dashboard pengelola, peta fiksi Kabupaten ABC, bandingkan, rekomendasi rule-based, unit test Vitest, dan E2E Playwright sudah tersedia. **Belum selesai:** parser kueri bahasa alami, fuzzy/semantic hybrid search, pengelompokan K-Means, serta dokumen formal proyek.
 
 **Fase 0, Fondasi**
 - [x] Repo
@@ -337,7 +337,7 @@ Status: seluruh halaman publik, SEO (`robots.txt`, `sitemap.xml`, JSON-LD), inqu
 **Fase 2, Halaman publik inti**
 - [x] Layout publik: navbar (dropdown, menu pengguna, menu ponsel, ID | EN) dan footer
 - [x] Beranda: hero + pencarian, statistik dari database, akses cepat, rekomendasi rule-based, peluang unggulan
-- [x] Daftar peluang `/peluang` dengan pencarian keyword, filter sidebar (sektor, kecamatan, kisaran modal, kelompok K-Means), urutan, paginasi, dan toggle Daftar/Peta
+- [x] Daftar peluang `/peluang` dengan pencarian keyword, batang filter (sektor, kecamatan, kisaran modal, kelompok K-Means), urutan, paginasi, dan toggle Daftar/Peta
 - [x] Detail peluang `/peluang/[slug]`, `/sektor`, `/sektor/[slug]`, `/prosedur`, `/faq`, `/edukasi`, `/edukasi/[slug]`, `/potensi`, `/tentang`, `/kebijakan-privasi`, `/syarat`
 - [x] Halaman 404 & error dua bahasa
 
@@ -358,7 +358,7 @@ Status: seluruh halaman publik, SEO (`robots.txt`, `sitemap.xml`, JSON-LD), inqu
 - [x] CRUD sektor, kecamatan, dinas (`/dashboard/sektor`), konten publik (`/dashboard/konten`), pengguna & peran (`/dashboard/pengguna`)
 
 **Fase 6, Peningkatan**
-- [x] Peta interaktif Leaflet + OpenStreetMap
+- [x] Peta interaktif Kabupaten ABC (fiksi, SVG)
 - [x] Bandingkan hingga 3 peluang (`/bandingkan`)
 - [x] Peluang Serupa (skor numerik + sektor; dapat diperkaya dengan embedding)
 - [x] Stub monitoring Pengelolaan AI (`/dashboard/ai`)

@@ -3,23 +3,23 @@
  * Animasi tidak mengikuti prefers-reduced-motion (keputusan pemilik produk), melainkan
  * tautan di footer (data-gerak="mati" di <html>); lihat bagian akhir.
  */
-.beranda {
+:is(.beranda, .halaman) {
   --tepi: max(5vw, 18px);
   --huruf-judul: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
-.beranda h1,
-.beranda h2 {
+:is(.beranda, .halaman) h1,
+:is(.beranda, .halaman) h2 {
   font-family: var(--huruf-judul);
   font-weight: 600;
   line-height: 1.12;
   color: var(--navy);
   text-wrap: balance;
 }
-.beranda h2 {
+:is(.beranda, .halaman) h2 {
   font-size: clamp(28px, 3vw, 44px);
   letter-spacing: -0.03em;
 }
-.beranda h3 {
+:is(.beranda, .halaman) h3 {
   font-family: var(--huruf-judul);
   font-weight: 600;
   color: var(--navy);
@@ -43,7 +43,7 @@
   margin-top: 28px;
   color: var(--text-2);
 }
-.beranda .tombol {
+:is(.beranda, .halaman) .tombol {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -56,10 +56,10 @@
   cursor: pointer;
   transition: background-color 0.2s;
 }
-.beranda .tombol:hover {
+:is(.beranda, .halaman) .tombol:hover {
   background: var(--blue-deep);
 }
-.beranda .tautan {
+:is(.beranda, .halaman) .tautan {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -70,10 +70,10 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
 }
-.beranda .tautan:hover {
+:is(.beranda, .halaman) .tautan:hover {
   color: var(--blue-deep);
 }
-.beranda :is(a, button, select):focus-visible {
+:is(.beranda, .halaman) :is(a, button, select):focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 3px;
 }
@@ -1253,7 +1253,7 @@
 }
 
 /* ===== Animasi dimatikan: semua diam di keadaan akhir ===== */
-html[data-gerak="mati"] :is(.beranda, .beranda *, .beranda *::before, .beranda *::after) {
+html[data-gerak="mati"] :is(.beranda, .halaman, :is(.beranda, .halaman) *, :is(.beranda, .halaman) *::before, :is(.beranda, .halaman) *::after) {
   animation: none !important;
   transition: none !important;
 }

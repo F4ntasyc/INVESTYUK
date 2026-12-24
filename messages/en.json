@@ -179,17 +179,6 @@
     }
   },
   "peluang": {
-    "title": "Investment Opportunities",
-    "intro": "Browse the investment opportunities open in ABC Regency. Search by project title or summary.",
-    "searchLabel": "Search investment opportunities",
-    "searchPlaceholder": "For example: fisheries, resort, coffee",
-    "searchButton": "Search",
-    "count": "{count, plural, one {# opportunity} other {# opportunities}}",
-    "countFor": "{count, plural, one {# opportunity} other {# opportunities}} for “{q}”",
-    "emptyTitle": "No opportunities match “{q}” yet",
-    "emptyBody": "Try a broader word, such as a sector name like fisheries or tourism, or check the spelling.",
-    "showAll": "Show all opportunities",
-    "note": "Investment values are estimates, not financial advice.",
     "card": {
       "detail": "View details for {title}",
       "compare": "Compare",

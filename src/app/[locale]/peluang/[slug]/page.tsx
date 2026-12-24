@@ -12,16 +12,19 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { OpportunityGallery } from "@/components/content/opportunity-gallery";
-import { OpportunityMap } from "@/components/map/opportunity-map";
+import { JalanPeta, letakTitik } from "@/components/peta/jalan-peta";
+import { PetaHidup } from "@/components/peta/peta-hidup";
 import { CompareButton } from "@/components/site/compare-button";
 import { container } from "@/components/site/container";
 import { OpportunityCard } from "@/components/site/opportunity-card";
 import { SaveButton } from "@/components/site/save-button";
+import { SectorIcon } from "@/components/site/sector-icon";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getOpportunityDetail } from "@/lib/data/content";
+import { getLetakPin } from "@/lib/data/jelajah";
 import { formatNumber } from "@/lib/format";
 import { sectorColorClasses } from "@/lib/sector-colors";
 
@@ -44,12 +47,15 @@ export default async function PeluangDetailPage({
   await connection();
 
   const user = await getCurrentUser();
-  const [detail, t, tb] = await Promise.all([
+  const [detail, t, tb, tp, letak] = await Promise.all([
     getOpportunityDetail(locale, slug, user?.id),
     getTranslations("content.detail"),
     getTranslations("content.breadcrumb"),
+    getTranslations("jelajah.peta"),
+    getLetakPin(),
   ]);
   if (!detail) notFound();
+  const pin = letak.get(detail.slug);
 
   const stats = [
     { label: t("value"), value: detail.value, highlight: true },
@@ -156,21 +162,22 @@ export default async function PeluangDetailPage({
 
           <section className="space-y-4 rounded-card border border-border bg-white p-6 shadow-card">
             <h2 className="text-xl font-bold text-navy">{t("locationTitle")}</h2>
-            <OpportunityMap
-              singleMarker
-              height="20rem"
-              markers={[
-                {
-                  id: detail.id,
-                  slug: detail.slug,
-                  title: detail.title,
-                  lat: detail.latitude,
-                  lng: detail.longitude,
-                  sector: detail.sector.name,
-                  value: detail.value,
-                },
-              ]}
-            />
+            <div className="peta-lokasi">
+              <PetaHidup
+                label={tp("lokasi", { kecamatan: detail.district.name })}
+                gaya="datar"
+                nyala={[detail.district.slug]}
+                fokus={[detail.district.slug]}
+                lapisan={<JalanPeta />}
+              >
+                {pin ? (
+                  <span className="peta-titik pin" data-aktif="" style={letakTitik(pin)}>
+                    <SectorIcon name={detail.sector.icon} />
+                  </span>
+                ) : null}
+              </PetaHidup>
+            </div>
+            <p className="text-xs text-text-2">{tp("catatanSatu")}</p>
           </section>
 
           <section className="flex items-start gap-4 rounded-card border border-border bg-section p-5">

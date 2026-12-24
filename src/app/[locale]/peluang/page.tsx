@@ -1,61 +1,53 @@
-import {
-  ChevronLeft,
-  ChevronRight,
-  Info,
-  List,
-  Map as MapIcon,
-  Search,
-  SearchX,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Search, Sparkles, X } from "lucide-react";
 import type { Metadata } from "next";
+import Form from "next/form";
 import { after, connection } from "next/server";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { AjakanBiru } from "@/components/jelajah/ajakan-biru";
 import { CompareBar } from "@/components/listing/compare-bar";
-import { FilterSidebar } from "@/components/listing/filter-sidebar";
-import { OpportunityMap } from "@/components/map/opportunity-map";
-import { container } from "@/components/site/container";
-import { OpportunityCard } from "@/components/site/opportunity-card";
-import { Button } from "@/components/ui/button";
+import { BatangFilter } from "@/components/peluang/batang-filter";
+import { PetaPeluang } from "@/components/peluang/peta-peluang";
+import { AngkaBesar } from "@/components/site/angka-besar";
+import { KartuPeluang, KeteranganFoto } from "@/components/site/kartu-peluang";
 import { getPathname, Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { getStatusSimpan } from "@/lib/data/beranda";
+import {
+  baris,
+  getDasar,
+  getLetakPin,
+  getPengurai,
+  perKecamatan,
+  tulisRingkasan,
+} from "@/lib/data/jelajah";
 import {
   getRecommendOptions,
   queryOpportunities,
-  type BudgetRange,
-  type OpportunitySort,
+  type OpportunityCardData,
+  type OpportunitySearchParams,
 } from "@/lib/data/opportunities";
+import { formatJutaTepat, formatNumber, pecahRupiah } from "@/lib/format";
+import { bacaKueri, keParameter, urutanAwal, type Terdeteksi } from "@/lib/peluang/kueri";
+import { gabungkan, jumlahPerPilihan, ringkas, saranKosong, type Saran } from "@/lib/peluang/saring";
+import { cariKecamatan } from "@/lib/peta/kecamatan";
+import { perWilayah } from "@/lib/peta/wilayah";
 import { logSearch } from "@/lib/search/log";
 import { keywordTokens } from "@/lib/search/relevance";
 
+const PER_HALAMAN = 12;
+/** Batas atas queryOpportunities. */
+const PER_AMBIL = 48;
+
 export async function generateMetadata({
   params,
+  searchParams,
 }: PageProps<"/[locale]/peluang">): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  const t = await getTranslations({ locale, namespace: "peluang" });
-  return { title: t("title") };
-}
-
-function toArray(val: string | string[] | undefined): string[] {
-  if (!val) return [];
-  return (Array.isArray(val) ? val : [val]).map((s) => s.trim()).filter(Boolean);
-}
-
-function buildQuery(
-  base: Record<string, string | string[] | undefined>,
-  patch: Record<string, string | string[] | undefined>,
-) {
-  const out: Record<string, string | string[]> = {};
-  const merged = { ...base, ...patch };
-  for (const [k, v] of Object.entries(merged)) {
-    if (v === undefined || v === "" || (Array.isArray(v) && v.length === 0)) continue;
-    out[k] = v;
-  }
-  return out;
+  const t = await getTranslations({ locale, namespace: "jelajah.peluang" });
+  return { title: t((await searchParams).tampilan === "peta" ? "judulPeta" : "judul") };
 }
 
 /** Jalankan `run` dan ukur durasinya (ms) untuk SearchLog. */
@@ -64,9 +56,6 @@ async function withDuration<T>(run: () => Promise<T>): Promise<[T, number]> {
   const value = await run();
   return [value, Math.round(performance.now() - start)];
 }
-
-const VALID_BUDGETS: BudgetRange[] = ["kecil", "menengah", "besar"];
-const VALID_SORTS: OpportunitySort[] = ["relevan", "terbaru", "nilai-asc", "nilai-desc"];
 
 export default async function PeluangPage({
   params,
@@ -78,489 +67,486 @@ export default async function PeluangPage({
   await connection();
 
   const sp = await searchParams;
-  const q = (typeof sp.q === "string" ? sp.q : "").trim().slice(0, 100);
-  const focusSearch = sp.fokus === "cari";
-  const selectedSectors = toArray(sp.sektor);
-  const selectedDistricts = toArray(sp.kecamatan);
-  // Kunci token terdeteksi yang dihapus pengguna (chip "terdeteksi"); hanya berarti bila ada q.
-  const ignore = q ? toArray(sp.abaikan) : [];
-  // "persis=1": cari persis seperti yang diketik, tanpa koreksi typo (FR-AI-02).
-  const exact = q !== "" && sp.persis === "1";
-  const budgetRaw = typeof sp.modal === "string" ? sp.modal : undefined;
-  const budget = VALID_BUDGETS.find((b) => b === budgetRaw);
-  const minRaw = typeof sp.min === "string" && sp.min !== "" ? Number(sp.min) : undefined;
-  const maxRaw = typeof sp.maks === "string" && sp.maks !== "" ? Number(sp.maks) : undefined;
-  const minJuta = minRaw !== undefined && Number.isFinite(minRaw) && minRaw >= 0 ? minRaw : undefined;
-  const maxJuta = maxRaw !== undefined && Number.isFinite(maxRaw) && maxRaw >= 0 ? maxRaw : undefined;
-  const clusterRaw = typeof sp.kelompok === "string" ? Number(sp.kelompok) : undefined;
-  const clusterId =
-    clusterRaw !== undefined && Number.isInteger(clusterRaw) && clusterRaw > 0
-      ? clusterRaw
-      : undefined;
-  const sortRaw = typeof sp.urut === "string" ? sp.urut : "relevan";
-  const sort: OpportunitySort = VALID_SORTS.find((s) => s === sortRaw) ?? "relevan";
-  const view: "list" | "peta" = sp.tampilan === "peta" ? "peta" : "list";
-  const pageRaw = typeof sp.hal === "string" ? Number(sp.hal) : 1;
-  const page = Number.isInteger(pageRaw) && pageRaw > 0 ? pageRaw : 1;
+  const kueri = bacaKueri(sp);
+  const { q, peta, abaikan, persis } = kueri;
+  const halRaw = typeof sp.hal === "string" ? Number(sp.hal) : 1;
+  const hal = Number.isInteger(halRaw) && halRaw > 0 && !peta ? halRaw : 1;
+  const cari: OpportunitySearchParams = {
+    q,
+    sectors: kueri.sektor,
+    districts: kueri.kecamatan,
+    budget: kueri.modal,
+    minJuta: kueri.min,
+    maxJuta: kueri.maks,
+    clusterId: kueri.kelompok,
+    sort: kueri.urut ?? urutanAwal(q),
+    page: hal,
+    pageSize: peta ? PER_AMBIL : PER_HALAMAN,
+    // Slug semua hasil, untuk ringkasan.
+    includeMarkers: true,
+    ignore: abaikan,
+    exact: persis,
+  };
 
-  const [t, tl, tf, ta, options, [results, searchMs]] = await Promise.all([
-    getTranslations("peluang"),
-    getTranslations("listing"),
-    getTranslations("footer"),
+  const [t, tu, tw, ta, tp, tb, dasar, opsi, urai, [hasil, lamaMs]] = await Promise.all([
+    getTranslations("jelajah.peluang"),
+    getTranslations("jelajah.umum"),
+    getTranslations("jelajah.wilayah"),
     getTranslations("pencarianAi"),
+    getTranslations("jelajah.peta"),
+    getTranslations("beranda.hero"),
+    getDasar(),
     getRecommendOptions(locale),
-    withDuration(() => queryOpportunities(locale, {
-      q,
-      sectors: selectedSectors,
-      districts: selectedDistricts,
-      budget,
-      minJuta,
-      maxJuta,
-      clusterId,
-      sort,
-      page,
-      pageSize: 12,
-      includeMarkers: view === "peta",
-      ignore,
-      exact,
-    })),
+    getPengurai(q, persis),
+    withDuration(() => queryOpportunities(locale, cari)),
   ]);
 
   // Catat pencarian (FR-AI-01) sesudah respons terkirim; tidak menghambat halaman.
-  if (q && page === 1) {
+  if (q && hal === 1) {
     after(() =>
       logSearch({
         queryText: q,
         // Kata ketikan asli dari token terkoreksi TIDAK disimpan (bisa memuat data
         // pribadi): teks token diganti hasil koreksinya, dan hanya "to" yang dicatat.
         parsedFilters: {
-          detected: (results.search?.detected ?? []).map((d) =>
+          detected: (hasil.search?.detected ?? []).map((d) =>
             d.corrected ? { ...d, text: d.corrected.to } : d,
           ),
-          relaxed: results.search?.relaxed ?? false,
-          corrected: results.search?.corrections?.length ?? 0,
-          correctedTo: (results.search?.corrections ?? []).map((c) => c.to),
+          relaxed: hasil.search?.relaxed ?? false,
+          corrected: hasil.search?.corrections?.length ?? 0,
+          correctedTo: (hasil.search?.corrections ?? []).map((c) => c.to),
         },
-        resultCount: results.total,
+        resultCount: hasil.total,
         locale,
-        durationMs: searchMs,
+        durationMs: lamaMs,
       }),
     );
   }
 
-  const baseQuery: Record<string, string | string[] | undefined> = {
-    q: q || undefined,
-    sektor: selectedSectors.length ? selectedSectors : undefined,
-    kecamatan: selectedDistricts.length ? selectedDistricts : undefined,
-    modal: budget,
-    min: minJuta !== undefined ? String(minJuta) : undefined,
-    maks: maxJuta !== undefined ? String(maxJuta) : undefined,
-    kelompok: clusterId !== undefined ? String(clusterId) : undefined,
-    urut: sort !== "relevan" ? sort : undefined,
-    tampilan: view === "peta" ? "peta" : undefined,
-    abaikan: ignore.length ? ignore : undefined,
-    persis: exact ? "1" : undefined,
-  };
+  const en = locale === "en";
+  const { terbit, sektor, kecamatan } = dasar;
+  const perId = new Map(terbit.map((o) => [o.id, o]));
+  const cocok = hasil.markers.flatMap((m) => perId.get(m.id) ?? []);
+  const ringkasan = ringkas(cocok.map(baris));
+  const angka = (n: number) => formatNumber(n, locale);
+  const tahun = (rentang: string) => tu("rentangTahun", { rentang });
+  const fakta = ringkasan && tulisRingkasan(ringkasan, locale, tahun);
 
-  const sectorLabel = new Map(options.sectors.map((s) => [s.value, s.label]));
-  const districtLabel = new Map(options.districts.map((d) => [d.value, d.label]));
-  const clusterLabel = new Map(options.clusters.map((c) => [c.id, c.label]));
-  const budgetLabels: Record<BudgetRange, string> = {
-    kecil: tl("budgetSmall"),
-    menengah: tl("budgetMedium"),
-    besar: tl("budgetLarge"),
+  // Filter yang dibaca dari kalimat dan masih berlaku.
+  const terurai = urai(abaikan);
+  const terdeteksi: Terdeteksi = {
+    sektor: terurai?.sectors ?? [],
+    kecamatan: terurai?.districts ?? [],
+    min: terurai?.minJuta,
+    maks: terurai?.maxJuta,
   };
+  const semuaBaris = terbit.map(baris);
+  const saringan = gabungkan(kueri, terurai);
 
-  const chips: {
-    key: string;
-    label: string;
-    hrefQuery: Record<string, string | string[]>;
-    detected?: boolean;
-  }[] = [];
-  if (q) {
-    chips.push({
-      key: "q",
-      label: `“${q}”`,
-      hrefQuery: buildQuery(baseQuery, { q: undefined, abaikan: undefined, persis: undefined }),
-    });
-  }
-  for (const s of selectedSectors) {
-    chips.push({
-      key: `s-${s}`,
-      label: sectorLabel.get(s) ?? s,
-      hrefQuery: buildQuery(baseQuery, { sektor: selectedSectors.filter((x) => x !== s) }),
-    });
-  }
-  for (const d of selectedDistricts) {
-    chips.push({
-      key: `d-${d}`,
-      label: districtLabel.get(d) ?? d,
-      hrefQuery: buildQuery(baseQuery, { kecamatan: selectedDistricts.filter((x) => x !== d) }),
-    });
-  }
-  if (budget) {
-    chips.push({
-      key: "budget",
-      label: budgetLabels[budget],
-      hrefQuery: buildQuery(baseQuery, { modal: undefined }),
-    });
-  }
-  if (minJuta !== undefined) {
-    chips.push({
-      key: "min",
-      label: `≥ Rp${minJuta} jt`,
-      hrefQuery: buildQuery(baseQuery, { min: undefined }),
-    });
-  }
-  if (maxJuta !== undefined) {
-    chips.push({
-      key: "max",
-      label: `≤ Rp${maxJuta} jt`,
-      hrefQuery: buildQuery(baseQuery, { maks: undefined }),
-    });
-  }
-  if (clusterId !== undefined) {
-    chips.push({
-      key: "cluster",
-      label: clusterLabel.get(clusterId) ?? `#${clusterId}`,
-      hrefQuery: buildQuery(baseQuery, { kelompok: undefined }),
-    });
-  }
-  // Chip terdeteksi dari kalimat (FR-AI-05). Hapus = tambah key ke "abaikan".
-  // Dilewati bila filter yang sama sudah tampil sebagai chip eksplisit dari URL,
-  // dan satu chip per key (mis. "pabrik pengolahan" → satu chip Industri).
-  const shownDetected = new Set<string>();
-  for (const token of results.search?.detected ?? []) {
-    if (shownDetected.has(token.key)) continue;
-    let label: string;
+  const namaSektor = new Map(opsi.sectors.map((s) => [s.value, s.label]));
+  const namaKecamatan = new Map(opsi.districts.map((d) => [d.value, d.label]));
+  const namaKelompok = new Map(opsi.clusters.map((c) => [c.id, c.label]));
+  const juta = (n: number) => formatJutaTepat(n, locale);
+
+  // Tanda filter aktif. Yang terbaca dari kalimat (FR-AI-05) dihapus lewat "abaikan", dan
+  // dilewati bila filter yang sama sudah dipilih langsung.
+  type Tanda = { kunci: string; teks: string; ke: typeof kueri; terbaca?: boolean };
+  const tanda: Tanda[] = [
+    ...(q ? [{ kunci: "q", teks: `“${q}”`, ke: { ...kueri, q: "" } }] : []),
+    ...kueri.sektor.map((s) => ({
+      kunci: `s-${s}`,
+      teks: namaSektor.get(s) ?? s,
+      ke: { ...kueri, sektor: kueri.sektor.filter((x) => x !== s) },
+    })),
+    ...kueri.kecamatan.map((k) => ({
+      kunci: `k-${k}`,
+      teks: namaKecamatan.get(k) ?? k,
+      ke: { ...kueri, kecamatan: kueri.kecamatan.filter((x) => x !== k) },
+    })),
+    ...(kueri.modal
+      ? [{ kunci: "modal", teks: t(kueri.modal), ke: { ...kueri, modal: undefined } }]
+      : []),
+    ...(kueri.min !== undefined
+      ? [{ kunci: "min", teks: `≥ ${juta(kueri.min)}`, ke: { ...kueri, min: undefined } }]
+      : []),
+    ...(kueri.maks !== undefined
+      ? [{ kunci: "maks", teks: `≤ ${juta(kueri.maks)}`, ke: { ...kueri, maks: undefined } }]
+      : []),
+    ...(kueri.kelompok !== undefined
+      ? [
+          {
+            kunci: "kelompok",
+            teks: t("kelompokIni", {
+              nama: namaKelompok.get(kueri.kelompok) ?? `#${kueri.kelompok}`,
+            }),
+            ke: { ...kueri, kelompok: undefined },
+          },
+        ]
+      : []),
+  ];
+  const sudah = new Set<string>();
+  for (const token of hasil.search?.detected ?? []) {
+    if (sudah.has(token.key)) continue;
+    const nilai = String(token.value);
+    let teks: string;
     if (token.type === "sector") {
-      if (selectedSectors.includes(String(token.value))) continue;
-      label = sectorLabel.get(String(token.value)) ?? String(token.value);
+      if (kueri.sektor.includes(nilai)) continue;
+      teks = namaSektor.get(nilai) ?? nilai;
     } else if (token.type === "district") {
-      if (selectedDistricts.includes(String(token.value))) continue;
-      label = districtLabel.get(String(token.value)) ?? String(token.value);
-    } else if (token.type === "min") {
-      if (minJuta !== undefined) continue;
-      label = `≥ Rp${token.value} jt`;
+      if (kueri.kecamatan.includes(nilai)) continue;
+      teks = namaKecamatan.get(nilai) ?? nilai;
     } else {
-      if (maxJuta !== undefined) continue;
-      label = `≤ Rp${token.value} jt`;
+      if ((token.type === "min" ? kueri.min : kueri.maks) !== undefined) continue;
+      teks = `${token.type === "min" ? "≥" : "≤"} ${juta(Number(token.value))}`;
     }
-    shownDetected.add(token.key);
-    chips.push({
-      key: `ai-${token.key}`,
-      label,
-      detected: true,
-      hrefQuery: buildQuery(baseQuery, { abaikan: [...ignore, token.key], hal: undefined }),
+    sudah.add(token.key);
+    tanda.push({
+      kunci: `ai-${token.key}`,
+      teks,
+      terbaca: true,
+      ke: { ...kueri, abaikan: [...abaikan, token.key] },
     });
   }
-  // Koreksi typo yang ditampilkan: sektor/kecamatan memakai label opsi, kata kunci
-  // memakai kata hasil koreksi.
-  const corrections = !exact ? (results.search?.corrections ?? []) : [];
-  const correctionTo = corrections.map((c) => {
+
+  // Koreksi typo yang ditampilkan: sektor/kecamatan memakai nama opsinya.
+  const koreksi = persis ? [] : (hasil.search?.corrections ?? []);
+  const koreksiKe = koreksi.map((c) => {
     if (c.kind === "keyword") return c.to;
-    const token = results.search?.detected.find(
+    const token = hasil.search?.detected.find(
       (d) => d.type === c.kind && d.corrected?.to === c.to,
     );
     const slug = token ? String(token.value) : "";
-    const label = c.kind === "sector" ? sectorLabel.get(slug) : districtLabel.get(slug);
-    return label ?? c.to;
+    return (c.kind === "sector" ? namaSektor : namaKecamatan).get(slug) ?? c.to;
   });
-  const correctionJoin = ta("correctedJoin");
-  const relaxedWords = results.search?.relaxed
-    ? keywordTokens(results.search.residual)
-        .map((w) => `“${w}”`)
-        .join(", ")
-    : "";
+  const gabung = (kata: string[]) => kata.map((w) => `“${w}”`).join(ta("correctedJoin"));
+
+  const tujuan = (k: typeof kueri, halaman = 1) => ({
+    pathname: "/peluang" as const,
+    query: keParameter(k, halaman),
+  });
+
+  const teksSaran = ({ filter }: Saran) => {
+    switch (filter) {
+      case "sektor":
+        return saringan.sektor.map((s) => namaSektor.get(s) ?? s).join(", ");
+      case "kecamatan":
+        return saringan.kecamatan.map((k) => namaKecamatan.get(k) ?? k).join(", ");
+      case "modal":
+        return t(saringan.modal!);
+      case "min":
+        return `≥ ${juta(saringan.min!)}`;
+      case "maks":
+        return `≤ ${juta(saringan.maks!)}`;
+      default:
+        return t("kelompokIni", {
+          nama: namaKelompok.get(saringan.kelompok!) ?? `#${saringan.kelompok}`,
+        });
+    }
+  };
+  const saran = hasil.total === 0 ? saranKosong(semuaBaris, kueri, urai) : [];
+  const kosong = (
+    <div className="hasil-kosong">
+      <h2>{t("kosongJudul")}</h2>
+      <p>{t(saran.length > 0 ? "kosongLepas" : "kosongKata")}</p>
+      <div>
+        {saran.length > 0 ? (
+          saran.map((s) => (
+            <Link key={s.filter} className="tombol tombol-putih" href={tujuan(s.kueri)} scroll={false}>
+              <X aria-hidden />
+              {teksSaran(s)}
+              <span>{tu("jumlah", { n: s.jumlah })}</span>
+            </Link>
+          ))
+        ) : (
+          <Link className="tombol tombol-putih" href="/peluang">
+            {t("lihatSemua")}
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+
+  // Tampilan Peta memuat semua hasil, bukan satu halaman.
+  const kartu: OpportunityCardData[] = [...hasil.items];
+  if (peta) {
+    for (let p = 2; p <= hasil.totalPages; p++) {
+      kartu.push(...(await queryOpportunities(locale, { ...cari, page: p })).items);
+    }
+  }
+  const [{ masuk, tersimpan }, letak] = await Promise.all([
+    getStatusSimpan(kartu.map((o) => o.id)),
+    getLetakPin(),
+  ]);
+
+  const contoh = [tb("contoh1"), tb("contoh2"), tb("contoh3"), tb("contoh4")];
 
   return (
-    <div className={`${container} py-12 pb-24 lg:py-16`}>
-      <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t("title")}</h1>
-      <p className="mt-3 max-w-2xl text-base text-text-2">{t("intro")}</p>
+    <div className="halaman peluang" data-tampilan={peta ? "peta" : "daftar"}>
+      <header className="peluang-kepala">
+        <h1>{t(peta ? "judulPeta" : "judul")}</h1>
+        {/* "abaikan" dan "persis" sengaja tidak dibawa: kueri baru mengosongkan keduanya. */}
+        <Form
+          action={getPathname({ href: "/peluang", locale })}
+          scroll={false}
+          role="search"
+          className="peluang-cari"
+        >
+          {Object.entries(keParameter({ ...kueri, abaikan: [], persis: false }))
+            .filter(([nama]) => nama !== "q")
+            .flatMap(([nama, isi]) =>
+              [isi].flat().map((v) => (
+                <input key={`${nama}-${v}`} type="hidden" name={nama} value={v} />
+              )),
+            )}
+          <Search aria-hidden />
+          <label htmlFor="cari" className="sr-only">
+            {t("labelCari")}
+          </label>
+          <input
+            key={q}
+            id="cari"
+            name="q"
+            type="search"
+            defaultValue={q}
+            maxLength={100}
+            autoComplete="off"
+            autoFocus={sp.fokus === "cari"}
+            placeholder={t("contohIsi")}
+          />
+          <button type="submit" className="tombol">
+            {t("cari")}
+          </button>
+        </Form>
+      </header>
 
-      {/* Kolom pencarian */}
-      <form
-        action={getPathname({ href: "/peluang", locale })}
-        method="get"
-        role="search"
-        className="mt-8 flex max-w-3xl items-center gap-2 rounded-full border border-input bg-white p-1.5 pl-5 shadow-card focus-within:ring-3 focus-within:ring-ring"
-      >
-        {selectedSectors.map((s) => (
-          <input key={`hs-${s}`} type="hidden" name="sektor" value={s} />
-        ))}
-        {selectedDistricts.map((d) => (
-          <input key={`hd-${d}`} type="hidden" name="kecamatan" value={d} />
-        ))}
-        {/* "abaikan" & "persis" sengaja tidak dibawa: kueri baru mereset keduanya. */}
-        {budget ? <input type="hidden" name="modal" value={budget} /> : null}
-        {minJuta !== undefined ? <input type="hidden" name="min" value={String(minJuta)} /> : null}
-        {maxJuta !== undefined ? <input type="hidden" name="maks" value={String(maxJuta)} /> : null}
-        {clusterId !== undefined ? (
-          <input type="hidden" name="kelompok" value={String(clusterId)} />
-        ) : null}
-        {sort !== "relevan" ? <input type="hidden" name="urut" value={sort} /> : null}
-        {view === "peta" ? <input type="hidden" name="tampilan" value="peta" /> : null}
-        <Search aria-hidden className="size-5 shrink-0 text-text-2" />
-        <label htmlFor="cari" className="sr-only">
-          {t("searchLabel")}
-        </label>
-        <input
-          id="cari"
-          name="q"
-          type="search"
-          defaultValue={q}
-          maxLength={100}
-          autoFocus={focusSearch}
-          placeholder={t("searchPlaceholder")}
-          className="h-11 min-w-0 flex-1 bg-transparent text-base text-navy placeholder:text-text-2 focus-visible:outline-none"
-        />
-        <Button type="submit" className="h-11">
-          {t("searchButton")}
-        </Button>
-      </form>
-
-      <div className="mt-8 grid gap-8 lg:grid-cols-[270px_1fr]">
-        <FilterSidebar
-          sectors={options.sectors}
-          districts={options.districts}
-          clusters={options.clusters}
-          current={{
-            q,
-            sectors: selectedSectors,
-            districts: selectedDistricts,
-            budget,
-            minJuta: minJuta !== undefined ? String(minJuta) : undefined,
-            maxJuta: maxJuta !== undefined ? String(maxJuta) : undefined,
-            clusterId: clusterId !== undefined ? String(clusterId) : undefined,
-            sort,
-            view,
-            ignore,
-            exact,
-          }}
-        />
-
-        <div className="min-w-0 space-y-5">
-          {/* Toolbar: jumlah, urut, toggle Daftar/Peta */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-bold text-navy" aria-live="polite">
-              {q
-                ? t("countFor", { count: results.total, q })
-                : t("count", { count: results.total })}
-            </h2>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-full border border-border bg-white p-1" role="group" aria-label={tl("viewLabel")}>
+      <div className="peluang-tanda">
+        {tanda.length > 0 ? (
+          <ul aria-label={t("filterAktif")}>
+            {tanda.map((x) => (
+              <li key={x.kunci}>
                 <Link
-                  href={{ pathname: "/peluang", query: buildQuery(baseQuery, { tampilan: undefined }) }}
-                  aria-current={view === "list" ? "true" : undefined}
-                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold ${
-                    view === "list" ? "bg-navy text-white" : "text-text-2 hover:text-navy"
-                  }`}
-                >
-                  <List aria-hidden className="size-3.5" />
-                  {tl("viewList")}
-                </Link>
-                <Link
-                  href={{ pathname: "/peluang", query: buildQuery(baseQuery, { tampilan: "peta" }) }}
-                  aria-current={view === "peta" ? "true" : undefined}
-                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold ${
-                    view === "peta" ? "bg-navy text-white" : "text-text-2 hover:text-navy"
-                  }`}
-                >
-                  <MapIcon aria-hidden className="size-3.5" />
-                  {tl("viewMap")}
-                </Link>
-              </div>
-
-              <div className="inline-flex flex-wrap items-center gap-1 text-xs">
-                <span className="sr-only">{tl("sortLabel")}</span>
-                {(
-                  [
-                    ["relevan", tl("sortRelevant")],
-                    ["terbaru", tl("sortNewest")],
-                    ["nilai-asc", tl("sortValueAsc")],
-                    ["nilai-desc", tl("sortValueDesc")],
-                  ] as const
-                ).map(([value, label]) => (
-                  <Link
-                    key={value}
-                    href={{
-                      pathname: "/peluang",
-                      query: buildQuery(baseQuery, {
-                        urut: value === "relevan" ? undefined : value,
-                        hal: undefined,
-                      }),
-                    }}
-                    className={`inline-flex min-h-9 items-center rounded-full border px-3 font-medium ${
-                      sort === value
-                        ? "border-blue bg-tint-blue-soft text-blue"
-                        : "border-border bg-white text-text-2 hover:border-navy hover:text-navy"
-                    }`}
-                  >
-                    {label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Chip filter aktif */}
-          {chips.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-text-2">{tl("activeFilters")}</span>
-              {chips.map((chip) => (
-                <Link
-                  key={chip.key}
-                  href={{ pathname: "/peluang", query: chip.hrefQuery }}
+                  className="tanda"
+                  href={tujuan(x.ke)}
+                  scroll={false}
                   aria-label={
-                    chip.detected
-                      ? ta("detectedAria", { label: chip.label })
-                      : tl("removeFilter", { label: chip.label })
+                    x.terbaca
+                      ? ta("detectedAria", { label: x.teks })
+                      : t("lepas", { label: x.teks })
                   }
-                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-blue/30 bg-tint-blue-soft px-3 text-xs font-semibold text-navy hover:bg-tint-blue"
                 >
-                  {chip.detected ? (
-                    <>
-                      <Sparkles aria-hidden className="size-3.5 text-blue" />
-                      <span className="sr-only">{ta("detectedBadge")}: </span>
-                    </>
+                  {x.terbaca ? (
+                    <span className="tanda-ai" title={ta("detectedBadge")}>
+                      <Sparkles aria-hidden />
+                    </span>
                   ) : null}
-                  {chip.label}
-                  <X aria-hidden className="size-3.5 text-blue" />
+                  {x.teks}
+                  <X aria-hidden />
                 </Link>
-              ))}
-              <Link href="/peluang" className="px-2 text-xs font-semibold text-blue hover:underline">
-                {tl("resetFilters")}
-              </Link>
-            </div>
-          ) : null}
-
-          {corrections.length > 0 ? (
-            <div
-              role="status"
-              className="flex items-start gap-2.5 rounded-xl border border-blue/20 bg-tint-blue-soft px-4 py-3 text-sm text-navy"
-            >
-              <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-blue" />
-              <p>
-                {ta("correctedNote", {
-                  to: correctionTo.map((w) => `“${w}”`).join(correctionJoin),
-                  from: corrections.map((c) => `“${c.from}”`).join(correctionJoin),
-                })}{" "}
-                <Link
-                  href={{
-                    pathname: "/peluang",
-                    query: buildQuery(baseQuery, { persis: "1", hal: undefined }),
-                  }}
-                  className="font-semibold text-blue underline-offset-2 hover:underline"
-                >
-                  {ta("exactLink")}
-                </Link>
-              </p>
-            </div>
-          ) : null}
-
-          {exact ? (
-            <p role="status" className="text-xs text-text-2">
-              {ta("exactActive")}{" "}
+              </li>
+            ))}
+            <li>
               <Link
-                href={{
-                  pathname: "/peluang",
-                  query: buildQuery(baseQuery, { persis: undefined, hal: undefined }),
-                }}
-                className="font-semibold text-blue underline-offset-2 hover:underline"
+                className="tanda-teks"
+                href={{ pathname: "/peluang", query: peta ? { tampilan: "peta" } : {} }}
+                scroll={false}
               >
+                {t("hapusSemua")}
+              </Link>
+            </li>
+          </ul>
+        ) : (
+          <>
+            <span className="hero-ai">
+              <Sparkles aria-hidden />
+              {t("ai")}
+            </span>
+            <ul aria-label={tb("contohLabel")}>
+              {contoh.map((c) => (
+                <li key={c}>
+                  <Link
+                    className="tanda-teks"
+                    href={tujuan({ ...kueri, q: c })}
+                    prefetch={false}
+                    scroll={false}
+                  >
+                    {c}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+
+      {koreksi.length > 0 || persis || hasil.search?.relaxed ? (
+        <div className="peluang-catatan" role="status">
+          {koreksi.length > 0 ? (
+            <p>
+              {ta("correctedNote", {
+                to: gabung(koreksiKe),
+                from: gabung(koreksi.map((c) => c.from)),
+              })}{" "}
+              <Link href={tujuan({ ...kueri, persis: true })} scroll={false}>
+                {ta("exactLink")}
+              </Link>
+            </p>
+          ) : null}
+          {persis ? (
+            <p>
+              {ta("exactActive")}{" "}
+              <Link href={tujuan({ ...kueri, persis: false })} scroll={false}>
                 {ta("exactBack")}
               </Link>
             </p>
           ) : null}
-
-          {results.search?.relaxed ? (
-            <div
-              role="status"
-              className="flex items-start gap-2.5 rounded-xl border border-blue/20 bg-tint-blue-soft px-4 py-3 text-sm text-navy"
-            >
-              <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-blue" />
-              <p>{ta("relaxedNote", { words: relaxedWords })}</p>
-            </div>
+          {hasil.search?.relaxed ? (
+            <p>{ta("relaxedNote", { words: gabung(keywordTokens(hasil.search.residual)) })}</p>
           ) : null}
-
-          {view === "peta" ? (
-            <div className="space-y-4">
-              <OpportunityMap markers={results.markers} height="34rem" />
-              <p className="text-xs text-text-2">{t("note")}</p>
-            </div>
-          ) : results.items.length > 0 ? (
-            <>
-              <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {results.items.map((o, i) => (
-                  <li key={o.id} className="flex">
-                    <OpportunityCard opportunity={o} className="w-full" priority={i < 3} />
-                  </li>
-                ))}
-              </ul>
-
-              {results.totalPages > 1 ? (
-                <nav
-                  aria-label={tl("page", { page: results.page, total: results.totalPages })}
-                  className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6"
-                >
-                  <p className="text-sm text-text-2">
-                    {tl("page", { page: results.page, total: results.totalPages })}
-                  </p>
-                  <div className="flex items-center gap-2">
-                    {results.page > 1 ? (
-                      <Button asChild variant="outline" size="sm">
-                        <Link
-                          href={{
-                            pathname: "/peluang",
-                            query: buildQuery(baseQuery, {
-                              hal: results.page === 2 ? undefined : String(results.page - 1),
-                            }),
-                          }}
-                        >
-                          <ChevronLeft aria-hidden />
-                          {tl("prev")}
-                        </Link>
-                      </Button>
-                    ) : null}
-                    {results.page < results.totalPages ? (
-                      <Button asChild variant="outline" size="sm">
-                        <Link
-                          href={{
-                            pathname: "/peluang",
-                            query: buildQuery(baseQuery, { hal: String(results.page + 1) }),
-                          }}
-                        >
-                          {tl("next")}
-                          <ChevronRight aria-hidden />
-                        </Link>
-                      </Button>
-                    ) : null}
-                  </div>
-                </nav>
-              ) : null}
-
-              <p className="text-xs text-text-2">{t("note")}</p>
-            </>
-          ) : (
-            <div className="flex flex-col items-start gap-4 rounded-card bg-section p-8">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-tint-blue text-icon-blue">
-                <SearchX aria-hidden className="size-6" />
-              </span>
-              <h3 className="text-xl font-bold">
-                {q ? t("emptyTitle", { q }) : t("emptyTitle", { q: "filter" })}
-              </h3>
-              <p className="max-w-xl text-text-2">{t("emptyBody")}</p>
-              <Button asChild variant="outline">
-                <Link href="/peluang">{tl("resetEmpty")}</Link>
-              </Button>
-            </div>
-          )}
-
-          <p className="text-xs text-text-2">{tf("disclaimer")}</p>
         </div>
-      </div>
+      ) : null}
 
+      <div className="peluang-angka">
+        <div>
+          <p>
+            {ringkasan
+              ? t.rich("totalDari", { n: ringkasan.jumlah, b: (isi) => <b>{isi}</b> })
+              : t("tidakAda")}
+          </p>
+          <AngkaBesar
+            key={String(ringkasan?.total ?? 0)}
+            nilai={pecahRupiah(ringkasan?.total ?? BigInt(0), locale)}
+            langsung
+          />
+        </div>
+        <dl className="fakta">
+          {(
+            [
+              [tu("modal"), fakta?.modal],
+              [tu("roi"), fakta?.roi],
+              [tu("balikModal"), fakta?.balikModal],
+              [tu("pekerja"), fakta?.pekerja],
+            ] as const
+          ).map(([nama, nilai]) => (
+            <div key={nama}>
+              <dt>{nama}</dt>
+              <dd>{nilai ?? "–"}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <p className="sr-only" role="status">
+        {t("ditemukan", { n: hasil.total })}
+      </p>
+
+      <BatangFilter
+        kueri={kueri}
+        terdeteksi={terdeteksi}
+        alamat={getPathname({ href: "/peluang", locale })}
+        sektor={sektor.map((s) => ({
+          slug: s.slug,
+          nama: en ? s.nameEn : s.nameId,
+          ikon: s.icon,
+        }))}
+        wilayah={perWilayah(kecamatan, (k) => k.slug).map((w) => ({
+          nama: tw(w.kunci ?? "lainnya"),
+          kecamatan: w.isi.map((k) => ({ slug: k.slug, nama: k.name })),
+        }))}
+        kelompok={opsi.clusters.map((c) => ({ id: c.id, nama: c.label }))}
+        jumlah={jumlahPerPilihan(semuaBaris, saringan)}
+        teksTampilkan={hasil.total ? t("tampilkan", { n: hasil.total }) : t("tidakAda")}
+      />
+
+      <section className="peluang-hasil" aria-label={t("tampilan")}>
+        {peta ? (
+          <>
+            <PetaPeluang
+              kueri={kueri}
+              terdeteksi={terdeteksi}
+              masuk={masuk}
+              labelPeta={tp("label")}
+              kecamatan={perKecamatan(cocok).flatMap((k) => {
+                const di = cariKecamatan(k.slug);
+                return di
+                  ? {
+                      slug: k.slug,
+                      tengah: di.tengah,
+                      jumlah: k.jumlah,
+                      label: `${k.nama}, ${tu("jumlah", { n: k.jumlah })}`,
+                    }
+                  : [];
+              })}
+              proyek={kartu.map((o) => ({
+                id: o.id,
+                slug: o.slug,
+                judul: o.title,
+                alamat: perId.get(o.id)?.address ?? null,
+                kecamatan: o.districtSlug,
+                namaKecamatan: o.districtName,
+                sektor: o.sectorName,
+                ikon: o.sectorIcon,
+                nilai: o.valueShort,
+                roi: `${angka(o.estRoiPercent)}%`,
+                balikModal: tahun(angka(o.paybackYears)),
+                foto: o.imageSrc,
+                fotoAlt: o.imageAlt,
+                tersimpan: tersimpan.has(o.id),
+                pin: letak.get(o.slug) ?? null,
+              }))}
+            >
+              {kosong}
+            </PetaPeluang>
+            <p className="ket-kecil">
+              {t("catatanPeta")} {t("catatan")}
+            </p>
+            <KeteranganFoto />
+          </>
+        ) : hasil.items.length > 0 ? (
+          <>
+            <ul className="daftar-kartu">
+              {hasil.items.map((o) => (
+                <li key={o.id}>
+                  <KartuPeluang
+                    peluang={o}
+                    sizes="(width >= 1500px) 22vw, (width >= 1181px) 30vw, (width > 620px) 45vw, 90vw"
+                    masuk={masuk}
+                    tersimpan={tersimpan.has(o.id)}
+                  />
+                </li>
+              ))}
+            </ul>
+            {hasil.totalPages > 1 ? (
+              <nav
+                className="halaman-hasil"
+                aria-label={t("halaman", { hal: hasil.page, total: hasil.totalPages })}
+              >
+                {hasil.page > 1 ? (
+                  <Link className="tombol tombol-putih" href={tujuan(kueri, hasil.page - 1)}>
+                    <ArrowLeft aria-hidden />
+                    {t("sebelumnya")}
+                  </Link>
+                ) : null}
+                <span>{t("halaman", { hal: hasil.page, total: hasil.totalPages })}</span>
+                {hasil.page < hasil.totalPages ? (
+                  <Link className="tombol tombol-putih" href={tujuan(kueri, hasil.page + 1)}>
+                    {t("berikutnya")}
+                    <ArrowRight aria-hidden />
+                  </Link>
+                ) : null}
+              </nav>
+            ) : null}
+            <p className="ket-kecil">{t("catatan")}</p>
+            <KeteranganFoto />
+          </>
+        ) : (
+          kosong
+        )}
+      </section>
+
+      <AjakanBiru
+        judul={t("ajakan")}
+        utama={{ href: "/rekomendasi", teks: t("rekomendasi") }}
+        kedua={{ href: "/inquiry", teks: t("tanya") }}
+      />
       <CompareBar />
     </div>
   );

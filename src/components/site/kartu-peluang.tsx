@@ -26,6 +26,7 @@ export function KartuPeluang({
   tersimpan: boolean;
 }) {
   const t = useTranslations("peluang.card");
+  const ta = useTranslations("pencarianAi");
   const locale = useLocale();
 
   return (
@@ -51,7 +52,18 @@ export function KartuPeluang({
         <span className="sr-only">{t("value")}: </span>
         {o.valueShort}
       </p>
-      <p className="kartu-ket">{o.districtName}</p>
+      <p className="kartu-ket">
+        <span>{o.districtName}</span>
+        {o.clusterLabel ? <span>{t("cluster", { name: o.clusterLabel })}</span> : null}
+        {o.relevance !== undefined ? (
+          <span className="kartu-relevansi">
+            <span aria-hidden="true">
+              {ta("relevanceLabel")} {o.relevance}
+            </span>
+            <span className="sr-only">{ta("relevanceAria", { score: o.relevance })}</span>
+          </span>
+        ) : null}
+      </p>
       <dl className="kartu-angka">
         <div>
           <dt>{t("estRoi")}</dt>

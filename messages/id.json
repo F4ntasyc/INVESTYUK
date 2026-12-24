@@ -179,17 +179,6 @@
     }
   },
   "peluang": {
-    "title": "Peluang Investasi",
-    "intro": "Jelajahi peluang investasi yang terbuka di Kabupaten ABC. Cari berdasarkan judul atau ringkasan proyek.",
-    "searchLabel": "Cari peluang investasi",
-    "searchPlaceholder": "Contoh: perikanan, resort, kopi",
-    "searchButton": "Cari",
-    "count": "{count, plural, other {# peluang}}",
-    "countFor": "{count, plural, other {# peluang}} untuk “{q}”",
-    "emptyTitle": "Belum ada peluang yang cocok dengan “{q}”",
-    "emptyBody": "Coba kata yang lebih umum, misalnya nama sektor seperti perikanan atau pariwisata, atau periksa ejaannya.",
-    "showAll": "Tampilkan semua peluang",
-    "note": "Nilai investasi bersifat estimasi, bukan nasihat keuangan.",
     "card": {
       "detail": "Lihat detail {title}",
       "compare": "Bandingkan",

@@ -6,7 +6,7 @@ import { useGerak } from "./gerak";
 
 // Area yang punya scroll sendiri: menu HP & panel navbar, serta dropdown/dialog Radix.
 const AREA_SENDIRI =
-  "[data-lenis-prevent],[role=menu],[role=listbox],[role=dialog],.leaflet-container";
+  "[data-lenis-prevent],[role=menu],[role=listbox],[role=dialog]";
 
 /**
  * Scroll halus Lenis, hanya dipasang di Beranda dan hanya untuk mouse/touchpad: layar sentuh

@@ -59,7 +59,7 @@ export type OpportunityCompareData = OpportunityCardData & {
   jobsEstimate: number | null;
 };
 
-export type OpportunitySort = "relevan" | "terbaru" | "nilai-asc" | "nilai-desc";
+export type OpportunitySort = "relevan" | "terbaru" | "nilai-asc" | "nilai-desc" | "roi-desc";
 
 /**
  * Kontrak titik masuk pencarian peluang.
@@ -191,6 +191,8 @@ function buildOrderBy(
       return [{ investmentValue: "asc" }, { id: "asc" }];
     case "nilai-desc":
       return [{ investmentValue: "desc" }, { id: "asc" }];
+    case "roi-desc":
+      return [{ estRoiPercent: "desc" }, { id: "asc" }];
     default:
       return [{ featured: "desc" }, { publishedAt: "desc" }, { id: "asc" }];
   }
@@ -330,7 +332,6 @@ export async function queryOpportunities(
             investmentValue: true,
             sector: { select: { nameId: true, nameEn: true } },
           },
-          take: 200,
         })
       : Promise.resolve([]),
     params.includeDistricts

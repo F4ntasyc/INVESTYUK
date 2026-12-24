@@ -54,7 +54,7 @@
 
 | Aspek | Keputusan |
 |---|---|
-| Stack | Next.js (fullstack), MySQL, Prisma, Tailwind CSS + shadcn/ui; pelengkap Recharts, react-leaflet, next-intl |
+| Stack | Next.js (fullstack), MySQL, Prisma, Tailwind CSS + shadcn/ui; pelengkap Recharts, peta fiksi SVG buatan sendiri, next-intl |
 | Autentikasi | Auth.js: email + password dan login Google; peran disimpan di database; sesi JWT |
 | Smart search | Hybrid: semantic (embedding lokal) + pemahaman kueri bahasa alami; fallback keyword/fuzzy |
 | Rekomendasi | Rule-based scoring + content-based filtering |
@@ -116,8 +116,8 @@ Prioritas: **M** = Must, **S** = Should, **C** = Could.
 | FR-PUB-01 | **Beranda search-first**: hero dengan kolom smart search besar, 4 contoh kueri yang bisa diklik, badge "Didukung AI", strip statistik, 6 kartu Akses Cepat, section Rekomendasi (mini form), Peluang Unggulan, kartu ajakan Inquiry | M |
 | FR-PUB-02 | Statistik beranda (jumlah peluang, sektor, lokasi, inquiry) **dihitung dari database**, bukan teks tetap | M |
 | FR-PUB-03 | Halaman sektor: daftar sektor dan detail (deskripsi, peluang di sektor tersebut, dinas pembina) | M |
-| FR-PUB-04 | **Daftar peluang**: sidebar filter (sektor, kecamatan, kisaran nilai, kelompok K-Means) + grid kartu; urut Paling relevan / Terbaru / Nilai terendah / Nilai tertinggi; panel filter geser di ponsel | M |
-| FR-PUB-05 | Toggle **Daftar / Peta** pada daftar peluang (peta Leaflet + OpenStreetMap, penanda per peluang, popup ringkas) | S |
+| FR-PUB-04 | **Daftar peluang**: batang filter di atas hasil yang menempel saat digulir (sektor, kecamatan, kisaran nilai, kelompok K-Means) + grid kartu; urut Paling relevan / Nilai tertinggi / Nilai terendah / Estimasi ROI tertinggi / Terbaru; panel filter layar penuh di ponsel | M |
+| FR-PUB-05 | Toggle **Daftar / Peta** pada daftar peluang (peta fiksi Kabupaten ABC, karena wilayahnya tidak ada di peta dunia; penanda per peluang, kartu ringkas) | S |
 | FR-PUB-06 | **Detail peluang**: dua kolom; kiri galeri, deskripsi, persyaratan/dokumen, peta; kanan sidebar sticky berisi ringkasan angka (nilai investasi, estimasi ROI, balik modal, luas lahan, tenaga kerja), badge sektor/kelompok, tombol **Ajukan Inquiry**, Simpan, Bandingkan; di ponsel sidebar menjadi bar bawah | M |
 | FR-PUB-07 | **Peluang Serupa** di bawah detail (kemiripan embedding + fitur numerik) | S |
 | FR-PUB-08 | **Bandingkan** maksimal 3 peluang berdampingan; pilihan disimpan di browser (localStorage) | S |

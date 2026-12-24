@@ -149,6 +149,10 @@
   margin-bottom: auto;
   font-size: 15px;
 }
+.kartu-relevansi {
+  font-weight: 600;
+  color: var(--blue-deep);
+}
 .kartu-angka {
   display: grid;
   order: 4;

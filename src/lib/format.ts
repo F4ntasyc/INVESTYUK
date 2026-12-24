@@ -51,6 +51,17 @@ export function formatRupiahPendek(value: bigint, locale: Locale): string {
   return `${awalan}${angka}${satuan ? ` ${satuan}` : ""}`;
 }
 
+/**
+ * Batas filter dalam juta rupiah: bentuk pendek hanya bila tepat, supaya angkanya tidak
+ * berubah karena pembulatan.
+ */
+export function formatJutaTepat(juta: number, locale: Locale): string {
+  const rupiah = Math.round(juta * 1e6);
+  const langkah = rupiah >= 1e12 ? 1e10 : rupiah >= 1e9 ? 1e8 : 1e6;
+  const format = rupiah % langkah === 0 ? formatRupiahPendek : formatRupiah;
+  return format(BigInt(rupiah), locale);
+}
+
 export function formatNumber(value: number, locale: Locale): string {
   return new Intl.NumberFormat(intlLocale[locale]).format(value);
 }

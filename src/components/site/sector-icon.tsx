@@ -14,6 +14,7 @@ const iconMap: Record<string, React.ComponentType<LucideProps>> = {
   Sprout,
   Fish,
   Palmtree,
+  TreePalm: Palmtree, // nama barunya, dipakai di database
   Factory,
   Store,
   Zap,
