@@ -121,7 +121,7 @@
       "noReqs": "Belum ada persyaratan.",
       "coverBadge": "Sampul",
       "setCover": "Jadikan sampul",
-      "embeddingNote": "Perubahan teks akan mengosongkan embeddingHash agar dihitung ulang oleh modul AI."
+      "embeddingNote": "Bila teks berubah, data untuk pencarian makna dihitung ulang setelah disimpan."
     },
     "audit": {
       "title": "Audit Log",

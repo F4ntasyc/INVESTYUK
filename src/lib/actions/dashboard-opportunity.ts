@@ -2,11 +2,14 @@
 
 import { Prisma, type PublishStatus } from "@/generated/prisma/client";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { hasLocale } from "next-intl";
 import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { writeAudit } from "@/lib/audit";
+import { semanticNyala } from "@/lib/ai/embedding";
+import { syncOpportunityEmbedding } from "@/lib/ai/opportunity-embeddings";
 import { getCurrentUser, STAFF_ROLES } from "@/lib/auth/session";
 import { canManageOpportunity } from "@/lib/data/dashboard-scope";
 import { prisma } from "@/lib/prisma";
@@ -49,6 +52,18 @@ async function requireStaff() {
   const user = await getCurrentUser();
   if (!user || !STAFF_ROLES.includes(user.role)) return null;
   return user;
+}
+
+/** Sesudah respons terkirim, supaya tombol simpan tidak menunggu model. */
+function refreshEmbedding(id: number) {
+  if (!semanticNyala()) return;
+  after(async () => {
+    try {
+      await syncOpportunityEmbedding(prisma, id);
+    } catch (error) {
+      console.warn("[embedding] Pembaruan peluang gagal:", error);
+    }
+  });
 }
 
 export async function saveOpportunityAction(
@@ -133,6 +148,7 @@ export async function saveOpportunityAction(
         },
         select: { id: true },
       });
+      refreshEmbedding(created.id);
       await writeAudit({
         actorId: user.id,
         action: "opportunity.create",
@@ -191,10 +207,12 @@ export async function saveOpportunityAction(
           data.status === "PUBLISHED" && !existing.publishedAt
             ? new Date()
             : existing.publishedAt,
-        // Tandai embedding perlu dihitung ulang oleh AI engineer; JANGAN sentuh clusterId.
+        // Tandai embedding perlu dihitung ulang (refreshEmbedding di bawah); JANGAN sentuh clusterId.
         ...(textChanged ? { embeddingHash: null } : {}),
       },
     });
+
+    refreshEmbedding(data.id);
 
     await writeAudit({
       actorId: user.id,

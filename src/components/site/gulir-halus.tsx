@@ -1,22 +1,35 @@
 "use client";
 
 import Lenis from "lenis";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { usePathname } from "@/i18n/navigation";
 import { useGerak } from "./gerak";
 
-// Area yang punya scroll sendiri: menu HP & panel navbar, serta dropdown/dialog Radix.
+// Bagian yang menggulir isinya sendiri: menu, panel dan dropdown filter, daftar di sebelah peta,
+// hasil pencarian, dropdown/dialog Radix, dan isian teks panjang.
 const AREA_SENDIRI =
-  "[data-lenis-prevent],[role=menu],[role=listbox],[role=dialog]";
+  "[data-lenis-prevent],[role=menu],[role=listbox],[role=dialog],textarea,select";
+
+/** Halaman akun dan dashboard memakai scroll biasa. */
+const TANPA_HALUS =
+  /^\/(dashboard|akun|masuk|daftar|lupa-password|reset-password|verifikasi-email)(\/|$)/;
 
 /**
- * Scroll halus Lenis, hanya dipasang di Beranda dan hanya untuk mouse/touchpad: layar sentuh
- * sudah punya scroll halus sendiri. Putarannya hanya berjalan selama halaman bergerak.
+ * Scroll halus Lenis untuk halaman publik, dipasang sekali di layout dan hanya untuk
+ * mouse/touchpad: layar sentuh sudah punya scroll halus sendiri. Putarannya hanya berjalan
+ * selama halaman bergerak.
  */
 export function GulirHalus() {
   const gerak = useGerak();
+  const alamat = usePathname();
+  const nyala = gerak !== "mati" && !TANPA_HALUS.test(alamat);
+  const berhenti = useRef<(() => void) | null>(null);
+
+  // Sisa gerakan halaman lama dibuang sebelum Next.js mengatur posisi halaman baru.
+  useLayoutEffect(() => () => berhenti.current?.(), [alamat]);
 
   useEffect(() => {
-    if (gerak === "mati" || !matchMedia("(any-pointer: fine)").matches) return;
+    if (!nyala || !matchMedia("(any-pointer: fine)").matches) return;
 
     const lenis = new Lenis({
       lerp: 0.085,
@@ -36,6 +49,17 @@ export function GulirHalus() {
     };
     lenis.on("virtual-scroll", bangun);
 
+    // Klik, tombol keyboard, dan tombol kembali bisa memindahkan halaman (tautan #, Home, posisi
+    // lama). Sisa gerakan roda dihentikan di tempat supaya tidak menariknya balik.
+    const diam = () => {
+      if (lenis.isScrolling !== "smooth") return;
+      lenis.stop();
+      lenis.start();
+    };
+    berhenti.current = diam;
+    const peristiwa = ["pointerdown", "keydown", "popstate"] as const;
+    peristiwa.forEach((p) => window.addEventListener(p, diam, { capture: true }));
+
     // Berhenti selama scroll halaman dikunci: menu HP (data-terkunci di <html>)
     // atau dropdown/dialog Radix (data-scroll-locked di <body>).
     const { documentElement: html, body } = document;
@@ -51,12 +75,14 @@ export function GulirHalus() {
     cocokkan();
 
     return () => {
+      berhenti.current = null;
+      peristiwa.forEach((p) => window.removeEventListener(p, diam, { capture: true }));
       pengamat.disconnect();
       cancelAnimationFrame(bingkai);
       lenis.stop(); // tanpa ini, timer Lenis memasang lagi kelasnya di <html> setelah destroy
       lenis.destroy();
     };
-  }, [gerak]);
+  }, [nyala]);
 
   return null;
 }

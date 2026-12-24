@@ -121,7 +121,7 @@
       "noReqs": "No requirements yet.",
       "coverBadge": "Cover",
       "setCover": "Set as cover",
-      "embeddingNote": "Changing text clears embeddingHash so the AI module can re-embed it."
+      "embeddingNote": "If the text changes, the data for meaning-based search is recalculated after saving."
     },
     "audit": {
       "title": "Audit Log",

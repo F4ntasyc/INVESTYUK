@@ -23,6 +23,7 @@ import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { mariadbConfigFromUrl } from "../src/lib/db-config";
+import { rebuildOpportunityEmbeddings } from "../src/lib/ai/opportunity-embeddings";
 import { agencies, type AgencyKey } from "./seed-data/agencies";
 import { articles } from "./seed-data/articles";
 import { districts } from "./seed-data/districts";
@@ -223,6 +224,13 @@ async function main() {
       update: {},
       create: key,
     });
+  }
+
+  try {
+    const count = await rebuildOpportunityEmbeddings(prisma);
+    console.log(`[seed] ${count} embedding peluang diperbarui.`);
+  } catch (error) {
+    console.warn("[seed] Embedding belum diperbarui. Jalankan npm run ai:embeddings setelah model tersedia.", error);
   }
 
   // --- Ringkasan ----------------------------------------------------------------

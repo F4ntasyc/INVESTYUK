@@ -29,6 +29,19 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   output: "standalone", // dibutuhkan Dockerfile
+  // onnxruntime (model embedding) tidak ikut terbaca penelusuran file Next.js, jadi disebut di
+  // sini, hanya untuk sistem tempat build dijalankan. Tanpa ini semantic diam-diam mati di Docker.
+  outputFileTracingIncludes: {
+    "/*": [
+      "node_modules/onnxruntime-node/package.json",
+      "node_modules/onnxruntime-node/dist/**/*",
+      `node_modules/onnxruntime-node/bin/napi-v6/${process.platform}/${process.arch}/**/*`,
+      "node_modules/onnxruntime-common/package.json",
+      "node_modules/onnxruntime-common/dist/cjs/**/*",
+    ],
+  },
+  // Cache model tidak ikut hasil build: di Docker foldernya berupa volume.
+  outputFileTracingExcludes: { "/*": [".cache/**/*"] },
   turbopack: {
     rules: {
       // Tailwind CSS v4 lewat loader @tailwindcss/turbopack (tanpa postcss.config)

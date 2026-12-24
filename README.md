@@ -15,7 +15,7 @@
 | Lingkup | Capaian | Keterangan |
 |---|---|---|
 | **Aplikasi Non-AI** | **~95%** | Publik (ID/EN), inquiry/tracking, auth, akun, 9 modul dashboard, UU PDP, SEO & E2E |
-| **Aplikasi Keseluruhan** (termasuk AI) | **~72–75%** | Pengurai kalimat dan koreksi typo selesai; semantic search dan K-Means belum digabung |
+| **Aplikasi Keseluruhan** (termasuk AI) | **~72–75%** | Pengurai kalimat, koreksi typo, dan semantic search selesai; K-Means belum digabung |
 | **Keseluruhan KAK** (13 Luaran + Manajemen Proyek) | **~58–62%** | Naik dari ~20–25% di branch `main` (dokumen formal & manajemen proyek menyusul) |
 
 ### Ringkasan Perubahan dari Branch `main`
@@ -25,7 +25,7 @@
 - **Inquiry, Tracking & UU PDP:** `/inquiry` (validasi Zod, consent, anti-spam, email Mailpit), `/lacak` (event publik, respons seragam), `/kebijakan-privasi` (+ form hapus/anonimisasi), dan `/syarat` (draf template).
 - **Autentikasi & Akun:** JWT `httpOnly`, kontrol peran di server, `/masuk`, `/daftar`, `/verifikasi-email`, `/lupa-password`, `/reset-password`, `/akun` (profil, password, riwayat inquiry, simpan peluang), dan menu pengguna di header.
 - **Dashboard Pengelola (9 Modul):** ringkasan KPI & grafik Recharts, CRUD peluang (upload gambar aman + pilih sampul), kelola inquiry (filter, masking, audit reveal kontak, balasan email, catatan internal), CRUD sektor/kecamatan/dinas & konten (dengan pratinjau Markdown), pengguna & peran (paginasi & filter), hapus/anonimisasi data (paginasi & transaksi atomik), audit log (filter aksi, aktor, tanggal), serta halaman status AI.
-- **Pengujian, Keamanan & Docker:** header keamanan di `next.config.ts`, layanan `migrate` otomatis pada profil `app` di `docker-compose.yml`, i18n modular (`messages/features/{id,en}/`), unit test Vitest (`231` test), dan E2E test Playwright (`8` test di `tests/e2e/`).
+- **Pengujian, Keamanan & Docker:** header keamanan di `next.config.ts`, layanan `migrate` otomatis pada profil `app` di `docker-compose.yml`, i18n modular (`messages/features/{id,en}/`), unit test Vitest (`249` test), dan E2E test Playwright (`8` test di `tests/e2e/`).
 
 ### Ringkasan 13 Luaran KAK (Bagian E)
 
@@ -36,11 +36,11 @@
 | E3 | Database MySQL | 100% | 20 tabel Prisma, migrasi, seed 40 peluang, Docker `migrate` |
 | E4 | Dokumen SRS & SDD | ~40% | Bahan PRD & ERD tersedia; dokumen formal belum disusun |
 | E5 | Prototype / UI/UX | ~60% | Mockup Beranda & UI produksi ada; wireframe halaman lain menyusul |
-| E6 | *Smart search* | ~25% | Keyword, filter, pengurai kalimat & koreksi typo selesai; semantic belum digabung (persentase perlu dihitung ulang tim) |
+| E6 | *Smart search* | ~25% | Keyword, filter, pengurai kalimat, koreksi typo & semantic selesai; evaluasi kueri uji menyusul (persentase perlu dihitung ulang tim) |
 | E7 | Rekomendasi sederhana | ~95% | Rule-based berbobot + alasan + Peluang Serupa aktif |
 | E8 | Pengelompokan data | ~30% | Skema, filter kelompok & halaman status AI siap; K-Means belum digabung |
 | E9 | Dokumentasi data & metode AI | ~25% | Spesifikasi PRD ada; laporan evaluasi & ≥30 kueri uji menyusul |
-| E10 | Test plan, test case, hasil uji, UAT | ~35% | Vitest (231 unit test) & Playwright E2E (8 test); dokumen uji, OWASP, ISO 25010 & UAT menyusul |
+| E10 | Test plan, test case, hasil uji, UAT | ~35% | Vitest (249 unit test) & Playwright E2E (8 test); dokumen uji, OWASP, ISO 25010 & UAT menyusul |
 | E11 | Catatan konfigurasi instalasi | ~90% | README, Troubleshooting, `.env.example`, Docker siap |
 | E12 | *User manual* | 0% | Belum dibuat |
 | E13 | *Developer / technical manual* | ~40% | README, Panduan Prisma, ERD ada; kompilasi manual utuh menyusul |
@@ -48,7 +48,7 @@
 
 ### Perlu Didiskusikan Kelompok
 
-1. **Lingkup AI (Smart Search):** lanjut model embedding lokal (`multilingual-e5-small`) dengan fallback, atau cukup pengurai kalimat + koreksi typo (sudah selesai) + K-Means agar ringan & aman saat demo?
+1. **Lingkup AI (Smart Search):** semantic search sudah digabung. Apakah tetap dinyalakan saat demo (memori server naik ratusan MB, unduhan model pertama butuh internet), atau dimatikan dengan `SEMANTIC_SEARCH=off`?
 2. **Layanan Opsional (CAPTCHA & OAuth):** apakah ingin mengaktifkan **Cloudflare Turnstile** (kunci di `.env`) dan **Google OAuth** untuk login, atau cukup proteksi lokal + email/password?
 3. **Upgrade Keamanan Next.js `16.4.3`:** `next dev` dan `next build` menampilkan peringatan kerentanan keamanan dan menyarankan `next upgrade`. Perlu keputusan bersama karena aturan repo mengunci versi Next.js.
 4. **Konten, Legal & Aset:** verifikasi data fiktif `prisma/seed-data/`, tinjauan draf Kebijakan Privasi & Syarat Penggunaan, desain logo final, serta tinjauan foto ilustrasi AI + pencatatan atribusi lisensi.
@@ -164,7 +164,7 @@ INVESTYUK memusatkan informasi sektor unggulan, peluang investasi, lokasi, prose
 
 | Fitur | Pendekatan |
 |---|---|
-| **Smart search** | Kueri bahasa alami diurai menjadi filter (mis. "lahan perikanan di bawah 500 juta") + semantic search dengan model embedding multibahasa lokal; keyword/fuzzy sebagai fallback |
+| **Smart search** | Kueri bahasa alami diurai menjadi filter (mis. "lahan perikanan di bawah 500 juta") dan pencarian kata. Bila hasilnya kurang dari 3, semantic search dengan model embedding multibahasa lokal menambahkan peluang yang maknanya dekat |
 | **Rekomendasi** | Rule-based scoring dari preferensi + content-based filtering untuk "Peluang Serupa"; setiap hasil disertai alasan |
 | **Pengelompokan** | Kategori manual (sektor, kecamatan) + K-Means atas fitur numerik peluang |
 
@@ -219,9 +219,10 @@ Variabel di `.env.example` (aturan pengisian lengkap: [docs/TROUBLESHOOTING.md](
 | `AUTH_URL` | URL dasar aplikasi (belum dipakai kode) | `http://localhost:3000` |
 | `SMTP_HOST` / `SMTP_PORT` | SMTP; lokal memakai Mailpit (belum dipakai kode) | `localhost` / `1025` |
 | `MAIL_FROM` | Alamat pengirim email (belum dipakai kode) | `INVESTYUK <no-reply@investyuk.local>` |
+| `SEMANTIC_SEARCH` | `off` mematikan semantic search; bawaannya nyala. Pencarian kata tetap jalan | `on` |
 | `SEED_TEST_PASSWORD` | Password semua akun uji dari `npm run db:seed` (khusus lokal; seed berhenti bila kosong) | `Uji-Investyuk-2026` |
 
-Direncanakan (belum ada di `.env.example`, jangan ditambahkan dulu): `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` (login Google), `CAPTCHA_SITE_KEY` / `CAPTCHA_SECRET_KEY` (CAPTCHA form inquiry), `EMBEDDING_MODEL` (model embedding lokal), `UPLOAD_DIR` (folder unggahan gambar).
+Direncanakan (belum ada di `.env.example`, jangan ditambahkan dulu): `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` (login Google), `CAPTCHA_SITE_KEY` / `CAPTCHA_SECRET_KEY` (CAPTCHA form inquiry), `UPLOAD_DIR` (folder unggahan gambar).
 
 File `.env` **tidak boleh** di-commit (sudah di `.gitignore`); yang di-commit hanya `.env.example`.
 
@@ -236,10 +237,17 @@ File `.env` **tidak boleh** di-commit (sudah di `.gitignore`); yang di-commit ha
 | `npm run db:migrate` | `prisma migrate dev`: menerapkan migrasi / membuat migrasi baru |
 | `npm run db:studio` | `prisma studio`: melihat dan mengedit isi database di browser |
 | `npm run db:seed` | `prisma db seed`: mengisi data contoh fiktif (`tsx prisma/seed.ts`, didaftarkan di `prisma7.config.ts`); aman diulang |
+| `npm run ai:embeddings` | Menghitung embedding semua peluang; yang teksnya tidak berubah dilewati |
 | `npm run db:reset` | `prisma migrate reset`: **MENGHAPUS SEMUA DATA** lalu menerapkan ulang migrasi; tidak menjalankan seed otomatis |
 | `postinstall` | Otomatis setelah `npm install`: `prisma generate` |
 
 Direncanakan: `npm test` (Vitest), `npm run test:e2e` (Playwright), `npm run test:ai` (evaluasi Sistem Cerdas dengan kueri uji).
+
+### Semantic search
+
+- Jalankan `npm run ai:embeddings` sekali di database yang belum punya embedding. `npm run db:seed` juga menghitungnya, dan dashboard memperbaruinya setiap kali teks peluang disimpan.
+- Model diunduh sekali, sekitar 135 MB, jadi pemakaian pertama **butuh internet**. Setelah itu dibaca dari `.cache/embeddings` (di Docker: volume `model_cache`).
+- Untuk mematikannya, isi `SEMANTIC_SEARCH=off` di `.env` lalu nyalakan ulang server. Bila model gagal dimuat, pencarian kata tetap jalan tanpa pesan error.
 
 ## Struktur proyek
 
@@ -280,10 +288,13 @@ INVESTYUK/
 │  ├─ lib/
 │  │  ├─ prisma.ts             # PrismaClient singleton + adapter MariaDB
 │  │  ├─ db-config.ts          # DATABASE_URL -> config driver (dipakai aplikasi & seed)
+│  │  ├─ ai/                   # embedding, kemiripan makna, hasil dekat
+│  │  ├─ search/               # pengurai kalimat, koreksi typo, log pencarian
 │  │  ├─ data/                 # query halaman publik (hanya PUBLISHED, BigInt sudah diformat)
 │  │  ├─ actions/              # Server Action (rekomendasi sementara)
 │  │  ├─ format.ts             # format Rupiah, angka, daftar sesuai bahasa
 │  │  └─ sector-colors.ts      # warna sektor -> kelas token tint/icon
+│  ├─ instrumentation.ts       # memanaskan model embedding saat server menyala
 │  ├─ global.d.ts              # tipe key terjemahan next-intl
 │  └─ proxy.ts                 # routing bahasa (Next.js 16: pengganti middleware.ts)
 ├─ .env.example
@@ -296,7 +307,7 @@ INVESTYUK/
 └─ prisma7.config.ts           # konfigurasi Prisma CLI (schema, migrasi, perintah seed)
 ```
 
-Pengurai kalimat dan koreksi typo ada di `src/lib/search/`. Direncanakan: embedding, hybrid search, dan K-Means; `tests/ai-eval/`; `docs/screenshots/`.
+Direncanakan: K-Means; `tests/ai-eval/`; `docs/screenshots/`.
 
 ## Aturan tim
 
@@ -319,7 +330,7 @@ Pengurai kalimat dan koreksi typo ada di `src/lib/search/`. Direncanakan: embedd
 
 ## Roadmap
 
-Status: seluruh halaman publik, SEO (`robots.txt`, `sitemap.xml`, JSON-LD), inquiry & tracking, autentikasi + akun investor, 9 modul dashboard pengelola, peta fiksi Kabupaten ABC, bandingkan, rekomendasi rule-based, unit test Vitest, dan E2E Playwright sudah tersedia. Pengurai kalimat dan koreksi typo pada pencarian juga sudah selesai. **Belum digabung:** semantic search dan pengelompokan K-Means. **Belum selesai:** dokumen formal proyek.
+Status: seluruh halaman publik, SEO (`robots.txt`, `sitemap.xml`, JSON-LD), inquiry & tracking, autentikasi + akun investor, 9 modul dashboard pengelola, peta fiksi Kabupaten ABC, bandingkan, rekomendasi rule-based, unit test Vitest, dan E2E Playwright sudah tersedia. Pengurai kalimat, koreksi typo, dan semantic search pada pencarian juga sudah selesai. **Belum digabung:** pengelompokan K-Means. **Belum selesai:** dokumen formal proyek.
 
 **Fase 0, Fondasi**
 - [x] Repo
@@ -364,10 +375,10 @@ Status: seluruh halaman publik, SEO (`robots.txt`, `sitemap.xml`, JSON-LD), inqu
 - [x] Peluang Serupa (skor numerik + sektor; dapat diperkaya dengan embedding)
 - [x] Stub monitoring Pengelolaan AI (`/dashboard/ai`)
 - [x] Audit log (`/dashboard/audit`) & hak hapus/anonimisasi data (`/kebijakan-privasi#hapus-data`, `/dashboard/hapus-data`)
-- [ ] Semantic + hybrid search (belum digabung)
+- [x] Semantic search sebagai tambahan pencarian kata (`src/lib/ai/`)
 
 **Fase 7, Mutu & dokumentasi**
-- [x] Setup Vitest + 231 unit test (`tests/unit/`, jalankan dengan `npm test`)
+- [x] Setup Vitest + 249 unit test (`tests/unit/`, jalankan dengan `npm test`)
 - [x] Setup Playwright + 8 E2E test (`tests/e2e/`, jalankan dengan `npm run test:e2e`)
 - [x] Header keamanan dasar (`next.config.ts`) & metadata SEO (`robots.ts`, `sitemap.ts`, JSON-LD)
 - [ ] Evaluasi kueri AI, UAT, SRS/SDD, manual pengguna & developer
@@ -386,6 +397,7 @@ Status: seluruh halaman publik, SEO (`robots.txt`, `sitemap.xml`, JSON-LD), inqu
 
 Catat di sini sumber dan lisensi seluruh foto, ikon, dan font yang dipakai (mis. Unsplash/Pexels, lucide-react, Plus Jakarta Sans, Inter) sebelum repositori dipublikasikan.
 
+- Model embedding: [`Xenova/multilingual-e5-small`](https://huggingface.co/Xenova/multilingual-e5-small), konversi ONNX dari [`intfloat/multilingual-e5-small`](https://huggingface.co/intfloat/multilingual-e5-small) (lisensi MIT). Halaman konversinya tidak mencantumkan lisensi sendiri.
 - Logo dan ikon situs (`public/images/logo-mark.png`, `src/app/icon.png`, `src/app/apple-icon.png`): dibuat dengan GPT (OpenAI).
 - Foto peluang (37 file di `public/images/peluang/`): dari 27 gambar yang dibuat dengan GPT (OpenAI). Ilustrasi, bukan lokasi sebenarnya.
 

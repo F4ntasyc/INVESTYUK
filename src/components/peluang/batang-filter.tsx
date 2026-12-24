@@ -188,7 +188,7 @@ export function BatangFilter({
         {dipakai[kunci] ? <b>{dipakai[kunci]}</b> : null}
         <ChevronDown aria-hidden />
       </button>
-      <fieldset id={`filter-${kunci}`} className="isi-filter">
+      <fieldset id={`filter-${kunci}`} className="isi-filter" data-lenis-prevent="">
         <legend>{judul}</legend>
         {isi}
       </fieldset>

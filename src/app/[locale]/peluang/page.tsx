@@ -86,6 +86,7 @@ export default async function PeluangPage({
     includeMarkers: true,
     ignore: abaikan,
     exact: persis,
+    semantic: true,
   };
 
   const [t, tu, tw, ta, tp, tb, dasar, opsi, urai, [hasil, lamaMs]] = await Promise.all([
@@ -115,8 +116,10 @@ export default async function PeluangPage({
           relaxed: hasil.search?.relaxed ?? false,
           corrected: hasil.search?.corrections?.length ?? 0,
           correctedTo: (hasil.search?.corrections ?? []).map((c) => c.to),
+          nearby: hasil.nearby.length,
         },
         resultCount: hasil.total,
+        method: hasil.method,
         locale,
         durationMs: lamaMs,
       }),
@@ -141,6 +144,9 @@ export default async function PeluangPage({
     maks: terurai?.maxJuta,
   };
   const semuaBaris = terbit.map(baris);
+  const adaDekat = hasil.nearby.length > 0;
+  /** Tidak ada hasil kata sama sekali, hanya hasil dekat. */
+  const hanyaDekat = adaDekat && hasil.total === 0;
   const saringan = gabungkan(kueri, terurai);
 
   const namaSektor = new Map(opsi.sectors.map((s) => [s.value, s.label]));
@@ -243,7 +249,7 @@ export default async function PeluangPage({
         });
     }
   };
-  const saran = hasil.total === 0 ? saranKosong(semuaBaris, kueri, urai) : [];
+  const saran = hasil.total === 0 && !adaDekat ? saranKosong(semuaBaris, kueri, urai) : [];
   const kosong = (
     <div className="hasil-kosong">
       <h2>{t("kosongJudul")}</h2>
@@ -274,9 +280,25 @@ export default async function PeluangPage({
     }
   }
   const [{ masuk, tersimpan }, letak] = await Promise.all([
-    getStatusSimpan(kartu.map((o) => o.id)),
+    getStatusSimpan([...kartu, ...hasil.nearby].map((o) => o.id)),
     getLetakPin(),
   ]);
+
+  const daftarKartu = (isi: OpportunityCardData[], teratas = true) => (
+    <ul className="daftar-kartu">
+      {isi.map((o, i) => (
+        <li key={o.id}>
+          <KartuPeluang
+            peluang={o}
+            utama={teratas && i === 0}
+            sizes="(width >= 1500px) 22vw, (width >= 1181px) 30vw, (width > 620px) 45vw, 90vw"
+            masuk={masuk}
+            tersimpan={tersimpan.has(o.id)}
+          />
+        </li>
+      ))}
+    </ul>
+  );
 
   const contoh = [tb("contoh1"), tb("contoh2"), tb("contoh3"), tb("contoh4")];
 
@@ -405,37 +427,42 @@ export default async function PeluangPage({
         </div>
       ) : null}
 
-      <div className="peluang-angka">
-        <div>
-          <p>
-            {ringkasan
-              ? t.rich("totalDari", { n: ringkasan.jumlah, b: (isi) => <b>{isi}</b> })
-              : t("tidakAda")}
-          </p>
-          <AngkaBesar
-            key={String(ringkasan?.total ?? 0)}
-            nilai={pecahRupiah(ringkasan?.total ?? BigInt(0), locale)}
-            langsung
-          />
+      {hanyaDekat ? (
+        <p className="peluang-dekat-saja">{t("dekatSaja")}</p>
+      ) : (
+        <div className="peluang-angka">
+          <div>
+            <p>
+              {ringkasan
+                ? t.rich("totalDari", { n: ringkasan.jumlah, b: (isi) => <b>{isi}</b> })
+                : t("tidakAda")}
+            </p>
+            <AngkaBesar
+              key={String(ringkasan?.total ?? 0)}
+              nilai={pecahRupiah(ringkasan?.total ?? BigInt(0), locale)}
+              langsung
+            />
+          </div>
+          <dl className="fakta">
+            {(
+              [
+                [tu("modal"), fakta?.modal],
+                [tu("roi"), fakta?.roi],
+                [tu("balikModal"), fakta?.balikModal],
+                [tu("pekerja"), fakta?.pekerja],
+              ] as const
+            ).map(([nama, nilai]) => (
+              <div key={nama}>
+                <dt>{nama}</dt>
+                <dd>{nilai ?? "–"}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-        <dl className="fakta">
-          {(
-            [
-              [tu("modal"), fakta?.modal],
-              [tu("roi"), fakta?.roi],
-              [tu("balikModal"), fakta?.balikModal],
-              [tu("pekerja"), fakta?.pekerja],
-            ] as const
-          ).map(([nama, nilai]) => (
-            <div key={nama}>
-              <dt>{nama}</dt>
-              <dd>{nilai ?? "–"}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      )}
       <p className="sr-only" role="status">
         {t("ditemukan", { n: hasil.total })}
+        {adaDekat ? ` ${t("dekatJumlah", { n: hasil.nearby.length })}` : null}
       </p>
 
       <BatangFilter
@@ -452,8 +479,12 @@ export default async function PeluangPage({
           kecamatan: w.isi.map((k) => ({ slug: k.slug, nama: k.name })),
         }))}
         kelompok={opsi.clusters.map((c) => ({ id: c.id, nama: c.label }))}
-        jumlah={jumlahPerPilihan(semuaBaris, saringan)}
-        teksTampilkan={hasil.total ? t("tampilkan", { n: hasil.total }) : t("tidakAda")}
+        jumlah={jumlahPerPilihan(semuaBaris, saringan, adaDekat)}
+        teksTampilkan={
+          hasil.total
+            ? t("tampilkan", { n: hasil.total })
+            : t(adaDekat ? "tampilkanDekat" : "tidakAda")
+        }
       />
 
       <section className="peluang-hasil" aria-labelledby="peluang-hasil">
@@ -478,7 +509,7 @@ export default async function PeluangPage({
                     }
                   : [];
               })}
-              proyek={kartu.map((o) => ({
+              proyek={[...kartu, ...hasil.nearby].map((o, i) => ({
                 id: o.id,
                 slug: o.slug,
                 judul: o.title,
@@ -494,6 +525,7 @@ export default async function PeluangPage({
                 fotoAlt: o.imageAlt,
                 tersimpan: tersimpan.has(o.id),
                 pin: letak.get(o.slug) ?? null,
+                dekat: i >= kartu.length,
               }))}
             >
               {kosong}
@@ -503,21 +535,16 @@ export default async function PeluangPage({
             </p>
             <KeteranganFoto />
           </>
-        ) : hasil.items.length > 0 ? (
+        ) : hasil.items.length > 0 || adaDekat ? (
           <>
-            <ul className="daftar-kartu">
-              {hasil.items.map((o, i) => (
-                <li key={o.id}>
-                  <KartuPeluang
-                    peluang={o}
-                    utama={i === 0}
-                    sizes="(width >= 1500px) 22vw, (width >= 1181px) 30vw, (width > 620px) 45vw, 90vw"
-                    masuk={masuk}
-                    tersimpan={tersimpan.has(o.id)}
-                  />
-                </li>
-              ))}
-            </ul>
+            {hasil.items.length > 0 ? daftarKartu(hasil.items) : null}
+            {adaDekat ? (
+              <section className="peluang-dekat" aria-labelledby="hasil-dekat">
+                <h2 id="hasil-dekat">{t("dekatJudul")}</h2>
+                <p>{t("dekatKet")}</p>
+                {daftarKartu(hasil.nearby, hanyaDekat)}
+              </section>
+            ) : null}
             {hasil.totalPages > 1 ? (
               <nav
                 className="halaman-hasil"

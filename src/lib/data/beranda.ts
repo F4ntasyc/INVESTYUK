@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { nilaiPer, pilihPerKecamatan, pilihUnggulan, sebaran } from "@/lib/beranda/pilih";
 import {
   cardInclude,
+  cardOmit,
   PUBLISHED,
   toCard,
 } from "@/lib/data/opportunities";
@@ -36,6 +37,7 @@ export const getTerbit = cache(() =>
   prisma.opportunity.findMany({
     where: PUBLISHED,
     include: cardInclude,
+    omit: cardOmit,
     orderBy: { id: "asc" },
   }),
 );

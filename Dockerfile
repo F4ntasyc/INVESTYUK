@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Debian (slim), bukan Alpine: model embedding (onnxruntime) nanti butuh glibc
+# Debian (slim), bukan Alpine: model embedding (onnxruntime) butuh glibc
 FROM node:22-slim AS base
 WORKDIR /app
 RUN apt-get update -y \
@@ -27,7 +27,8 @@ RUN groupadd --system --gid 1001 nodejs \
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-RUN mkdir -p /app/uploads && chown nextjs:nodejs /app/uploads
+RUN mkdir -p /app/uploads /app/.cache/embeddings \
+    && chown -R nextjs:nodejs /app/uploads /app/.cache
 USER nextjs
 EXPOSE 3000
 CMD ["node", "server.js"]

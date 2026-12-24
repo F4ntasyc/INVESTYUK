@@ -56,7 +56,7 @@
 |---|---|
 | Stack | Next.js (fullstack), MySQL, Prisma, Tailwind CSS + shadcn/ui; pelengkap Recharts, peta fiksi SVG buatan sendiri, next-intl |
 | Autentikasi | Auth.js: email + password dan login Google; peran disimpan di database; sesi JWT |
-| Smart search | Hybrid: semantic (embedding lokal) + pemahaman kueri bahasa alami; fallback keyword/fuzzy |
+| Smart search | Pemahaman kueri bahasa alami + pencarian kata; semantic (embedding lokal) menambah hasil bila pencarian kata menemukan kurang dari 3 |
 | Rekomendasi | Rule-based scoring + content-based filtering |
 | Pengelompokan | Kategori manual (sektor/kecamatan) + K-Means |
 | Gaya visual | Modern fintech dengan sentuhan formal pemerintahan; mengikuti mockup Beranda |
@@ -132,8 +132,8 @@ Prioritas: **M** = Must, **S** = Should, **C** = Could.
 |---|---|---|
 | FR-AI-01 | **Pemahaman kueri**: kueri bahasa alami diurai menjadi filter (sektor, kecamatan, batas nilai investasi) dengan kamus sektor/kecamatan/sinonim dan parser angka ("500 juta", "1 miliar", "di bawah", "maksimal", "di atas") | M |
 | FR-AI-02 | **Keyword + fuzzy search** (toleran typo) atas judul/ringkasan, kedua bahasa; berfungsi sebagai fallback | M |
-| FR-AI-03 | **Semantic search**: kueri dan data peluang diubah menjadi vektor oleh model multibahasa lokal; skor kemiripan kosinus | S |
-| FR-AI-04 | **Hybrid ranking**: skor akhir = bobot semantic + bobot keyword, dengan filter dari FR-AI-01 sebagai syarat mutlak; bobot awal 0,6 / 0,4 dan disetel dengan kueri uji | S |
+| FR-AI-03 | **Semantic search**: kueri dan data peluang diubah menjadi vektor oleh model multibahasa lokal; skor kemiripan kosinus. Dijalankan hanya bila pencarian kata menemukan kurang dari 3 peluang, dan hasilnya (maksimal 6) tampil terpisah sebagai "Mungkin juga cocok" | S |
+| FR-AI-04 | **Hybrid**: hasil kata tetap di atas dengan urutannya sendiri, hasil semantic menyusul di bawahnya menurut kemiripan, dan filter dari FR-AI-01 menjadi syarat mutlak untuk keduanya. Tidak memakai skor gabungan 0,6 / 0,4 seperti rencana awal: pencarian yang sudah cukup hasilnya tidak perlu menunggu model, dan jumlah serta filternya tetap pasti | S |
 | FR-AI-05 | Hasil pencarian menampilkan **skor relevansi** dan **chip filter yang terdeteksi** (bisa dihapus pengguna) agar transparan | M |
 | FR-AI-06 | Bila model embedding gagal dimuat, sistem otomatis memakai FR-AI-02 tanpa pesan error ke pengguna | M |
 | FR-AI-07 | **Rekomendasi (rule-based)**: input sektor (multi), kecamatan (multi), kisaran modal, prioritas opsional (balik modal cepat / ROI tinggi / padat karya); skor berbobot; tampilkan 6 teratas dengan **alasan** ("Cocok: sektor perikanan, di Kec. X, sesuai kisaran modal") | M |
@@ -143,8 +143,8 @@ Prioritas: **M** = Must, **S** = Should, **C** = Could.
 
 **Rincian metode (acuan dokumentasi luaran KAK #9):**
 
-- **Pipeline pencarian:** normalisasi teks → stemming bahasa Indonesia → parser filter → (paralel) skor semantic dan skor fuzzy → fusi → terapkan filter → urutkan.
-- **Embedding:** model multibahasa kecil yang berjalan lokal di server (kandidat: `multilingual-e5-small` lewat `transformers.js`; verifikasi ukuran dan kinerjanya saat implementasi). Vektor peluang dihitung saat seed/simpan dan disimpan di kolom JSON; hanya dihitung ulang bila `embeddingHash` berubah.
+- **Pipeline pencarian:** normalisasi teks → stemming bahasa Indonesia → parser filter → pencarian kata dengan filter sebagai syarat mutlak → urutkan. Bila hasilnya kurang dari 3, sisa kalimat dibandingkan secara semantic dengan peluang lain yang lolos filter, lalu ditampilkan terpisah.
+- **Embedding:** model multibahasa kecil yang berjalan lokal di server (`multilingual-e5-small` versi q8 lewat `transformers.js`, unduhan sekitar 135 MB). Vektor peluang dihitung saat seed/simpan dan disimpan di kolom JSON; hanya dihitung ulang bila `embeddingHash` berubah.
 - **Rekomendasi (bobot awal, dapat disetel):** sektor 0,35 · lokasi 0,20 · kecocokan modal 0,25 · prioritas 0,20.
 - **Peluang Serupa:** 0,6 kemiripan embedding + 0,4 kemiripan fitur numerik ternormalisasi; bonus kecil bila sektor sama.
 - **K-Means:** fitur `investmentValue` (log-transform), `estRoiPercent`, `paybackYears`, `jobsEstimate`, `landAreaHa`; normalisasi min-max; inisialisasi k-means++ dengan seed tetap agar hasil dapat direplikasi; K dipilih dari 2–6 memakai elbow dan silhouette (default 4).

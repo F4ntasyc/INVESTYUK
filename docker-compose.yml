@@ -44,7 +44,10 @@ services:
     environment:
       DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD}@db:3306/${MYSQL_DATABASE}
       SEED_TEST_PASSWORD: ${SEED_TEST_PASSWORD}
-    command: [ "sh", "-c", "npx prisma migrate deploy && npx prisma db seed" ]
+    # Seed ikut mengunduh model; foldernya lalu diserahkan ke pengguna app (uid 1001).
+    command: [ "sh", "-c", "npx prisma migrate deploy && npx prisma db seed && chown -R 1001:1001 /app/.cache/embeddings" ]
+    volumes:
+      - model_cache:/app/.cache/embeddings
     restart: "no"
 
   app:
@@ -69,11 +72,14 @@ services:
       AUTH_SECRET: ${AUTH_SECRET}
       AUTH_URL: http://localhost:3000
       UPLOAD_DIR: /app/uploads
+      SEMANTIC_SEARCH: ${SEMANTIC_SEARCH:-on}
     ports:
       - "3000:3000"
     volumes:
       - uploads:/app/uploads
+      - model_cache:/app/.cache/embeddings
 
 volumes:
   db_data:
   uploads:
+  model_cache:

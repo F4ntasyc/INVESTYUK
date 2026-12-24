@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { GerakAwal } from "@/components/site/gerak-awal";
+import { GulirHalus } from "@/components/site/gulir-halus";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { routing } from "@/i18n/routing";
@@ -77,6 +78,7 @@ export default async function LocaleLayout({
             {children}
           </main>
           <SiteFooter />
+          <GulirHalus />
         </NextIntlClientProvider>
       </body>
     </html>

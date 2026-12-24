@@ -77,9 +77,16 @@ export function cocok(b: BarisSaring, f: Saringan, tanpa?: Grup): boolean {
   );
 }
 
-/** Kata kunci dilepas bila tidak ada yang memuatnya (catatan "dilonggarkan"). */
-export function longgarkan(semua: readonly BarisSaring[], f: Saringan): Saringan {
-  return f.kata.length && !semua.some((b) => cocok(b, f)) ? { ...f, kata: [] } : f;
+/**
+ * Kata kunci dilepas bila tidak ada yang memuatnya (catatan "dilonggarkan"), kecuali bila ada
+ * hasil dekat: jumlahnya tetap hanya menghitung hasil kata.
+ */
+export function longgarkan(
+  semua: readonly BarisSaring[],
+  f: Saringan,
+  adaDekat = false,
+): Saringan {
+  return !adaDekat && f.kata.length && !semua.some((b) => cocok(b, f)) ? { ...f, kata: [] } : f;
 }
 
 export type JumlahPilihan = {
@@ -90,8 +97,12 @@ export type JumlahPilihan = {
 };
 
 /** Jumlah peluang tiap pilihan bila dipilih, dengan filter di grup lain tetap berlaku. */
-export function jumlahPerPilihan(semua: readonly BarisSaring[], saringan: Saringan): JumlahPilihan {
-  const f = longgarkan(semua, saringan);
+export function jumlahPerPilihan(
+  semua: readonly BarisSaring[],
+  saringan: Saringan,
+  adaDekat = false,
+): JumlahPilihan {
+  const f = longgarkan(semua, saringan, adaDekat);
   const hitung = (tanpa: Grup, kunci: (b: BarisSaring) => string | number | null) => {
     const jumlah: Record<string, number> = {};
     for (const b of semua) {

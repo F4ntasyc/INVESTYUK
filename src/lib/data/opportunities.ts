@@ -6,6 +6,7 @@
 // (next/server) lebih dulu agar dirender saat request, bukan saat build.
 import type { Prisma } from "@/generated/prisma/client";
 import type { Locale } from "@/i18n/routing";
+import { CUKUP_HASIL_KATA, cariDekat } from "@/lib/ai/hasil-dekat";
 import { formatRupiah, formatRupiahPendek } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import {
@@ -55,11 +56,7 @@ export type OpportunityMarkerData = {
 
 export type OpportunitySort = "relevan" | "terbaru" | "nilai-asc" | "nilai-desc" | "roi-desc";
 
-/**
- * Kontrak titik masuk pencarian peluang.
- * AI Engineer dapat mengganti implementasi isi `queryOpportunities` dengan
- * parser kueri + fuzzy + semantic hybrid search tanpa mengubah pemanggil UI.
- */
+/** Kontrak titik masuk pencarian peluang. */
 export type OpportunitySearchParams = {
   q?: string;
   sectors?: string[];
@@ -78,10 +75,20 @@ export type OpportunitySearchParams = {
   ignore?: string[];
   /** true = cari persis seperti yang diketik, tanpa koreksi typo (FR-AI-02). */
   exact?: boolean;
+  /**
+   * true = boleh menambah "hasil dekat" dari kemiripan makna (FR-AI-03) bila hasil kata sedikit.
+   * Hanya dikirim halaman /peluang; pencarian sambil mengetik tidak menunggu model.
+   */
+  semantic?: boolean;
 };
 
 export type OpportunitySearchResult = {
+  /** Hasil pencarian kata dan filter; `total`, `markers`, dan paginasi hanya menghitung ini. */
   items: OpportunityCardData[];
+  /** Hasil dekat, termirip dulu; tidak pernah mengulang isi `items`. */
+  nearby: OpportunityCardData[];
+  /** "hybrid" bila kemiripan makna ikut dibandingkan. */
+  method: SearchMethod;
   total: number;
   page: number;
   pageSize: number;
@@ -101,6 +108,9 @@ export type OpportunitySearchResult = {
   };
 };
 
+/** Nilai kolom SearchLog.method. */
+export type SearchMethod = "hybrid" | "fallback";
+
 export const cardInclude = {
   sector: true,
   district: true,
@@ -108,8 +118,12 @@ export const cardInclude = {
   images: { orderBy: { sortOrder: "asc" }, take: 1 },
 } satisfies Prisma.OpportunityInclude;
 
+/** Vektor 384 angka per peluang tidak ikut dibaca bersama data kartu. */
+export const cardOmit = { embedding: true } satisfies Prisma.OpportunityOmit;
+
 export type OpportunityWithCard = Prisma.OpportunityGetPayload<{
   include: typeof cardInclude;
+  omit: typeof cardOmit;
 }>;
 
 export const PUBLISHED = { status: "PUBLISHED" } as const;
@@ -194,7 +208,8 @@ function buildOrderBy(
 
 /**
  * Titik masuk utama pencarian & filter peluang (FR-PUB-04, FR-PUB-05).
- * Saat fitur Smart Search / Hybrid AI selesai, cukup ganti logika ranking di sini.
+ * Pencarian kata selalu jalan lebih dulu; kemiripan makna hanya menambah hasil dekat bila hasil
+ * katanya sedikit (FR-AI-04). Filter adalah syarat mutlak untuk keduanya.
  */
 export async function queryOpportunities(
   locale: Locale,
@@ -278,6 +293,7 @@ export async function queryOpportunities(
     const candidates = await prisma.opportunity.findMany({
       where,
       include: cardInclude,
+      omit: cardOmit,
       orderBy: buildOrderBy(sort),
       take: RELEVANCE_CANDIDATE_LIMIT,
     });
@@ -293,9 +309,21 @@ export async function queryOpportunities(
     total = await prisma.opportunity.count({ where });
   }
 
+  // Hasil kata sedikit → cari yang maknanya dekat di antara peluang yang lolos filter dan belum
+  // ketemu. Null = tidak dijalankan, gagal, atau terlalu lama; halaman tetap seperti biasa.
+  const dekat =
+    params.semantic &&
+    keywordFilter &&
+    !params.exact &&
+    requestedPage === 1 &&
+    total < CUKUP_HASIL_KATA
+      ? await getNearby({ AND: [...andFilters, { NOT: keywordFilter }] }, residual)
+      : null;
+  const nearby = dekat ?? [];
+
   // Relaksasi: ada kata kunci tetapi tanpa hasil → ulangi tanpa filter kata kunci
   // saja (sektor/kecamatan/nilai tetap berlaku), tanpa skor relevansi.
-  if (keywordFilter && rows === null && total === 0) {
+  if (keywordFilter && rows === null && total === 0 && nearby.length === 0) {
     relaxed = true;
     where = baseWhere;
     total = await prisma.opportunity.count({ where });
@@ -309,6 +337,7 @@ export async function queryOpportunities(
       : prisma.opportunity.findMany({
           where,
           include: cardInclude,
+          omit: cardOmit,
           orderBy: buildOrderBy(sort),
           skip: (page - 1) * pageSize,
           take: pageSize,
@@ -346,6 +375,8 @@ export async function queryOpportunities(
         ? { ...toCard(o, locale), relevance: scoreRelevance(keywords, o) }
         : toCard(o, locale),
     ),
+    nearby: nearby.map((o) => toCard(o, locale)),
+    method: dekat ? "hybrid" : "fallback",
     total,
     page,
     pageSize,
@@ -372,6 +403,38 @@ export async function queryOpportunities(
         }
       : {}),
   };
+}
+
+/** Peluang yang maknanya dekat dengan `teks`, termirip dulu. */
+async function getNearby(
+  where: Prisma.OpportunityWhereInput,
+  teks: string,
+): Promise<OpportunityWithCard[] | null> {
+  const mirip = await cariDekat(teks, () =>
+    prisma.opportunity.findMany({
+      where,
+      select: {
+        id: true,
+        titleId: true,
+        titleEn: true,
+        summaryId: true,
+        summaryEn: true,
+        descriptionId: true,
+        descriptionEn: true,
+        embedding: true,
+        embeddingModel: true,
+        embeddingHash: true,
+      },
+    }),
+  );
+  if (!mirip?.length) return mirip && [];
+  const rows = await prisma.opportunity.findMany({
+    where: { id: { in: mirip.map((m) => m.item.id) } },
+    include: cardInclude,
+    omit: cardOmit,
+  });
+  const perId = new Map(rows.map((o) => [o.id, o]));
+  return mirip.flatMap((m) => perId.get(m.item.id) ?? []);
 }
 
 function isJuta(n: number | undefined): n is number {
@@ -433,6 +496,7 @@ export async function recommendOpportunities(
   const rows = await prisma.opportunity.findMany({
     where: PUBLISHED,
     include: cardInclude,
+    omit: cardOmit,
   });
   const scorable = rows.map((o) => ({ raw: o, item: toScorable(o, locale) }));
   const byId = new Map(scorable.map((s) => [s.item.id, s.raw]));

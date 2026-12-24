@@ -10,7 +10,6 @@ import { PeluangPilihan } from "@/components/home/peluang-pilihan";
 import { PitaAngka } from "@/components/home/pita-angka";
 import { Rekomendasi } from "@/components/home/rekomendasi";
 import { CompareBar } from "@/components/listing/compare-bar";
-import { GulirHalus } from "@/components/site/gulir-halus";
 import { routing } from "@/i18n/routing";
 
 // Beranda (PRD FR-PUB-01). Membaca database, jadi dirender saat request:
@@ -31,7 +30,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <AlurInquiry />
       <Edukasi />
       <CompareBar />
-      <GulirHalus />
     </div>
   );
 }

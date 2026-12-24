@@ -3,7 +3,7 @@
 import { Anchor, Undo2, X } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { JalanPeta, letakTitik } from "@/components/peta/jalan-peta";
 import { PetaHidup } from "@/components/peta/peta-hidup";
 import { CompareButton } from "@/components/site/compare-button";
@@ -33,6 +33,8 @@ export type ProyekPeta = {
   tersimpan: boolean;
   /** Null bila kecamatannya belum ada di peta. */
   pin: Titik | null;
+  /** Hasil dekat: ditemukan dari kemiripan makna; selalu di akhir daftar. */
+  dekat: boolean;
 };
 
 const sempit = () => window.innerWidth < 900;
@@ -73,6 +75,7 @@ export function PetaPeluang({
   const [sorot, setSorot] = useState<string | null>(null);
 
   const terpilih = proyek.find((p) => p.slug === pilihan) ?? null;
+  const dekatPertama = proyek.find((p) => p.dekat);
   const difilter = [...new Set([...dariAlamat.kecamatan, ...terdeteksi.kecamatan])];
   const adaHasil = kecamatan.map((k) => k.slug);
   const fokus = dekat && terpilih ? [terpilih.kecamatan] : difilter.length ? difilter : null;
@@ -138,7 +141,7 @@ export function PetaPeluang({
           const b = el.getBoundingClientRect();
           return Math.abs(b.left + b.width / 2 - tengah);
         };
-        const [baris] = [...daftar.children].sort((a, b) => jarak(a) - jarak(b));
+        const [baris] = [...daftar.querySelectorAll(":scope > [data-slug]")].sort((a, b) => jarak(a) - jarak(b));
         pilihRef.current((baris as HTMLElement).dataset.slug ?? null, "geser");
       }, 140);
     };
@@ -173,56 +176,64 @@ export function PetaPeluang({
       <ul
         ref={daftarRef}
         className="peta-daftar"
+        data-lenis-prevent=""
         aria-label={t("daftarPeta")}
         hidden={proyek.length === 0}
       >
         {proyek.map((p) => (
-          <li
-            key={p.id}
-            data-slug={p.slug}
-            data-aktif={p.slug === pilihan ? "" : undefined}
-            data-tunjuk={p.slug === tunjuk ? "" : undefined}
-            {...sorotan(p.slug)}
-          >
-            <div className="baris-foto">
-              <Image
-                src={p.foto}
-                alt={p.fotoAlt}
-                fill
-                sizes="116px"
-                unoptimized={isSvg(p.foto)}
-              />
-            </div>
-            <div>
-              <h3>
-                <button
-                  type="button"
-                  aria-pressed={p.slug === pilihan}
-                  onClick={() => pilih(p.slug, "daftar")}
-                >
-                  {p.judul}
-                </button>
-              </h3>
-              <p>{p.alamat ?? p.namaKecamatan}</p>
-              <p className="peta-angka">
-                <b>
-                  <span className="sr-only">{tu("nilai")}: </span>
-                  {p.nilai}
-                </b>
-                <span>
-                  {tu("roi")} {p.roi}
-                </span>
-                <span>
-                  {tu("balikModal")} {p.balikModal}
-                </span>
-              </p>
-              <Link className="peta-detail" href={`/peluang/${p.slug}`}>
-                {tu("lihatDetail")}
-                <span className="sr-only"> {p.judul}</span>
-              </Link>
-              {p.pin ? null : <span className="peta-tanpa-pin">{t("tanpaPin")}</span>}
-            </div>
-          </li>
+          <Fragment key={p.id}>
+            {p === dekatPertama ? (
+              <li className="peta-dekat">
+                <h2>{t("dekatJudul")}</h2>
+                <p>{t("dekatKet")}</p>
+              </li>
+            ) : null}
+            <li
+              data-slug={p.slug}
+              data-aktif={p.slug === pilihan ? "" : undefined}
+              data-tunjuk={p.slug === tunjuk ? "" : undefined}
+              {...sorotan(p.slug)}
+            >
+              <div className="baris-foto">
+                <Image
+                  src={p.foto}
+                  alt={p.fotoAlt}
+                  fill
+                  sizes="116px"
+                  unoptimized={isSvg(p.foto)}
+                />
+              </div>
+              <div>
+                <h3>
+                  <button
+                    type="button"
+                    aria-pressed={p.slug === pilihan}
+                    onClick={() => pilih(p.slug, "daftar")}
+                  >
+                    {p.judul}
+                  </button>
+                </h3>
+                <p>{p.alamat ?? p.namaKecamatan}</p>
+                <p className="peta-angka">
+                  <b>
+                    <span className="sr-only">{tu("nilai")}: </span>
+                    {p.nilai}
+                  </b>
+                  <span>
+                    {tu("roi")} {p.roi}
+                  </span>
+                  <span>
+                    {tu("balikModal")} {p.balikModal}
+                  </span>
+                </p>
+                <Link className="peta-detail" href={`/peluang/${p.slug}`}>
+                  {tu("lihatDetail")}
+                  <span className="sr-only"> {p.judul}</span>
+                </Link>
+                {p.pin ? null : <span className="peta-tanpa-pin">{t("tanpaPin")}</span>}
+              </div>
+            </li>
+          </Fragment>
         ))}
       </ul>
 
@@ -261,6 +272,7 @@ export function PetaPeluang({
                 style={{ ...letakTitik(p.pin), "--i": i } as React.CSSProperties}
                 aria-label={`${p.judul}, ${p.namaKecamatan}, ${p.nilai}`}
                 aria-pressed={p.slug === pilihan}
+                data-dekat={p.dekat ? "" : undefined}
                 data-aktif={p.slug === pilihan ? "" : undefined}
                 data-tunjuk={p.slug === tunjuk ? "" : undefined}
                 onClick={() => pilih(p.slug === pilihan ? null : p.slug, "pin")}
