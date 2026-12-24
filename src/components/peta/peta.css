@@ -225,16 +225,9 @@
   background: var(--navy);
   scale: 1.28;
 }
-/* Peta kecil di halaman detail peluang. */
-.peta-lokasi {
-  display: flex;
-  height: 20rem;
-  overflow: hidden;
-  border-radius: 12px;
-  background: var(--section-blue);
-}
 
-html[data-gerak="mati"] :is(.peta *, .peta *::before) {
+html[data-gerak="mati"] .peta *,
+html[data-gerak="mati"] .peta *::before {
   animation: none !important;
   transition: none !important;
 }

@@ -1,32 +1,37 @@
-import {
-  Building2,
-  CheckCircle2,
-  ChevronRight,
-  MapPin,
-  MessageSquare,
-  ShieldAlert,
-} from "lucide-react";
+import { Boxes, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { OpportunityGallery } from "@/components/content/opportunity-gallery";
-import { JalanPeta, letakTitik } from "@/components/peta/jalan-peta";
-import { PetaHidup } from "@/components/peta/peta-hidup";
+import { MarkdownView } from "@/components/content/markdown-view";
+import { TumbuhSaatTampak } from "@/components/home/tumbuh-saat-tampak";
+import { KontakDinas } from "@/components/jelajah/kontak-dinas";
+import { BatangBawah } from "@/components/keputusan/batang-bawah";
+import { DaftarSyarat, JumlahSiap } from "@/components/keputusan/daftar-syarat";
+import { GaleriFoto } from "@/components/keputusan/galeri-foto";
+import { PetaPin } from "@/components/keputusan/peta-pin";
+import { CompareBar } from "@/components/listing/compare-bar";
+import { AngkaBesar } from "@/components/site/angka-besar";
 import { CompareButton } from "@/components/site/compare-button";
-import { container } from "@/components/site/container";
-import { OpportunityCard } from "@/components/site/opportunity-card";
+import { KartuPeluang, KeteranganFoto } from "@/components/site/kartu-peluang";
 import { SaveButton } from "@/components/site/save-button";
 import { SectorIcon } from "@/components/site/sector-icon";
-import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { getCurrentUser } from "@/lib/auth/session";
+import { getStatusSimpan } from "@/lib/data/beranda";
 import { getOpportunityDetail } from "@/lib/data/content";
-import { getLetakPin } from "@/lib/data/jelajah";
-import { formatNumber } from "@/lib/format";
-import { sectorColorClasses } from "@/lib/sector-colors";
+import { getDasar, getLetakPin } from "@/lib/data/jelajah";
+import {
+  formatJutaTepat,
+  formatNumber,
+  formatRupiah,
+  formatRupiahPendek,
+  pecahRupiah,
+} from "@/lib/format";
+import { buatSkala, posisi } from "@/lib/keputusan/posisi";
+import { saringUraian } from "@/lib/keputusan/uraian";
+import { pelabuhanTerdekat } from "@/lib/peta/pin";
 
 export async function generateMetadata({
   params,
@@ -38,6 +43,9 @@ export async function generateMetadata({
   return { title: detail.title, description: detail.summary };
 }
 
+const UKURAN = ["nilai", "roi", "balikModal", "pekerja"] as const;
+type Ukuran = (typeof UKURAN)[number];
+
 export default async function PeluangDetailPage({
   params,
 }: PageProps<"/[locale]/peluang/[slug]">) {
@@ -46,36 +54,101 @@ export default async function PeluangDetailPage({
   setRequestLocale(locale);
   await connection();
 
-  const user = await getCurrentUser();
-  const [detail, t, tb, tp, letak] = await Promise.all([
-    getOpportunityDetail(locale, slug, user?.id),
-    getTranslations("content.detail"),
+  const [detail, t, tc, tb, tk, tp, { terbit }, letak] = await Promise.all([
+    getOpportunityDetail(locale, slug),
+    getTranslations("keputusan.detail"),
+    getTranslations("keputusan.umum"),
     getTranslations("content.breadcrumb"),
+    getTranslations("peluang.card"),
     getTranslations("jelajah.peta"),
+    getDasar(),
     getLetakPin(),
   ]);
   if (!detail) notFound();
-  const pin = letak.get(detail.slug);
+  const { masuk, tersimpan } = await getStatusSimpan([
+    detail.id,
+    ...detail.similar.map((o) => o.id),
+  ]);
 
-  const stats = [
-    { label: t("value"), value: detail.value, highlight: true },
-    { label: t("roi"), value: `${formatNumber(detail.estRoiPercent, locale)}%` },
-    { label: t("payback"), value: t("years", { value: formatNumber(detail.paybackYears, locale) }) },
-    {
-      label: t("land"),
-      value:
-        detail.landAreaHa !== null
-          ? t("hectares", { value: formatNumber(detail.landAreaHa, locale) })
-          : t("na"),
-    },
-    {
-      label: t("jobs"),
-      value:
-        detail.jobsEstimate !== null
-          ? t("people", { value: formatNumber(detail.jobsEstimate, locale) })
-          : t("na"),
-    },
+  const angka = (n: number) => formatNumber(n, locale);
+  const tulis: Record<Ukuran, (n: number) => string> = {
+    nilai: (n) => formatRupiahPendek(BigInt(n), locale),
+    roi: (n) => `${angka(n)}%`,
+    balikModal: (n) => tc("tahun", { n: angka(n) }),
+    pekerja: (n) => tc("orang", { n: angka(n) }),
+  };
+
+  const nilaiPendek = formatRupiahPendek(detail.investmentValue, locale);
+  const pendekTepat =
+    formatJutaTepat(Number(detail.investmentValue) / 1e6, locale) === nilaiPendek;
+  const fakta = [
+    [t("ukuran.roi"), tulis.roi(detail.estRoiPercent)],
+    [t("ukuran.balikModal"), tulis.balikModal(detail.paybackYears)],
+    [
+      t("luas"),
+      detail.landAreaHa === null
+        ? tc("belumAda")
+        : tc("hektare", { n: angka(detail.landAreaHa) }),
+    ],
+    [
+      t("ukuran.pekerja"),
+      detail.jobsEstimate === null ? tc("belumAda") : tulis.pekerja(detail.jobsEstimate),
+    ],
   ];
+
+  // Letak peluang ini di antara semua peluang terbit, untuk empat ukuran.
+  const semua = terbit.map((o) => ({
+    id: o.id,
+    sama: o.sector.slug === detail.sector.slug,
+    nilai: Number(o.investmentValue),
+    roi: Number(o.estRoiPercent),
+    balikModal: Number(o.paybackYears),
+    pekerja: o.jobsEstimate,
+  }));
+  const perbandingan = UKURAN.map((ukuran) => {
+    const punya = semua.flatMap((o) => {
+      const n = o[ukuran];
+      // Balik modal dibalik supaya yang tercepat berada paling kanan.
+      return n === null ? [] : [{ ...o, n, urut: ukuran === "balikModal" ? -n : n }];
+    });
+    const ini = punya.find((o) => o.id === detail.id);
+    if (!ini) return { ukuran, isi: null };
+    const lain = punya.filter((o) => o !== ini);
+    const p = posisi(
+      ini.urut,
+      lain.map((o) => o.urut),
+    );
+    const letakGaris = buatSkala(
+      punya.map((o) => o.urut),
+      ukuran === "nilai" || ukuran === "pekerja",
+    );
+    const urut = punya.toSorted((a, b) => a.urut - b.urut);
+    return {
+      ukuran,
+      isi: {
+        nilai: tulis[ukuran](ini.n),
+        // Null bila peluang lain belum punya data untuk ukuran ini.
+        kalimat: p && t(`posisi.${ukuran}.${p.jenis}`, { n: "n" in p ? p.n : 0 }),
+        ini: letakGaris(ini.urut),
+        lain: lain.map((o) => ({ id: o.id, sama: o.sama, letak: letakGaris(o.urut) })),
+        ujung: [tulis[ukuran](urut[0].n), tulis[ukuran](urut.at(-1)!.n)],
+        tanpaData: semua.length - punya.length,
+      },
+    };
+  });
+
+  const uraian = saringUraian(detail.description);
+  const alamat = detail.address ?? detail.district.name;
+  const pin = letak.get(detail.slug);
+  const pelabuhan = pelabuhanTerdekat(detail.district.slug);
+  const adaTetangga = terbit.some(
+    (o) => o.id !== detail.id && o.district.slug === detail.district.slug,
+  );
+  const syarat = detail.requirements.map((r) => ({
+    kunci: `${detail.slug}:${r.id}`,
+    teks: r.text,
+  }));
+  const keInquiry = { pathname: "/inquiry", query: { peluang: detail.slug } };
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -87,186 +160,225 @@ export default async function PeluangDetailPage({
   };
 
   return (
-    <div className={`${container} py-8 pb-28 lg:py-12 lg:pb-16`}>
+    <div className="halaman detail-peluang">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-text-2">
-        <Link href="/" className="hover:text-blue">
-          {tb("home")}
-        </Link>
-        <ChevronRight aria-hidden className="size-4" />
-        <Link href="/peluang" className="hover:text-blue">
-          {tb("opportunities")}
-        </Link>
-        <ChevronRight aria-hidden className="size-4" />
-        <span className="font-medium text-navy" aria-current="page">
-          {detail.title}
-        </span>
-      </nav>
+      <header className="detail-atas">
+        <nav aria-label="Breadcrumb" className="remah">
+          <Link href="/">{tb("home")}</Link>
+          <span aria-hidden>/</span>
+          <Link href="/peluang">{tb("opportunities")}</Link>
+          <span aria-hidden>/</span>
+          <span aria-current="page">{detail.title}</span>
+        </nav>
+        <h1>{detail.title}</h1>
+        <div className="detail-tanda">
+          <Link href={`/sektor/${detail.sector.slug}`}>
+            <SectorIcon name={detail.sector.icon} aria-hidden />
+            {detail.sector.name}
+          </Link>
+          {detail.cluster ? (
+            <Link href={{ pathname: "/peluang", query: { kelompok: detail.cluster.id } }}>
+              <Boxes aria-hidden />
+              {tk("cluster", { name: detail.cluster.label })}
+            </Link>
+          ) : null}
+          <span>
+            <MapPin aria-hidden />
+            {alamat}
+          </span>
+        </div>
+      </header>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
-        {/* Kolom kiri */}
-        <div className="min-w-0 space-y-8">
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href={`/sektor/${detail.sector.slug}`}
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${sectorColorClasses[detail.sector.color]}`}
-              >
-                {detail.sector.name}
-              </Link>
-              {detail.clusterLabel ? (
-                <span className="rounded-full bg-navy px-3 py-1 text-xs font-semibold text-white">
-                  {t("cluster", { name: detail.clusterLabel })}
-                </span>
-              ) : null}
-            </div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">
-              {detail.title}
-            </h1>
-            <p className="flex items-center gap-1.5 text-sm text-text-2">
-              <MapPin aria-hidden className="size-4 shrink-0 text-blue" />
-              {detail.district.name}
-              {detail.address ? ` · ${detail.address}` : ""}
-            </p>
+      <div className="detail-badan">
+        <div className="detail-galeri">
+          <GaleriFoto foto={detail.images} />
+          <KeteranganFoto />
+        </div>
+
+        <aside className="detail-panel" aria-label={t("ringkasan")}>
+          <p>{t("ukuran.nilai")}</p>
+          <AngkaBesar nilai={pecahRupiah(detail.investmentValue, locale)} langsung />
+          {pendekTepat ? null : (
+            <p className="detail-tepat">{formatRupiah(detail.investmentValue, locale)}</p>
+          )}
+          <dl>
+            {fakta.map(([nama, nilai]) => (
+              <div key={nama}>
+                <dt>{nama}</dt>
+                <dd>{nilai}</dd>
+              </div>
+            ))}
+          </dl>
+          <Link id="ajukan" className="tombol" href={keInquiry}>
+            {tc("inquiry")}
+          </Link>
+          <div className="detail-aksi">
+            <SaveButton
+              opportunityId={detail.id}
+              initialSaved={tersimpan.has(detail.id)}
+              isLoggedIn={masuk}
+              varian="kotak"
+            />
+            <CompareButton id={detail.id} varian="kotak" />
           </div>
+          <p className="ket-kecil">{tc("estimasi")}</p>
+        </aside>
 
-          <OpportunityGallery images={detail.images} />
-
-          <section className="space-y-3 rounded-card border border-border bg-white p-6 shadow-card">
-            <h2 className="text-xl font-bold text-navy">{t("aboutTitle")}</h2>
-            <p className="text-base font-medium leading-relaxed text-navy">{detail.summary}</p>
-            <div className="space-y-4 text-base leading-relaxed whitespace-pre-line text-text">
-              {detail.description}
-            </div>
+        <div className="detail-isi">
+          <section aria-labelledby="tentang">
+            <h2 id="tentang">{t("tentang")}</h2>
+            <p className="detail-ringkas">{detail.summary}</p>
+            {uraian ? <MarkdownView content={uraian} /> : null}
           </section>
 
-          {detail.requirements.length > 0 ? (
-            <section className="space-y-4 rounded-card border border-border bg-white p-6 shadow-card">
-              <h2 className="text-xl font-bold text-navy">{t("requirementsTitle")}</h2>
-              <ul className="space-y-3">
-                {detail.requirements.map((req) => (
-                  <li key={req.id} className="flex items-start gap-3 text-sm leading-relaxed text-text">
-                    <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0 text-icon-green" />
-                    <span>{req.text}</span>
+          {terbit.length > 1 ? (
+            <section aria-labelledby="banding">
+              <h2 id="banding">{t("banding", { n: terbit.length - 1 })}</h2>
+              <p className="posisi-ket" aria-hidden="true">
+                <span>
+                  <b />
+                  {t("ini")}
+                </span>
+                <span>
+                  <i data-sama="" />
+                  {t("sektorSama")}
+                </span>
+                <span>
+                  <i />
+                  {t("sektorLain")}
+                </span>
+              </p>
+              <TumbuhSaatTampak className="posisi" sebagai="ul">
+                {perbandingan.map(({ ukuran, isi }) => (
+                  <li key={ukuran}>
+                    <div>
+                      <h3>{t(`ukuran.${ukuran}`)}</h3>
+                      <strong>{isi?.nilai ?? tc("belumAda")}</strong>
+                      {isi?.kalimat ? <p>{isi.kalimat}</p> : null}
+                      {isi?.tanpaData ? (
+                        <p className="posisi-tanpa">{t("tanpaData", { n: isi.tanpaData })}</p>
+                      ) : null}
+                    </div>
+                    {isi ? (
+                      <div aria-hidden="true">
+                        <div className="posisi-garis">
+                          {isi.lain.map((o) => (
+                            <i
+                              key={o.id}
+                              data-sama={o.sama ? "" : undefined}
+                              style={{ left: `${o.letak}%` }}
+                            />
+                          ))}
+                          <b style={{ "--letak": isi.ini } as React.CSSProperties} />
+                        </div>
+                        <p className="posisi-ujung">
+                          <span>{isi.ujung[0]}</span>
+                          <span>{isi.ujung[1]}</span>
+                        </p>
+                      </div>
+                    ) : null}
                   </li>
                 ))}
-              </ul>
+              </TumbuhSaatTampak>
             </section>
           ) : null}
 
-          <section className="space-y-4 rounded-card border border-border bg-white p-6 shadow-card">
-            <h2 className="text-xl font-bold text-navy">{t("locationTitle")}</h2>
-            <div className="peta-lokasi">
-              <PetaHidup
+          {syarat.length > 0 ? (
+            <section aria-labelledby="syarat">
+              <div className="syarat-kepala">
+                <h2 id="syarat">{t("syarat")}</h2>
+                <JumlahSiap kunci={syarat.map((s) => s.kunci)} />
+              </div>
+              <p className="perlu-js">{t("syaratKet")}</p>
+              <DaftarSyarat syarat={syarat} />
+              <Link className="tautan" href="/prosedur">
+                {t("alur")}
+              </Link>
+            </section>
+          ) : null}
+
+          <section aria-labelledby="lokasi">
+            <h2 id="lokasi">{t("lokasi")}</h2>
+            <p>
+              {alamat}
+              {pelabuhan ? <>. {t("pelabuhan", { nama: pelabuhan.nama })}</> : null}
+            </p>
+            {pin ? (
+              <PetaPin
                 label={tp("lokasi", { kecamatan: detail.district.name })}
-                gaya="datar"
-                nyala={[detail.district.slug]}
                 fokus={[detail.district.slug]}
-                lapisan={<JalanPeta />}
-              >
-                {pin ? (
-                  <span className="peta-titik pin" data-aktif="" style={letakTitik(pin)}>
-                    <SectorIcon name={detail.sector.icon} />
-                  </span>
-                ) : null}
-              </PetaHidup>
+                pelabuhan={pelabuhan?.nama ?? null}
+                pin={[
+                  { kunci: detail.id, titik: pin, isi: <SectorIcon name={detail.sector.icon} /> },
+                ]}
+              />
+            ) : null}
+            <div className="lokasi-kaki">
+              {adaTetangga ? (
+                <Link
+                  className="tautan"
+                  href={{
+                    pathname: "/peluang",
+                    query: { tampilan: "peta", kecamatan: detail.district.slug },
+                  }}
+                >
+                  {t("lainDi", { kecamatan: detail.district.name })}
+                </Link>
+              ) : null}
+              <span>{tc("petaFiktif")}</span>
             </div>
-            <p className="text-xs text-text-2">{tp("catatanSatu")}</p>
           </section>
 
-          <section className="flex items-start gap-4 rounded-card border border-border bg-section p-5">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-tint-blue text-icon-blue">
-              <Building2 aria-hidden className="size-5" />
-            </span>
-            <div className="text-sm">
-              <p className="font-semibold text-text-2">{t("agencyTitle")}</p>
-              <p className="mt-0.5 font-bold text-navy">{detail.agency.name}</p>
-              {detail.agency.email || detail.agency.phone ? (
-                <p className="mt-1 text-text-2">
-                  {[detail.agency.email, detail.agency.phone].filter(Boolean).join(" · ")}
-                </p>
-              ) : null}
-            </div>
+          <section aria-labelledby="dinas">
+            <h2 id="dinas">{t("dinas")}</h2>
+            <p className="detail-nama-dinas">{detail.agency.name}</p>
+            <KontakDinas email={detail.agency.email} telepon={detail.agency.phone} />
           </section>
         </div>
-
-        {/* Kolom kanan sticky */}
-        <aside>
-          <div className="sticky top-20 space-y-5 rounded-card border border-border bg-white p-6 shadow-card">
-            <dl className="divide-y divide-border">
-              {stats.map((s) => (
-                <div key={s.label} className="flex items-baseline justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                  <dt className="text-sm text-text-2">{s.label}</dt>
-                  <dd
-                    className={`text-right tabular-nums ${
-                      s.highlight ? "text-xl font-extrabold text-navy" : "text-sm font-bold text-navy"
-                    }`}
-                  >
-                    {s.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-
-            <div className="space-y-2.5 border-t border-border pt-5">
-              <Button asChild size="lg" className="w-full">
-                <Link href={{ pathname: "/inquiry", query: { peluang: detail.slug } }}>
-                  <MessageSquare aria-hidden />
-                  {t("inquiryCta")}
-                </Link>
-              </Button>
-              <SaveButton
-                opportunityId={detail.id}
-                initialSaved={detail.isSaved}
-                isLoggedIn={Boolean(user)}
-                className="w-full"
-              />
-              <CompareButton id={detail.id} />
-            </div>
-
-            <p className="flex items-start gap-2 rounded-xl bg-section p-3 text-xs leading-relaxed text-text-2">
-              <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-blue" />
-              {t("disclaimer")}
-            </p>
-          </div>
-        </aside>
       </div>
 
-      {/* Peluang Serupa */}
       {detail.similar.length > 0 ? (
-        <section className="mt-16 border-t border-border pt-12">
-          <h2 className="text-2xl font-extrabold tracking-tight text-navy">
-            {t("similarTitle")}
-          </h2>
-          <p className="mt-2 text-sm text-text-2">{t("similarSubtitle")}</p>
-          <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {detail.similar.map((card) => (
-              <li key={card.id} className="flex">
-                <OpportunityCard opportunity={card} className="w-full" />
+        <section className="bagian bagian-muda serupa" aria-labelledby="serupa">
+          <div className="bagian-judul">
+            <h2 id="serupa">{t("serupa")}</h2>
+            <Link
+              className="tautan"
+              href={{ pathname: "/peluang", query: { sektor: detail.sector.slug } }}
+            >
+              {t("semuaSektor", { sektor: detail.sector.name })}
+            </Link>
+          </div>
+          <ul className="daftar-kartu">
+            {detail.similar.map((o) => (
+              <li key={o.id}>
+                <KartuPeluang
+                  peluang={o}
+                  sizes="(width >= 900px) 30vw, 78vw"
+                  masuk={masuk}
+                  tersimpan={tersimpan.has(o.id)}
+                />
               </li>
             ))}
           </ul>
+          <KeteranganFoto />
         </section>
       ) : null}
 
-      {/* Bar aksi bawah khusus ponsel */}
-      <div className="fixed right-0 bottom-0 left-0 z-30 flex items-center justify-between gap-3 border-t border-border bg-white/95 px-4 py-3 shadow-[0_-4px_20px_rgb(11_37_69/0.08)] backdrop-blur lg:hidden">
-        <div className="min-w-0">
-          <p className="text-[11px] font-medium text-text-2">{t("value")}</p>
-          <p className="truncate text-sm font-extrabold text-navy tabular-nums">{detail.value}</p>
-        </div>
-        <Button asChild size="sm">
-          <Link href={{ pathname: "/inquiry", query: { peluang: detail.slug } }}>
-            {t("inquiryCta")}
-          </Link>
-        </Button>
-      </div>
+      <BatangBawah setelah="ajukan">
+        <p>
+          <span>{t("ukuran.nilai")}</span>
+          <b>{nilaiPendek}</b>
+        </p>
+        <Link className="tombol" href={keInquiry}>
+          {tc("inquiry")}
+        </Link>
+      </BatangBawah>
+      <CompareBar />
     </div>
   );
 }

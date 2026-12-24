@@ -14,47 +14,6 @@
       "guestNote": "Tersimpan di browser ini. Masuk untuk menyinkronkan ke akun.",
       "error": "Gagal menyimpan peluang."
     },
-    "detail": {
-      "aboutTitle": "Deskripsi Proyek",
-      "requirementsTitle": "Persyaratan & Dokumen",
-      "locationTitle": "Lokasi Proyek",
-      "agencyTitle": "Dinas Pembina",
-      "similarTitle": "Peluang Serupa",
-      "similarSubtitle": "Dipilih berdasarkan kemiripan skala modal, ROI, balik modal, dan sektor.",
-      "value": "Nilai investasi",
-      "roi": "Estimasi ROI / tahun",
-      "payback": "Estimasi balik modal",
-      "land": "Luas lahan",
-      "jobs": "Estimasi tenaga kerja",
-      "years": "{value} tahun",
-      "hectares": "{value} ha",
-      "people": "{value} orang",
-      "na": "—",
-      "cluster": "Kelompok {name}",
-      "inquiryCta": "Ajukan Inquiry",
-      "disclaimer": "Seluruh angka investasi, ROI, dan balik modal bersifat estimasi (data fiktif), bukan nasihat keuangan.",
-      "galleryLabel": "Galeri foto proyek",
-      "galleryThumb": "Lihat gambar {index}"
-    },
-    "procedure": {
-      "title": "Prosedur & Persyaratan Investasi",
-      "intro": "Ikuti alur langkah di bawah ini untuk mengajukan minat hingga memulai realisasi investasi di Kabupaten ABC.",
-      "stepsTitle": "Alur Tahapan",
-      "stepLabel": "Langkah {num}",
-      "checklistTitle": "Checklist Dokumen Umum",
-      "checklistItems": [
-        "Identitas penanggung jawab / akta pendirian badan usaha (NIB melalui OSS)",
-        "Ringkasan proposal atau rencana usaha singkat",
-        "Gambaran kebutuhan lahan atau lokasi yang diminati",
-        "Surat pernyataan minat atau pertanyaan resmi melalui formulir Inquiry",
-        "Dokumen lingkungan / teknis sesuai jenis usaha (setelah koordinasi dengan dinas)"
-      ],
-      "faqTitle": "Pertanyaan yang Sering Diajukan",
-      "seeAllFaq": "Lihat semua FAQ",
-      "ctaTitle": "Siap memulai diskusi?",
-      "ctaBody": "Sampaikan pertanyaan Anda melalui formulir Inquiry tanpa perlu membuat akun.",
-      "ctaButton": "Ajukan Inquiry"
-    },
     "faq": {
       "title": "Pertanyaan Umum (FAQ)",
       "intro": "Jawaban singkat mengenai informasi peluang, prosedur, inquiry, dan fitur Sistem Cerdas INVESTYUK.",

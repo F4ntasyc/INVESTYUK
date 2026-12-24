@@ -10,6 +10,7 @@ import type search from "../messages/features/id/search.json";
 import type kerangka from "../messages/features/id/kerangka.json";
 import type beranda from "../messages/features/id/beranda.json";
 import type jelajah from "../messages/features/id/jelajah.json";
+import type keputusan from "../messages/features/id/keputusan.json";
 
 // Membuat key terjemahan dan locale bertipe (salah ketik key = error tsc).
 // Berkas ID adalah acuan tipe; berkas EN harus punya key yang sama.
@@ -23,7 +24,8 @@ type Messages = typeof core &
   typeof search &
   typeof kerangka &
   typeof beranda &
-  typeof jelajah;
+  typeof jelajah &
+  typeof keputusan;
 
 declare module "next-intl" {
   interface AppConfig {

@@ -42,16 +42,17 @@ export function SaveButton({
   opportunityId,
   initialSaved = false,
   isLoggedIn = false,
-  className,
-  varian = "teks",
+  varian = "ikon",
   judul,
 }: {
   opportunityId: number;
   initialSaved?: boolean;
   isLoggedIn?: boolean;
-  className?: string;
-  /** "ikon": tombol persegi tanpa teks (kartu Beranda); `judul` peluang masuk ke labelnya. */
-  varian?: "teks" | "ikon";
+  /**
+   * "ikon": tombol persegi tanpa teks (kartu); `judul` peluang masuk ke labelnya.
+   * "kotak": tombol bergaris dengan ikon dan teks (halaman detail).
+   */
+  varian?: "ikon" | "kotak";
   judul?: string;
 }) {
   const t = useTranslations("content.save");
@@ -104,48 +105,23 @@ export function SaveButton({
     }
   }
 
-  if (varian === "ikon") {
-    return (
-      <div className={cn("relative", className)}>
-        <button
-          type="button"
-          onClick={handleClick}
-          disabled={pending}
-          aria-pressed={saved}
-          aria-label={judul ? `${t("save")}: ${judul}` : t("save")}
-          className="kartu-ikon"
-        >
-          <Bookmark aria-hidden className={cn(saved && "fill-current")} />
-        </button>
-        <p role="status" className="kartu-pesan">
-          {message}
-        </p>
-      </div>
-    );
-  }
-
+  const kotak = varian === "kotak";
   return (
-    <div className={cn("flex flex-col gap-1", className)}>
+    <div className="relative">
       <button
         type="button"
         onClick={handleClick}
         disabled={pending}
         aria-pressed={saved}
-        className={cn(
-          "inline-flex min-h-touch items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors",
-          saved
-            ? "border-blue bg-tint-blue text-icon-blue hover:bg-tint-blue/80"
-            : "border-border bg-white text-navy hover:bg-accent",
-        )}
+        aria-label={kotak ? undefined : judul ? `${t("save")}: ${judul}` : t("save")}
+        className={kotak ? "tombol-kotak" : "kartu-ikon"}
       >
-        <Bookmark aria-hidden className={cn("size-4", saved && "fill-current")} />
-        {saved ? t("saved") : t("save")}
+        <Bookmark aria-hidden className={cn(saved && "fill-current")} />
+        {kotak ? t(saved ? "saved" : "save") : null}
       </button>
-      {message ? (
-        <p role="status" className="text-xs text-text-2">
-          {message}
-        </p>
-      ) : null}
+      <p role="status" className="kartu-pesan">
+        {message}
+      </p>
     </div>
   );
 }

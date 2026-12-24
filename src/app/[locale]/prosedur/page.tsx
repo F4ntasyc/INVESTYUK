@@ -1,107 +1,182 @@
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { FaqAccordion } from "@/components/content/faq-accordion";
-import { container } from "@/components/site/container";
-import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import { AjakanBiru } from "@/components/jelajah/ajakan-biru";
+import { DokumenProsedur } from "@/components/keputusan/dokumen-prosedur";
+import { PanggungLangkah } from "@/components/keputusan/panggung-langkah";
+import { getPathname, Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getProceduresData } from "@/lib/data/content";
+import { baris, getDasar } from "@/lib/data/jelajah";
+import { MODAL } from "@/lib/peluang/kueri";
+import { cocok } from "@/lib/peluang/saring";
+import type { BudgetPreset } from "@/lib/recommend/score";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/prosedur">): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  const t = await getTranslations({ locale, namespace: "content.procedure" });
-  return { title: t("title") };
+  const t = await getTranslations({ locale, namespace: "keputusan.prosedur" });
+  return { title: t("judul") };
 }
+
+/** Tujuan tiap langkah menurut stepOrder. Label dan teksnya ada di messages (prosedur.langkah). */
+const TUJUAN: Record<string, string> = {
+  1: "/peluang",
+  2: "/inquiry",
+  3: "/peluang?tampilan=peta",
+  4: "https://oss.go.id",
+  5: "#dokumen",
+  6: "/sektor",
+  7: "/lacak",
+};
 
 export default async function ProsedurPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/prosedur">) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   await connection();
 
-  const [t, data] = await Promise.all([
-    getTranslations("content.procedure"),
+  const [sp, t, tk, { steps, faqs }, { terbit, sektor }] = await Promise.all([
+    searchParams,
+    getTranslations("keputusan.prosedur"),
+    getTranslations("keputusan"),
     getProceduresData(locale),
+    getDasar(),
   ]);
-  const checklist = t.raw("checklistItems") as string[];
+
+  const semua = terbit.map(baris);
+  const teksSesuai = (slug: string, modal: BudgetPreset) => {
+    const n = semua.filter((b) =>
+      cocok(b, { sektor: [slug], kecamatan: [], modal, kata: [] }),
+    ).length;
+    return n ? t("sesuai", { n }) : null;
+  };
+
+  // Langkah yang ditambahkan di database belum punya label, tetapi tetap tampil.
+  const tautan = (urutan: number) => {
+    const kunci = String(urutan) as "1";
+    if (!TUJUAN[kunci] || !t.has(`langkah.${kunci}.label`)) return null;
+    const ke = TUJUAN[kunci];
+    const teks = t(`langkah.${kunci}.tautan`);
+    return {
+      label: t(`langkah.${kunci}.label`),
+      isi: ke.startsWith("https:") ? (
+        <a className="tautan" href={ke} target="_blank" rel="noopener noreferrer">
+          {teks}
+          <span className="sr-only"> ({t("tabBaru")})</span>
+        </a>
+      ) : ke.startsWith("#") ? (
+        <a className="tautan" href={ke}>
+          {teks}
+        </a>
+      ) : (
+        <Link className="tautan" href={ke}>
+          {teks}
+        </Link>
+      ),
+    };
+  };
 
   return (
-    <div className={`${container} py-12 lg:py-16`}>
-      <div className="max-w-3xl">
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t("title")}</h1>
-        <p className="mt-3 text-base leading-relaxed text-text-2">{t("intro")}</p>
-      </div>
+    <div className="halaman prosedur">
+      <header className="prosedur-kepala">
+        <h1>{t("judul")}</h1>
+        <p className="pengantar">{t("pengantar", { n: steps.length })}</p>
+      </header>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
-        <section className="space-y-4">
-          <h2 className="text-2xl font-bold text-navy">{t("stepsTitle")}</h2>
-          <ol className="space-y-4">
-            {data.steps.map((step) => (
-              <li
-                key={step.id}
-                className="flex gap-4 rounded-card border border-border bg-white p-5 shadow-card"
-              >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-extrabold text-white tabular-nums">
-                  {step.order}
-                </span>
-                <div>
-                  <p className="text-xs font-semibold tracking-wider text-blue uppercase">
-                    {t("stepLabel", { num: step.order })}
-                  </p>
-                  <h3 className="mt-0.5 text-lg font-bold text-navy">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-text">{step.content}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <aside className="space-y-6">
-          <div className="rounded-card border border-border bg-white p-6 shadow-card">
-            <h2 className="text-xl font-bold text-navy">{t("checklistTitle")}</h2>
-            <ul className="mt-4 space-y-3">
-              {checklist.map((item) => (
-                <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-text">
-                  <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-icon-green" />
-                  <span>{item}</span>
+      {steps.length > 0 ? (
+        <PanggungLangkah
+          nomor={steps.map((s) => s.order)}
+          dari={t("dari", { n: steps.length })}
+        >
+          <ol>
+            {steps.map((s) => {
+              const lanjut = tautan(s.order);
+              return (
+                <li key={s.id}>
+                  <span className="langkah-butir" aria-hidden="true">
+                    {s.order}
+                  </span>
+                  <div>
+                    {lanjut ? <p className="langkah-label">{lanjut.label}</p> : null}
+                    <h2>{s.title}</h2>
+                    <p>{s.content}</p>
+                    {lanjut?.isi}
+                  </div>
                 </li>
-              ))}
-            </ul>
-          </div>
+              );
+            })}
+          </ol>
+        </PanggungLangkah>
+      ) : null}
 
-          <div className="rounded-card bg-navy p-6 text-white">
-            <h2 className="text-xl font-bold">{t("ctaTitle")}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-200">{t("ctaBody")}</p>
-            <Button asChild className="mt-5">
-              <Link href="/inquiry">
-                {t("ctaButton")}
-                <ArrowRight aria-hidden />
-              </Link>
-            </Button>
-          </div>
-        </aside>
-      </div>
-
-      {data.faqs.length > 0 ? (
-        <section className="mt-14 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-2xl font-bold text-navy">{t("faqTitle")}</h2>
-            <Link href="/faq" className="text-sm font-semibold text-blue hover:underline">
-              {t("seeAllFaq")}
-            </Link>
-          </div>
-          <FaqAccordion items={data.faqs} />
+      {sektor.length > 0 ? (
+        <section id="dokumen" className="bagian bagian-muda" aria-labelledby="dokumen-judul">
+          <DokumenProsedur
+            aksi={getPathname({ href: "/prosedur", locale })}
+            skala={{
+              kecil: tk.raw("syaratSkala.kecil") as string[],
+              menengah: tk.raw("syaratSkala.menengah") as string[],
+              besar: tk.raw("syaratSkala.besar") as string[],
+            }}
+            awal={{
+              sektor: sektor.find((s) => s.slug === sp.sektor)?.slug ?? sektor[0].slug,
+              modal: MODAL.find((m) => m === sp.modal) ?? "kecil",
+            }}
+            sektor={sektor.map((s) => {
+              const kunci = `syaratSektor.${s.slug as "energi"}` as const;
+              return {
+                slug: s.slug,
+                nama: locale === "en" ? s.nameEn : s.nameId,
+                ikon: s.icon,
+                dokumen: tk.has(kunci) ? tk(kunci) : null,
+                sesuai: {
+                  kecil: teksSesuai(s.slug, "kecil"),
+                  menengah: teksSesuai(s.slug, "menengah"),
+                  besar: teksSesuai(s.slug, "besar"),
+                },
+              };
+            })}
+          />
         </section>
       ) : null}
+
+      {faqs.length > 0 ? (
+        <section className="bagian tanya" aria-labelledby="tanya">
+          <div className="bagian-judul">
+            <h2 id="tanya">{t("faq")}</h2>
+            <Link className="tautan" href="/faq">
+              {t("semuaFaq")}
+            </Link>
+          </div>
+          <div>
+            {faqs.map((f) => (
+              <details key={f.id}>
+                <summary>
+                  {f.question}
+                  <Plus aria-hidden />
+                </summary>
+                <p>{f.answer}</p>
+              </details>
+            ))}
+          </div>
+          <p className="ket-kecil">{t("catatan")}</p>
+        </section>
+      ) : null}
+
+      <AjakanBiru
+        judul={t("ajakan")}
+        utama={{ href: "/inquiry", teks: t("tanya") }}
+        kedua={{ href: "/lacak", teks: t("lacak") }}
+      />
     </div>
   );
 }

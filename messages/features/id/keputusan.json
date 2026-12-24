@@ -1,0 +1,217 @@
+{
+  "keputusan": {
+    "umum": {
+      "tahun": "{n} tahun",
+      "hektare": "{n} hektare",
+      "orang": "{n} orang",
+      "belumAda": "Belum ditentukan",
+      "inquiry": "Ajukan inquiry",
+      "salin": "Salin tautan",
+      "tersalin": "Tautan tersalin",
+      "gagalSalin": "Salin dari bilah alamat",
+      "estimasi": "Nilai, ROI, balik modal, dan pekerja adalah estimasi, bukan nasihat keuangan.",
+      "petaFiktif": "Peta dan alamat fiktif."
+    },
+    "centang": {
+      "siap": "dari {total} siap"
+    },
+    "detail": {
+      "ringkasan": "Ringkasan angka",
+      "luas": "Luas lahan",
+      "tentang": "Tentang peluang ini",
+      "banding": "Dibanding {n, plural, other {# peluang lain}}",
+      "ini": "Peluang ini",
+      "sektorSama": "Sektor yang sama",
+      "sektorLain": "Sektor lain",
+      "ukuran": {
+        "nilai": "Nilai investasi",
+        "roi": "Estimasi ROI per tahun",
+        "balikModal": "Estimasi balik modal",
+        "pekerja": "Estimasi pekerja"
+      },
+      "posisi": {
+        "nilai": {
+          "atas": "Terbesar dari semua peluang",
+          "bawah": "Terkecil dari semua peluang",
+          "lebih": "Lebih besar dari {n, plural, other {# peluang lain}}",
+          "kurang": "Lebih kecil dari {n, plural, other {# peluang lain}}",
+          "sama": "Sama dengan semua peluang lain"
+        },
+        "roi": {
+          "atas": "Tertinggi dari semua peluang",
+          "bawah": "Terendah dari semua peluang",
+          "lebih": "Lebih tinggi dari {n, plural, other {# peluang lain}}",
+          "kurang": "Lebih rendah dari {n, plural, other {# peluang lain}}",
+          "sama": "Sama dengan semua peluang lain"
+        },
+        "balikModal": {
+          "atas": "Tercepat dari semua peluang",
+          "bawah": "Terlama dari semua peluang",
+          "lebih": "Lebih cepat dari {n, plural, other {# peluang lain}}",
+          "kurang": "Lebih lama dari {n, plural, other {# peluang lain}}",
+          "sama": "Sama dengan semua peluang lain"
+        },
+        "pekerja": {
+          "atas": "Terbanyak dari semua peluang",
+          "bawah": "Paling sedikit dari semua peluang",
+          "lebih": "Lebih banyak dari {n, plural, other {# peluang lain}}",
+          "kurang": "Lebih sedikit dari {n, plural, other {# peluang lain}}",
+          "sama": "Sama dengan semua peluang lain"
+        }
+      },
+      "tanpaData": "{n, plural, other {# peluang}} belum punya data dan tidak dihitung.",
+      "syarat": "Syarat dan dokumen",
+      "syaratKet": "Tandai yang sudah siap. Catatannya hanya tersimpan di browser ini.",
+      "alur": "Lihat alur lengkapnya",
+      "lokasi": "Lokasi",
+      "pelabuhan": "Pelabuhan terdekat lewat jalan: {nama}.",
+      "lainDi": "Lihat peluang lain di {kecamatan}",
+      "dinas": "Dinas pembina",
+      "serupa": "Peluang serupa",
+      "semuaSektor": "Semua peluang {sektor}",
+      "pilihFoto": "Pilih foto",
+      "foto": "Foto {n}"
+    },
+    "rekomendasi": {
+      "judul": "Rekomendasi peluang",
+      "pengantar": "Isi yang penting bagi Anda. Tiap peluang diberi skor sampai 100, dan Anda bisa melihat asal poinnya.",
+      "bobot": "Pembagian 100 poin",
+      "peta": "Peta fiktif Kabupaten ABC dengan peringkat hasil rekomendasi",
+      "pilihan": "Pilihan Anda",
+      "kosongkan": "Kosongkan",
+      "sektor": "Sektor",
+      "kecamatan": "Kecamatan",
+      "bolehBanyak": "Boleh lebih dari satu",
+      "bolehPeta": "Boleh lebih dari satu, atau klik pulaunya di peta",
+      "modal": "Modal Anda",
+      "modalSemua": "Semua",
+      "kecil": "Di bawah Rp1 miliar",
+      "menengah": "Rp1–25 miliar",
+      "besar": "Di atas Rp25 miliar",
+      "prioritas": "Yang diutamakan",
+      "prioritasSemua": "Apa saja",
+      "payback": "Balik modal cepat",
+      "roi": "ROI tinggi",
+      "jobs": "Banyak lapangan kerja",
+      "kirim": "Tampilkan rekomendasi",
+      "keHasil": "Lihat hasil, skor tertinggi {skor}",
+      "kePeluang": "Lihat peluang",
+      "hasil": "Hasil rekomendasi",
+      "teratas": "{n} teratas dari {total, plural, other {# peluang}}",
+      "status": "Skor tertinggi {skor}: {judul}",
+      "belum": "Belum ada pilihan",
+      "belumKet": "Mulai dari contoh ini, atau isi sendiri. Untuk sementara, daftar di bawah mendahulukan peluang unggulan, lalu ROI dan balik modalnya.",
+      "contohPayback": "Modal kecil, cepat balik modal",
+      "contohPesisir": "Wisata dan perikanan di pesisir",
+      "contohPekerja": "Proyek besar, banyak pekerja",
+      "tigaTeratas": "Bandingkan tiga teratas",
+      "peringkat": "Peringkat {n}",
+      "pekerja": "Est. pekerja",
+      "petaFiktif": "Peta fiktif.",
+      "catatan": "Skor dihitung dengan aturan tetap dari data peluang, bukan saran keuangan.",
+      "kosong": "Belum ada peluang yang bisa direkomendasikan."
+    },
+    "banding": {
+      "judul": "Bandingkan peluang",
+      "pengantar": "Sampai tiga peluang berdampingan.",
+      "tabel": "Perbandingan peluang",
+      "status": "Peluang yang dibandingkan: {n}",
+      "aspek": "Aspek",
+      "memuat": "Memuat pilihan Anda…",
+      "nilai": "Nilai investasi",
+      "roi": "Estimasi ROI per tahun",
+      "balikModal": "Estimasi balik modal",
+      "pekerja": "Estimasi pekerja",
+      "luas": "Luas lahan",
+      "sektor": "Sektor",
+      "kelompok": "Kelompok",
+      "belumKelompok": "Belum dikelompokkan",
+      "dokumen": "Dokumen syarat",
+      "jumlahDokumen": "{n, plural, other {# dokumen}}",
+      "dinas": "Dinas pembina",
+      "tanda": {
+        "roi": "Tertinggi",
+        "balikModal": "Tercepat",
+        "pekerja": "Terbanyak"
+      },
+      "unggul": {
+        "roi": "punya estimasi ROI tertinggi ({nilai})",
+        "balikModal": "paling cepat balik modal (estimasi {nilai})",
+        "pekerja": "menyerap pekerja terbanyak (estimasi {nilai})"
+      },
+      "tambah": "Tambah peluang",
+      "hapus": "Hapus {judul}",
+      "lihatDetail": "Lihat detail",
+      "lokasi": "Lokasinya",
+      "petaLabel": "Peta fiktif: letak peluang yang dibandingkan",
+      "kosong": "Belum ada peluang yang dipilih",
+      "kosongKet": "Mulai dari salah satu perbandingan ini, atau pilih sendiri di bawah.",
+      "contohNilai": "Nilai terbesar",
+      "contohRoi": "Estimasi ROI tertinggi",
+      "contohPerikanan": "Perikanan di bawah Rp1 miliar",
+      "sendiri": "Pilih sendiri",
+      "cari": "Cari peluang",
+      "cariContoh": "Cari nama, sektor, atau kecamatan",
+      "tutup": "Tutup",
+      "takCocok": "Tidak ada yang cocok. Coba kata lain.",
+      "ditemukan": "Peluang yang bisa dipilih: {n}"
+    },
+    "prosedur": {
+      "judul": "Prosedur dan persyaratan",
+      "pengantar": "{n, plural, other {# langkah}} dari mencari peluang sampai usaha berjalan, beserta dokumen yang perlu disiapkan.",
+      "dari": "dari {n, plural, other {# langkah}}",
+      "tabBaru": "tab baru",
+      "langkah": {
+        "1": { "label": "Di situs ini", "tautan": "Lihat peluang" },
+        "2": { "label": "Dinas pembina", "tautan": "Ajukan inquiry" },
+        "3": { "label": "Lokasi", "tautan": "Lihat lokasi di peta" },
+        "4": { "label": "Sistem OSS", "tautan": "Buka situs OSS" },
+        "5": { "label": "Dinas terkait", "tautan": "Lihat dokumennya" },
+        "6": { "label": "Dinas terkait", "tautan": "Lihat dinas tiap sektor" },
+        "7": { "label": "Pemerintah daerah", "tautan": "Lacak inquiry" }
+      },
+      "dokumen": "Dokumen yang perlu disiapkan",
+      "dokumenKet": "Pilih sektor dan besar modalnya.",
+      "sektor": "Sektor",
+      "modal": "Modal",
+      "terapkan": "Tampilkan dokumen",
+      "jumlah": "dokumen",
+      "siap": "{n} sudah siap. Catatannya hanya tersimpan di browser ini.",
+      "semuaSiap": "Semua sudah siap.",
+      "sesuai": "Lihat {n, plural, other {# peluang yang sesuai}}",
+      "belumSesuai": "Belum ada peluang di sektor dan modal ini.",
+      "faq": "Yang sering ditanyakan",
+      "semuaFaq": "Semua pertanyaan",
+      "catatan": "Informasi umum untuk simulasi akademik. Aturan resmi mengikuti OSS dan dinas terkait.",
+      "ajakan": "Masih ragu di salah satu langkah?",
+      "tanya": "Tanya dinas",
+      "lacak": "Lacak inquiry"
+    },
+    "syaratSkala": {
+      "kecil": [
+        "Nomor Induk Berusaha (NIB) yang diterbitkan melalui sistem OSS",
+        "Proposal usaha sederhana berisi rencana produksi dan pemasaran"
+      ],
+      "menengah": [
+        "Nomor Induk Berusaha (NIB) yang diterbitkan melalui sistem OSS",
+        "Konfirmasi kesesuaian lokasi dengan rencana tata ruang",
+        "Dokumen lingkungan sesuai tingkat risiko usaha"
+      ],
+      "besar": [
+        "Nomor Induk Berusaha (NIB) yang diterbitkan melalui sistem OSS",
+        "Persetujuan kesesuaian kegiatan pemanfaatan ruang",
+        "Persetujuan lingkungan berdasarkan kajian dampak lingkungan",
+        "Studi kelayakan teknis dan finansial"
+      ]
+    },
+    "syaratSektor": {
+      "pertanian": "Rencana kemitraan dengan kelompok tani setempat sebagai pemasok bahan baku",
+      "perikanan": "Rekomendasi teknis dari Dinas Kelautan dan Perikanan Kabupaten ABC",
+      "pariwisata": "Rencana pengelolaan pengunjung, kebersihan, dan akses publik ke kawasan",
+      "industri": "Rencana pengelolaan limbah dan emisi kegiatan industri",
+      "perdagangan": "Kajian dampak lalu lintas dan rencana area parkir",
+      "energi": "Kajian teknis potensi sumber energi di lokasi",
+      "ekonomi-kreatif": "Rencana pelibatan pelaku kreatif dan perajin lokal"
+    }
+  }
+}

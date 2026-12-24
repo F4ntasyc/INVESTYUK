@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getTranslations } from "next-intl/server";
-import { validasiCari, type HasilCari } from "@/lib/beranda/cari";
+import { bacaJumlah, validasiCari, type HasilCari } from "@/lib/beranda/cari";
 import { getClientIp, hashIp } from "@/lib/client-ip";
 import { queryOpportunities } from "@/lib/data/opportunities";
 import { formatJutaTepat } from "@/lib/format";
@@ -31,10 +31,11 @@ export async function GET(request: NextRequest) {
   }
 
   const { q, locale } = kueri;
+  const jumlah = bacaJumlah(request.nextUrl.searchParams);
   try {
     const [t, res] = await Promise.all([
       getTranslations({ locale, namespace: "beranda.hasil" }),
-      queryOpportunities(locale, { q, pageSize: 3, includeDistricts: true }),
+      queryOpportunities(locale, { q, pageSize: jumlah, includeDistricts: true }),
     ]);
     const token = res.search?.detected ?? [];
     const slug = (tipe: string) =>
@@ -86,8 +87,10 @@ export async function GET(request: NextRequest) {
         ? { dari: koreksi.map((c) => c.from).join(", "), ke: ke.join(", ") }
         : null,
       hasil: (kosong ? [] : res.items).map((o) => ({
+        id: o.id,
         slug: o.slug,
         judul: o.title,
+        foto: o.imageSrc,
         kecamatan: o.districtName,
         kecamatanSlug: o.districtSlug,
         sektor: o.sectorName,

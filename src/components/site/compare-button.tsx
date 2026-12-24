@@ -2,42 +2,9 @@
 
 import { Check, Plus, Scale } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
 import { cn } from "cn";
-
-// Daftar id peluang yang akan dibandingkan, disimpan di localStorage (maks 3).
-// Halaman /bandingkan (nanti) membaca kunci yang sama.
-const KEY = "investyuk:bandingkan";
-const EVENT = "investyuk:bandingkan-berubah";
-const MAX = 3;
-
-function readRaw(): string {
-  try {
-    return window.localStorage.getItem(KEY) ?? "[]";
-  } catch {
-    return "[]";
-  }
-}
-
-function parse(raw: string): number[] {
-  try {
-    const value: unknown = JSON.parse(raw);
-    return Array.isArray(value)
-      ? value.filter((v): v is number => Number.isInteger(v)).slice(0, MAX)
-      : [];
-  } catch {
-    return [];
-  }
-}
-
-function subscribe(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  window.addEventListener(EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(EVENT, onChange);
-  };
-}
+import { bacaBanding, MAKS_BANDING, simpanBanding, usePilihanBanding } from "./pilihan-banding";
 
 export function CompareButton({
   id,
@@ -45,14 +12,15 @@ export function CompareButton({
   judul,
 }: {
   id: number;
-  /** "ikon": tombol persegi tanpa teks (kartu Beranda); `judul` peluang masuk ke labelnya. */
-  varian?: "teks" | "ikon";
+  /**
+   * "ikon": tombol persegi tanpa teks (kartu); `judul` peluang masuk ke labelnya.
+   * "kotak": tombol bergaris dengan ikon dan teks (halaman detail).
+   */
+  varian?: "teks" | "ikon" | "kotak";
   judul?: string;
 }) {
   const t = useTranslations("peluang.card");
-  const raw = useSyncExternalStore(subscribe, readRaw, () => "[]");
-  const ids = parse(raw);
-  const selected = ids.includes(id);
+  const selected = usePilihanBanding().includes(id);
   const [message, setMessage] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -63,40 +31,36 @@ export function CompareButton({
   }
 
   function toggle() {
-    const current = parse(readRaw());
+    const current = bacaBanding();
     let next: number[];
     if (current.includes(id)) {
       next = current.filter((v) => v !== id);
-    } else if (current.length >= MAX) {
+    } else if (current.length >= MAKS_BANDING) {
       announce(t("compareFull"));
       return;
     } else {
       next = [...current, id];
     }
-    try {
-      window.localStorage.setItem(KEY, JSON.stringify(next));
-      window.dispatchEvent(new Event(EVENT));
+    if (!simpanBanding(next)) announce(t("compareError"));
+    else
       announce(
-        next.includes(id)
-          ? t("compareAdded", { count: next.length })
-          : t("compareRemoved"),
+        next.includes(id) ? t("compareAdded", { count: next.length }) : t("compareRemoved"),
       );
-    } catch {
-      announce(t("compareError"));
-    }
   }
 
-  if (varian === "ikon") {
+  if (varian !== "teks") {
+    const kotak = varian === "kotak";
     return (
       <div className="relative">
         <button
           type="button"
           onClick={toggle}
           aria-pressed={selected}
-          aria-label={judul ? `${t("compare")}: ${judul}` : t("compare")}
-          className="kartu-ikon"
+          aria-label={kotak ? undefined : judul ? `${t("compare")}: ${judul}` : t("compare")}
+          className={kotak ? "tombol-kotak" : "kartu-ikon"}
         >
           <Scale aria-hidden />
+          {kotak ? t(selected ? "compareOn" : "compare") : null}
         </button>
         <p role="status" className="kartu-pesan">
           {message}

@@ -26,6 +26,10 @@ type Props = {
   keterangan?: Readonly<Record<string, string>>;
   /** Gelombang berulang; null atau tidak diisi = diam. */
   ombak?: readonly string[] | "semua" | null;
+  /** Kecamatan yang dipilih pengunjung: diberi garis tepi. */
+  terpilih?: readonly string[];
+  /** Tanpa nama kecamatan, bila titik di atasnya sudah memakai tempatnya. */
+  tanpaNama?: boolean;
   /** "datar": semua kecamatan sama tinggi, untuk peta dengan jalan dan pin. */
   gaya?: "timbul" | "datar";
   onSorot?: (slug: string | null) => void;
@@ -51,6 +55,8 @@ export function PetaHidup({
   sorot = null,
   keterangan,
   ombak = null,
+  terpilih,
+  tanpaNama = false,
   gaya = "timbul",
   onSorot,
   onPilih,
@@ -144,32 +150,35 @@ export function PetaHidup({
             className="timbul"
             data-kec={slug}
             data-sorot={sorot === slug ? "" : undefined}
+            data-terpilih={terpilih?.includes(slug) ? "" : undefined}
             {...status(slug)}
           >
             <Timbul slug={slug} />
           </g>
         ))}
         {lapisan}
-        <g className="peta-label" aria-hidden="true">
-          {KECAMATAN_PETA.map(({ slug, nama, tengah: [x, y] }) => {
-            const [awal, ...sisa] = nama.split(" ");
-            return (
-              <text key={slug} x={x} y={y} {...status(slug)}>
-                <tspan x={x} dy="-.4em">
-                  {awal}
-                </tspan>
-                <tspan x={x} dy="1.08em">
-                  {sisa.join(" ")}
-                </tspan>
-                {keterangan?.[slug] ? (
-                  <tspan className="peta-ket" x={x} dy="1.45em">
-                    {keterangan[slug]}
+        {tanpaNama ? null : (
+          <g className="peta-label" aria-hidden="true">
+            {KECAMATAN_PETA.map(({ slug, nama, tengah: [x, y] }) => {
+              const [awal, ...sisa] = nama.split(" ");
+              return (
+                <text key={slug} x={x} y={y} {...status(slug)}>
+                  <tspan x={x} dy="-.4em">
+                    {awal}
                   </tspan>
-                ) : null}
-              </text>
-            );
-          })}
-        </g>
+                  <tspan x={x} dy="1.08em">
+                    {sisa.join(" ")}
+                  </tspan>
+                  {keterangan?.[slug] ? (
+                    <tspan className="peta-ket" x={x} dy="1.45em">
+                      {keterangan[slug]}
+                    </tspan>
+                  ) : null}
+                </text>
+              );
+            })}
+          </g>
+        )}
       </svg>
       {children ? <div className="peta-lapis">{children}</div> : null}
     </div>

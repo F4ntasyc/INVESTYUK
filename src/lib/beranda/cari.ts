@@ -13,10 +13,12 @@ export type HasilCari = {
   chip: { key: string; label: string }[];
   /** null bila tidak ada kata yang dikoreksi. */
   koreksi: { dari: string; ke: string } | null;
-  /** Tiga hasil teratas. */
+  /** Hasil teratas, sebanyak parameter `jumlah`. */
   hasil: {
+    id: number;
     slug: string;
     judul: string;
+    foto: string;
     kecamatan: string;
     kecamatanSlug: string;
     sektor: string;
@@ -26,6 +28,12 @@ export type HasilCari = {
   /** Kecamatan dari semua peluang yang cocok. */
   kecamatan: string[];
 };
+
+/** Banyaknya hasil yang diminta; bawaannya tiga. */
+export function bacaJumlah(params: URLSearchParams): number {
+  const n = Number(params.get("jumlah"));
+  return Number.isInteger(n) && n >= 1 && n <= 12 ? n : 3;
+}
 
 export type KueriCari = { ok: true; q: string; locale: Locale } | { ok: false; galat: "q" | "locale" };
 

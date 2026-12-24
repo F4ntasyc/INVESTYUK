@@ -1,0 +1,217 @@
+{
+  "keputusan": {
+    "umum": {
+      "tahun": "{n} years",
+      "hektare": "{n} ha",
+      "orang": "{n} people",
+      "belumAda": "Not set",
+      "inquiry": "Send an inquiry",
+      "salin": "Copy link",
+      "tersalin": "Link copied",
+      "gagalSalin": "Copy it from the address bar",
+      "estimasi": "Value, ROI, payback and jobs are estimates, not financial advice.",
+      "petaFiktif": "The map and addresses are fictional."
+    },
+    "centang": {
+      "siap": "of {total} ready"
+    },
+    "detail": {
+      "ringkasan": "Key figures",
+      "luas": "Land area",
+      "tentang": "About this opportunity",
+      "banding": "Compared with {n, plural, one {# other opportunity} other {# others}}",
+      "ini": "This one",
+      "sektorSama": "Same sector",
+      "sektorLain": "Other sectors",
+      "ukuran": {
+        "nilai": "Investment value",
+        "roi": "Estimated annual ROI",
+        "balikModal": "Estimated payback",
+        "pekerja": "Estimated jobs"
+      },
+      "posisi": {
+        "nilai": {
+          "atas": "The largest of all",
+          "bawah": "The smallest of all",
+          "lebih": "Larger than {n, plural, one {# other} other {# others}}",
+          "kurang": "Smaller than {n, plural, one {# other} other {# others}}",
+          "sama": "The same as all the others"
+        },
+        "roi": {
+          "atas": "The highest of all",
+          "bawah": "The lowest of all",
+          "lebih": "Higher than {n, plural, one {# other} other {# others}}",
+          "kurang": "Lower than {n, plural, one {# other} other {# others}}",
+          "sama": "The same as all the others"
+        },
+        "balikModal": {
+          "atas": "The fastest of all",
+          "bawah": "The slowest of all",
+          "lebih": "Faster than {n, plural, one {# other} other {# others}}",
+          "kurang": "Slower than {n, plural, one {# other} other {# others}}",
+          "sama": "The same as all the others"
+        },
+        "pekerja": {
+          "atas": "The most of all",
+          "bawah": "The fewest of all",
+          "lebih": "More than {n, plural, one {# other} other {# others}}",
+          "kurang": "Fewer than {n, plural, one {# other} other {# others}}",
+          "sama": "The same as all the others"
+        }
+      },
+      "tanpaData": "{n, plural, one {# opportunity has} other {# opportunities have}} no data yet and are not counted.",
+      "syarat": "Requirements and documents",
+      "syaratKet": "Tick what you have ready. Your ticks stay in this browser.",
+      "alur": "See the full process",
+      "lokasi": "Location",
+      "pelabuhan": "Nearest harbour by road: {nama}.",
+      "lainDi": "See others in {kecamatan}",
+      "dinas": "Supervising agency",
+      "serupa": "Similar opportunities",
+      "semuaSektor": "All in {sektor}",
+      "pilihFoto": "Choose a photo",
+      "foto": "Photo {n}"
+    },
+    "rekomendasi": {
+      "judul": "Recommended opportunities",
+      "pengantar": "Fill in what matters to you. Each opportunity is scored out of 100, and you can see where the points come from.",
+      "bobot": "How the 100 points are split",
+      "peta": "Fictional map of ABC Regency with the ranking of the recommendations",
+      "pilihan": "Your choices",
+      "kosongkan": "Clear",
+      "sektor": "Sector",
+      "kecamatan": "District",
+      "bolehBanyak": "Choose one or more",
+      "bolehPeta": "Choose one or more, or click an island on the map",
+      "modal": "Your capital",
+      "modalSemua": "Any",
+      "kecil": "Under IDR 1 billion",
+      "menengah": "IDR 1–25 billion",
+      "besar": "Over IDR 25 billion",
+      "prioritas": "Your priority",
+      "prioritasSemua": "Anything",
+      "payback": "Quick payback",
+      "roi": "High ROI",
+      "jobs": "Many jobs",
+      "kirim": "Show recommendations",
+      "keHasil": "See results, top score {skor}",
+      "kePeluang": "See opportunities",
+      "hasil": "Recommendation results",
+      "teratas": "Top {n} of {total, plural, one {# opportunity} other {# opportunities}}",
+      "status": "Top score {skor}: {judul}",
+      "belum": "No choices yet",
+      "belumKet": "Start from one of these examples or choose for yourself. For now, the list below puts featured opportunities first, then ROI and payback.",
+      "contohPayback": "Small capital, quick payback",
+      "contohPesisir": "Tourism and fisheries on the coast",
+      "contohPekerja": "Large projects, many jobs",
+      "tigaTeratas": "Compare the top three",
+      "peringkat": "Rank {n}",
+      "pekerja": "Est. jobs",
+      "petaFiktif": "The map is fictional.",
+      "catatan": "Scores follow fixed rules applied to the opportunity data. They are not financial advice.",
+      "kosong": "There are no opportunities to recommend yet."
+    },
+    "banding": {
+      "judul": "Compare opportunities",
+      "pengantar": "Up to three opportunities side by side.",
+      "tabel": "Opportunity comparison",
+      "status": "Opportunities being compared: {n}",
+      "aspek": "Aspect",
+      "memuat": "Loading your selection…",
+      "nilai": "Investment value",
+      "roi": "Estimated annual ROI",
+      "balikModal": "Estimated payback",
+      "pekerja": "Estimated jobs",
+      "luas": "Land area",
+      "sektor": "Sector",
+      "kelompok": "Group",
+      "belumKelompok": "Not grouped yet",
+      "dokumen": "Required documents",
+      "jumlahDokumen": "{n, plural, one {# document} other {# documents}}",
+      "dinas": "Supervising agency",
+      "tanda": {
+        "roi": "Highest",
+        "balikModal": "Fastest",
+        "pekerja": "Most"
+      },
+      "unggul": {
+        "roi": "has the highest estimated ROI ({nilai})",
+        "balikModal": "pays back fastest (estimated {nilai})",
+        "pekerja": "creates the most jobs (estimated {nilai})"
+      },
+      "tambah": "Add another",
+      "hapus": "Remove {judul}",
+      "lihatDetail": "View details",
+      "lokasi": "Where they are",
+      "petaLabel": "Fictional map: sites of the compared opportunities",
+      "kosong": "Nothing selected yet",
+      "kosongKet": "Start from one of these comparisons, or pick your own below.",
+      "contohNilai": "Largest value",
+      "contohRoi": "Highest estimated ROI",
+      "contohPerikanan": "Fisheries under IDR 1 billion",
+      "sendiri": "Pick your own",
+      "cari": "Search opportunities",
+      "cariContoh": "Search by name, sector or district",
+      "tutup": "Close",
+      "takCocok": "No match. Try another word.",
+      "ditemukan": "Opportunities to choose from: {n}"
+    },
+    "prosedur": {
+      "judul": "Steps and documents",
+      "pengantar": "{n, plural, one {# step} other {# steps}} from finding an opportunity to running your business, with the documents to prepare.",
+      "dari": "of {n, plural, one {# step} other {# steps}}",
+      "tabBaru": "new tab",
+      "langkah": {
+        "1": { "label": "On this site", "tautan": "See opportunities" },
+        "2": { "label": "Supervising agency", "tautan": "Send an inquiry" },
+        "3": { "label": "On site", "tautan": "See sites on the map" },
+        "4": { "label": "OSS system", "tautan": "Open the OSS site" },
+        "5": { "label": "Relevant offices", "tautan": "See the documents" },
+        "6": { "label": "Relevant offices", "tautan": "See each sector’s agency" },
+        "7": { "label": "Regency government", "tautan": "Track an inquiry" }
+      },
+      "dokumen": "Documents to prepare",
+      "dokumenKet": "Choose a sector and an investment size.",
+      "sektor": "Sector",
+      "modal": "Investment size",
+      "terapkan": "Show documents",
+      "jumlah": "documents",
+      "siap": "{n} ready. Your ticks stay in this browser.",
+      "semuaSiap": "All ready.",
+      "sesuai": "See {n, plural, one {# matching opportunity} other {# matching opportunities}}",
+      "belumSesuai": "No opportunities in this sector and size yet.",
+      "faq": "Common questions",
+      "semuaFaq": "All questions",
+      "catatan": "General information for an academic simulation. Official rules follow OSS and the relevant offices.",
+      "ajakan": "Unsure about a step?",
+      "tanya": "Ask an agency",
+      "lacak": "Track an inquiry"
+    },
+    "syaratSkala": {
+      "kecil": [
+        "A Business Identification Number (NIB) issued through the OSS system",
+        "A simple business proposal covering production and marketing plans"
+      ],
+      "menengah": [
+        "A Business Identification Number (NIB) issued through the OSS system",
+        "Confirmation that the site fits the spatial plan",
+        "Environmental documents matching the business risk level"
+      ],
+      "besar": [
+        "A Business Identification Number (NIB) issued through the OSS system",
+        "Approval that the planned land use fits the spatial plan",
+        "Environmental approval based on an environmental impact assessment",
+        "A technical and financial feasibility study"
+      ]
+    },
+    "syaratSektor": {
+      "pertanian": "A partnership plan with local farmer groups as raw-material suppliers",
+      "perikanan": "A technical recommendation from the ABC Regency Marine Affairs and Fisheries Office",
+      "pariwisata": "A plan for visitor management, cleanliness and public access to the site",
+      "industri": "A waste and emissions management plan for the industrial activity",
+      "perdagangan": "A traffic impact review and parking plan",
+      "energi": "A technical assessment of the energy resource on site",
+      "ekonomi-kreatif": "A plan to involve local creative workers and craftspeople"
+    }
+  }
+}

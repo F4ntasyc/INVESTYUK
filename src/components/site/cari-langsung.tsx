@@ -15,7 +15,7 @@ export type HasilLangsungState = { q: string; data: HasilCari } | null;
  * hasil lama tidak pernah menimpa yang baru. Bila gagal, hasil dikosongkan dan kolom
  * cari tetap bekerja sebagai form GET biasa.
  */
-export function useCariLangsung() {
+export function useCariLangsung(jumlah = 3) {
   const locale = useLocale();
   const [hasil, setHasil] = useState<HasilLangsungState>(null);
   const batalkan = useRef<() => void>(() => {});
@@ -32,7 +32,7 @@ export function useCariLangsung() {
       const jam = setTimeout(async () => {
         let baru: HasilLangsungState = null;
         try {
-          const res = await fetch(`/api/cari?${new URLSearchParams({ q, locale })}`, {
+          const res = await fetch(`/api/cari?${new URLSearchParams({ q, locale, jumlah: String(jumlah) })}`, {
             signal: pembatal.signal,
           });
           if (res.ok) baru = { q, data: (await res.json()) as HasilCari };
@@ -46,7 +46,7 @@ export function useCariLangsung() {
         pembatal.abort();
       };
     },
-    [locale],
+    [locale, jumlah],
   );
 
   const bersih = useCallback(() => {

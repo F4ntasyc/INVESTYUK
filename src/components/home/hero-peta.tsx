@@ -10,7 +10,7 @@ import { PETA_BATAS } from "@/lib/peta/kecamatan";
 import type { Mesin } from "./hero-mesin";
 
 /** Bentuknya sama dengan satu hasil /api/cari, jadi keduanya bisa tampil di kartu. */
-export type KartuHero = HasilCari["hasil"][number];
+export type KartuHero = Omit<HasilCari["hasil"][number], "id" | "foto">;
 
 /** Hasil pencarian yang sedang disorot di peta. */
 export type Sorotan = Pick<HasilCari, "kecamatan" | "hasil"> | null;

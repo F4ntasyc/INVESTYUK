@@ -1,46 +1,15 @@
 import "server-only";
+import { cache } from "react";
 import type { Prisma } from "@/generated/prisma/client";
 import type { Locale } from "@/i18n/routing";
-import type { OpportunityCardData } from "@/lib/data/opportunities";
-import { formatRupiah, formatRupiahPendek } from "@/lib/format";
+import { getTerbit } from "@/lib/data/beranda";
+import { toCard, type OpportunityWithCard } from "@/lib/data/opportunities";
 import { estimateReadingMinutes } from "@/lib/markdown";
 import { prisma } from "@/lib/prisma";
 import { rankSimilarOpportunities, type ScorableOpportunity } from "@/lib/recommend/score";
 import { toSectorColor } from "@/lib/sector-colors";
 
-const cardInclude = {
-  sector: true,
-  district: true,
-  cluster: true,
-  images: { orderBy: { sortOrder: "asc" }, take: 1 },
-} satisfies Prisma.OpportunityInclude;
-
-type WithCard = Prisma.OpportunityGetPayload<{ include: typeof cardInclude }>;
-
-function toCard(o: WithCard, locale: Locale): OpportunityCardData {
-  const en = locale === "en";
-  const image = o.images[0];
-  return {
-    id: o.id,
-    slug: o.slug,
-    title: en ? o.titleEn : o.titleId,
-    sectorSlug: o.sector.slug,
-    sectorName: en ? o.sector.nameEn : o.sector.nameId,
-    sectorColor: toSectorColor(o.sector.color),
-    sectorIcon: o.sector.icon,
-    districtSlug: o.district.slug,
-    districtName: o.district.name,
-    value: formatRupiah(o.investmentValue, locale),
-    valueShort: formatRupiahPendek(o.investmentValue, locale),
-    estRoiPercent: Number(o.estRoiPercent),
-    paybackYears: Number(o.paybackYears),
-    imageSrc: o.coverImageUrl ?? image?.url ?? "/images/hero.svg",
-    imageAlt: (en ? image?.altEn : image?.altId) ?? (en ? o.titleEn : o.titleId),
-    clusterLabel: o.cluster ? (en ? o.cluster.labelEn : o.cluster.labelId) : null,
-  };
-}
-
-function toScorable(o: WithCard, locale: Locale): ScorableOpportunity {
+function toScorable(o: OpportunityWithCard, locale: Locale): ScorableOpportunity {
   const en = locale === "en";
   return {
     id: o.id,
@@ -58,11 +27,8 @@ function toScorable(o: WithCard, locale: Locale): ScorableOpportunity {
   };
 }
 
-export async function getOpportunityDetail(
-  locale: Locale,
-  slug: string,
-  userId?: string | null,
-) {
+/** Dipanggil halaman dan metadatanya; database cukup dibaca sekali per permintaan. */
+export const getOpportunityDetail = cache(async (locale: Locale, slug: string) => {
   const o = await prisma.opportunity.findFirst({
     where: { slug, status: "PUBLISHED" },
     include: {
@@ -75,18 +41,7 @@ export async function getOpportunityDetail(
   });
   if (!o) return null;
 
-  const [candidates, savedRow] = await Promise.all([
-    prisma.opportunity.findMany({
-      where: { status: "PUBLISHED", id: { not: o.id } },
-      include: cardInclude,
-    }),
-    userId
-      ? prisma.savedOpportunity.findUnique({
-          where: { userId_opportunityId: { userId, opportunityId: o.id } },
-          select: { opportunityId: true },
-        })
-      : Promise.resolve(null),
-  ]);
+  const candidates = (await getTerbit()).filter((c) => c.id !== o.id);
 
   const en = locale === "en";
   const targetScorable: ScorableOpportunity = {
@@ -148,23 +103,22 @@ export async function getOpportunityDetail(
       slug: o.district.slug,
     },
     address: o.address,
-    latitude: Number(o.latitude),
-    longitude: Number(o.longitude),
-    value: formatRupiah(o.investmentValue, locale),
+    investmentValue: o.investmentValue,
     estRoiPercent: Number(o.estRoiPercent),
     paybackYears: Number(o.paybackYears),
     landAreaHa: o.landAreaHa ? Number(o.landAreaHa) : null,
     jobsEstimate: o.jobsEstimate,
-    clusterLabel: o.cluster ? (en ? o.cluster.labelEn : o.cluster.labelId) : null,
+    cluster: o.cluster
+      ? { id: o.cluster.id, label: en ? o.cluster.labelEn : o.cluster.labelId }
+      : null,
     images,
     requirements: o.requirements.map((r) => ({
       id: r.id,
       text: en ? r.textEn : r.textId,
     })),
-    isSaved: Boolean(savedRow),
     similar,
   };
-}
+});
 
 export async function getProceduresData(locale: Locale) {
   const [steps, faqs] = await Promise.all([

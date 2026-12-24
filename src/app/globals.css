@@ -7,6 +7,7 @@
 @import "../components/peta/peta.css" layer(components);
 @import "../components/jelajah/jelajah.css" layer(components);
 @import "../components/peluang/peluang.css" layer(components);
+@import "../components/keputusan/keputusan.css" layer(components);
 
 /*
  * Varian `dark:` hanya aktif bila ada class .dark (tidak pernah dipasang).

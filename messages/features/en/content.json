@@ -14,47 +14,6 @@
       "guestNote": "Saved in this browser. Sign in to sync to your account.",
       "error": "Could not save opportunity."
     },
-    "detail": {
-      "aboutTitle": "Project Description",
-      "requirementsTitle": "Requirements & Documents",
-      "locationTitle": "Project Location",
-      "agencyTitle": "Lead Agency",
-      "similarTitle": "Similar Opportunities",
-      "similarSubtitle": "Selected by similarity of capital scale, ROI, payback period, and sector.",
-      "value": "Investment value",
-      "roi": "Est. annual ROI",
-      "payback": "Est. payback",
-      "land": "Land area",
-      "jobs": "Est. jobs",
-      "years": "{value} years",
-      "hectares": "{value} ha",
-      "people": "{value} people",
-      "na": "—",
-      "cluster": "Group {name}",
-      "inquiryCta": "Submit Inquiry",
-      "disclaimer": "All investment values, ROI, and payback figures are estimates (fictional data), not financial advice.",
-      "galleryLabel": "Project image gallery",
-      "galleryThumb": "View image {index}"
-    },
-    "procedure": {
-      "title": "Investment Procedures & Requirements",
-      "intro": "Follow the steps below from expressing initial interest through realizing an investment in Regency ABC.",
-      "stepsTitle": "Process Steps",
-      "stepLabel": "Step {num}",
-      "checklistTitle": "General Document Checklist",
-      "checklistItems": [
-        "Authorized representative ID / business deed (NIB via OSS)",
-        "Brief business plan or project summary",
-        "Overview of land or location requirements",
-        "Letter of interest or official question via the Inquiry form",
-        "Environmental / technical permits per business type (after agency review)"
-      ],
-      "faqTitle": "Frequently Asked Questions",
-      "seeAllFaq": "View all FAQs",
-      "ctaTitle": "Ready to start a conversation?",
-      "ctaBody": "Send your questions via the Inquiry form without creating an account.",
-      "ctaButton": "Submit Inquiry"
-    },
     "faq": {
       "title": "Frequently Asked Questions",
       "intro": "Quick answers about opportunities, procedures, inquiries, and INVESTYUK's smart features.",

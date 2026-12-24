@@ -9,7 +9,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { bacaGerak, useGerak } from "@/components/site/gerak";
+import { useGerak } from "@/components/site/gerak";
+import { catatPosisi, geserBaris, type Posisi } from "@/components/site/geser-baris";
 import { Link } from "@/i18n/navigation";
 import {
   recommendAction,
@@ -21,6 +22,7 @@ import { cariKecamatan, KECAMATAN_PETA, PETA_VIEW_BOX } from "@/lib/peta/kecamat
 import { kecocokan } from "@/lib/recommend/poin";
 import { isi } from "@/lib/teks";
 import { Timbul } from "./kecamatan-timbul";
+import { Poin } from "./poin-skor";
 
 type Opsi = { value: string; label: string };
 
@@ -157,46 +159,6 @@ function Skor({ hasil: o }: { hasil: HasilRekomendasi }) {
   );
 }
 
-function Poin({ poin }: { poin: NonNullable<HasilRekomendasi["poin"]> }) {
-  const t = useTranslations("beranda.rekomendasi");
-  return (
-    <ul className="rek-poin" aria-label={t("rincian")}>
-      {poin.map(({ kriteria, nilai }) => (
-        <li key={kriteria} data-kosong={nilai ? undefined : ""}>
-          <span>{t(`kriteria.${kriteria}`)}</span>{" "}
-          <i
-            aria-hidden
-            data-penuh={nilai && nilai.poin === nilai.penuh ? "" : undefined}
-            style={
-              { "--p": nilai?.penuh ? nilai.poin / nilai.penuh : 0 } as React.CSSProperties
-            }
-          />
-          <span>
-            {nilai ? (
-              <>
-                <b>{nilai.poin}</b> {isi(t.raw("dariPenuh"), { penuh: nilai.penuh })}
-              </>
-            ) : (
-              t("tidakDinilai")
-            )}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-type Posisi = Map<string, { x: number; y: number }>;
-
-function catatPosisi(daftar: HTMLElement | null): Posisi {
-  const posisi: Posisi = new Map();
-  for (const el of daftar?.children ?? []) {
-    if (el instanceof HTMLElement && el.dataset.id)
-      posisi.set(el.dataset.id, { x: el.offsetLeft, y: el.offsetTop });
-  }
-  return posisi;
-}
-
 function DaftarHasil({
   daftar,
   posisiLamaRef,
@@ -217,28 +179,7 @@ function DaftarHasil({
   useLayoutEffect(() => {
     const lama = posisiLamaRef.current;
     if (!lama) return;
-    const kini = catatPosisi(daftar.current);
-    posisiLamaRef.current = kini;
-    if (bacaGerak() === "mati") return;
-    for (const el of daftar.current?.children ?? []) {
-      const p = el instanceof HTMLElement && el.dataset.id && kini.get(el.dataset.id);
-      if (!p) continue;
-      const dulu = lama.get(el.dataset.id!);
-      if (!dulu) {
-        el.animate([{ opacity: 0, transform: "scale(.9)" }, { opacity: 1, transform: "none" }], {
-          duration: 420,
-          easing: "ease-out",
-        });
-      } else if (dulu.x !== p.x || dulu.y !== p.y) {
-        el.animate(
-          [
-            { transform: `translate(${dulu.x - p.x}px, ${dulu.y - p.y}px)` },
-            { transform: "none" },
-          ],
-          { duration: 620, easing: "cubic-bezier(.2,.8,.2,1)" },
-        );
-      }
-    }
+    posisiLamaRef.current = geserBaris(daftar.current, lama);
   }, [hasil, daftar, posisiLamaRef]);
 
   return (

@@ -45,13 +45,28 @@ export const PIN_TETAP: Readonly<Record<string, Titik>> = {
   "pabrik-pengolahan-kopi": [1102, 114],
 };
 
-export const PELABUHAN: readonly { nama: string; titik: Titik }[] = [
-  { nama: "Pelabuhan Sari Mekar", titik: [394, 342] },
-  { nama: "Pelabuhan Kota Harapan", titik: [790, 478] },
-  { nama: "Dermaga Karang Biru", titik: [878, 538] },
-  { nama: "Pelabuhan Lazuardi", titik: [1154, 470] },
-  { nama: "Pelabuhan Muara Sentosa", titik: [1230, 274] },
+export type Pelabuhan = {
+  nama: string;
+  titik: Titik;
+  /** Kecamatan yang bisa mencapainya lewat jalan (satu pulau). */
+  melayani: readonly string[];
+};
+
+export const PELABUHAN: readonly Pelabuhan[] = [
+  { nama: "Pelabuhan Sari Mekar", titik: [394, 342], melayani: ["sari-mekar"] },
+  {
+    nama: "Pelabuhan Kota Harapan",
+    titik: [790, 478],
+    melayani: ["kota-harapan", "lembah-cempaka", "gunung-damar", "bukit-kenanga", "padang-seroja"],
+  },
+  { nama: "Dermaga Karang Biru", titik: [878, 538], melayani: ["pantai-karang-biru"] },
+  { nama: "Pelabuhan Lazuardi", titik: [1154, 470], melayani: ["teluk-lazuardi"] },
+  { nama: "Pelabuhan Muara Sentosa", titik: [1230, 274], melayani: ["muara-sentosa"] },
 ];
+
+/** Null bila kecamatannya belum ada di data pelabuhan. */
+export const pelabuhanTerdekat = (kecamatan: string): Pelabuhan | null =>
+  PELABUHAN.find((p) => p.melayani.includes(kecamatan)) ?? null;
 
 export const JALAN_UTAMA =
   "M532 251C538 245 552 226 570 214C588 202 620 188 638 182C656 176 673 178 680 177M680 177C688 178 718 178 730 182C742 186 721 198 750 202C779 206 879 204 905 205M905 205C909 209 922 226 930 230C938 234 935 216 954 230C973 244 1028 302 1043 317M794 206C792 229 784 322 782 345M259 283C271 293 308 332 330 342C352 352 383 342 394 342M782 345C782 365 781 444 782 466C783 488 789 476 790 478M740 597C755 594 807 592 830 582C853 572 870 545 878 538M1308 372C1296 378 1257 390 1234 406C1211 422 1183 459 1170 470C1157 481 1157 470 1154 470M1402 187C1387 187 1341 176 1314 186C1287 196 1252 235 1238 250C1224 265 1231 270 1230 274";

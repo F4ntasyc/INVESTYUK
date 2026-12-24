@@ -1253,7 +1253,11 @@
 }
 
 /* ===== Animasi dimatikan: semua diam di keadaan akhir ===== */
-html[data-gerak="mati"] :is(.beranda, .halaman, :is(.beranda, .halaman) *, :is(.beranda, .halaman) *::before, :is(.beranda, .halaman) *::after) {
+/* ::before dan ::after ditulis terpisah karena tidak sah di dalam :is(). */
+html[data-gerak="mati"] :is(.beranda, .halaman),
+html[data-gerak="mati"] :is(.beranda, .halaman) *,
+html[data-gerak="mati"] :is(.beranda, .halaman) *::before,
+html[data-gerak="mati"] :is(.beranda, .halaman) *::after {
   animation: none !important;
   transition: none !important;
 }
