@@ -7,6 +7,7 @@ import { AlurInquiry } from "@/components/home/alur-inquiry";
 import { Edukasi } from "@/components/home/edukasi";
 import { Hero } from "@/components/home/hero";
 import { PeluangPilihan } from "@/components/home/peluang-pilihan";
+import { PitaAngka } from "@/components/home/pita-angka";
 import { Rekomendasi } from "@/components/home/rekomendasi";
 import { CompareBar } from "@/components/listing/compare-bar";
 import { GulirHalus } from "@/components/site/gulir-halus";
@@ -23,9 +24,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   return (
     <div className="beranda">
       <Hero />
-      <PeluangPilihan />
-      <Rekomendasi />
+      <PitaAngka />
       <AksesCepat />
+      <Rekomendasi />
+      <PeluangPilihan />
       <AlurInquiry />
       <Edukasi />
       <CompareBar />

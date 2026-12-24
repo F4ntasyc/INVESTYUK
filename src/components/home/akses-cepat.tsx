@@ -6,12 +6,15 @@ import {
   aman,
   getInquiryPerStatus,
   getLangkahProsedur,
+  getNilaiPerKecamatan,
+  getNilaiPerSektor,
   getNilaiTerbesar,
-  getPeluangPerKecamatan,
 } from "@/lib/data/beranda";
-import { getArticles, getSectorsWithCounts } from "@/lib/data/content";
+import { getArticles } from "@/lib/data/content";
 import { formatNumber } from "@/lib/format";
 import { AksesInteraktif, type ButirAkses } from "./akses-interaktif";
+
+const JUMLAH_BARIS = 6;
 
 type Baris = { key: string | number; kiri: React.ReactNode; kanan?: string };
 
@@ -21,14 +24,16 @@ export async function AksesCepat() {
   const locale = (await getLocale()) as Locale;
   // Tiap cuplikan berdiri sendiri: yang gagal hanya mengosongkan panelnya.
   const [sektor, nilai, kecamatan, prosedur, inquiry, edukasi] = await Promise.all([
-    aman("peluang per sektor", getSectorsWithCounts(locale)),
-    aman("nilai terbesar", getNilaiTerbesar(locale, 5)),
-    aman("peluang per kecamatan", getPeluangPerKecamatan()),
+    aman("nilai per sektor", getNilaiPerSektor(locale)),
+    aman("nilai terbesar", getNilaiTerbesar(locale, JUMLAH_BARIS)),
+    aman("nilai per kecamatan", getNilaiPerKecamatan(locale, JUMLAH_BARIS)),
     aman("prosedur", getLangkahProsedur(locale)),
     aman("inquiry per status", getInquiryPerStatus()),
     aman("artikel", getArticles(locale)),
   ]);
   const angka = (n: number) => formatNumber(n, locale);
+  const hitung = (n: number | undefined, satuan: Parameters<typeof t>[0]) =>
+    n === undefined ? null : { angka: angka(n), satuan: t(satuan, { n }) };
 
   const panel = (judul: string, baris: Baris[] | undefined) => (
     <div className="akses-kartu">
@@ -53,18 +58,18 @@ export async function AksesCepat() {
       key: "sektor",
       href: "/sektor",
       judul: t("sektor"),
-      ket: sektor ? t("sektorKet", { n: sektor.length }) : null,
+      hitungan: hitung(sektor?.jumlah, "sektorKet"),
       panel: panel(
         t("sektorPanel"),
-        sektor?.map((s) => ({
+        sektor?.teratas.map((s) => ({
           key: s.id,
           kiri: (
             <>
-              <SectorIcon name={s.icon} />
-              {s.name}
+              <SectorIcon name={s.ikon} />
+              {s.nama}
             </>
           ),
-          kanan: angka(s.opportunityCount),
+          kanan: s.nilai,
         })),
       ),
     },
@@ -72,27 +77,27 @@ export async function AksesCepat() {
       key: "peluang",
       href: "/peluang",
       judul: t("peluang"),
-      ket: nilai ? t("peluangKet", { n: nilai.total }) : null,
+      hitungan: hitung(nilai?.total, "peluangKet"),
       panel: panel(
         t("peluangPanel"),
-        nilai?.teratas.map((o) => ({ key: o.id, kiri: o.title, kanan: o.value })),
+        nilai?.teratas.map((o) => ({ key: o.id, kiri: o.judul, kanan: o.nilai })),
       ),
     },
     {
       key: "lokasi",
       href: "/peluang?tampilan=peta",
       judul: t("lokasi"),
-      ket: kecamatan ? t("lokasiKet", { n: kecamatan.length }) : null,
+      hitungan: hitung(kecamatan?.jumlah, "lokasiKet"),
       panel: panel(
         t("lokasiPanel"),
-        kecamatan?.map((k) => ({ key: k.slug, kiri: k.nama, kanan: angka(k.jumlah) })),
+        kecamatan?.teratas.map((k) => ({ key: k.id, kiri: k.nama, kanan: k.nilai })),
       ),
     },
     {
       key: "prosedur",
       href: "/prosedur",
       judul: t("prosedur"),
-      ket: prosedur ? t("prosedurKet", { n: prosedur.length }) : null,
+      hitungan: hitung(prosedur?.length, "prosedurKet"),
       panel: panel(
         t("prosedurPanel"),
         prosedur?.slice(0, 7).map((s, i) => ({ key: s.id, kiri: `${i + 1}. ${s.judul}` })),
@@ -102,7 +107,10 @@ export async function AksesCepat() {
       key: "lacak",
       href: "/lacak",
       judul: t("lacak"),
-      ket: t("lacakKet"),
+      hitungan: hitung(
+        inquiry?.reduce((a, q) => a + q.jumlah, 0),
+        "lacakKet",
+      ),
       panel: panel(
         t("lacakPanel"),
         inquiry?.map((q) => ({ key: q.status, kiri: ti(q.status), kanan: angka(q.jumlah) })),
@@ -112,7 +120,7 @@ export async function AksesCepat() {
       key: "edukasi",
       href: "/edukasi",
       judul: t("edukasi"),
-      ket: edukasi ? t("edukasiKet", { n: edukasi.articles.length }) : null,
+      hitungan: hitung(edukasi?.articles.length, "edukasiKet"),
       panel: panel(
         t("edukasiPanel"),
         edukasi?.articles

@@ -18,6 +18,12 @@ export type NavPreview = {
   faq: { tanya: string }[];
 };
 
+/** Isi panel yang siap tampil; teksnya sudah dirangkai di server. */
+export type NavPanel = {
+  wilayah: string;
+  baris: Record<string, { kiri: string; kanan?: string }[]>;
+};
+
 const cache = new Map<Locale, { value: NavPreview; expiresAt: number }>();
 const inflight = new Map<Locale, Promise<NavPreview>>();
 

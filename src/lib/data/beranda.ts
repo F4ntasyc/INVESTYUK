@@ -2,14 +2,13 @@ import "server-only";
 import { cache } from "react";
 import type { Locale } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth/session";
-import { pilihPerKecamatan, pilihUnggulan } from "@/lib/beranda/pilih";
+import { nilaiPer, pilihPerKecamatan, pilihUnggulan, sebaran } from "@/lib/beranda/pilih";
 import {
   cardInclude,
   PUBLISHED,
   toCard,
-  type OpportunityCardData,
-  type OpportunityWithCard,
 } from "@/lib/data/opportunities";
+import { formatRupiahPendek } from "@/lib/format";
 import { cariKecamatan } from "@/lib/peta/kecamatan";
 import { prisma } from "@/lib/prisma";
 
@@ -41,13 +40,6 @@ const getTerbit = cache(() =>
   }),
 );
 
-export type KartuBeranda = OpportunityCardData & { sectorIcon: string | null };
-
-const kartu = (o: OpportunityWithCard, locale: Locale): KartuBeranda => ({
-  ...toCard(o, locale),
-  sectorIcon: o.sector.icon,
-});
-
 /** Kartu penunjuk hero: satu peluang per kecamatan yang ada di peta. */
 export async function getTurHero(locale: Locale) {
   const terbit = await getTerbit();
@@ -55,7 +47,7 @@ export async function getTurHero(locale: Locale) {
     tur: pilihPerKecamatan(terbit)
       .filter((o) => cariKecamatan(o.district.slug))
       .map((o) => {
-        const k = kartu(o, locale);
+        const k = toCard(o, locale);
         return {
           slug: k.slug,
           judul: k.title,
@@ -63,7 +55,7 @@ export async function getTurHero(locale: Locale) {
           kecamatanSlug: k.districtSlug,
           sektor: k.sectorName,
           sektorSlug: k.sectorSlug,
-          nilai: k.value,
+          nilai: k.valueShort,
         };
       }),
     ikonSektor: Object.fromEntries(terbit.map((o) => [o.sector.slug, o.sector.icon ?? ""])),
@@ -71,7 +63,7 @@ export async function getTurHero(locale: Locale) {
 }
 
 export async function getPeluangPilihan(locale: Locale, jumlah: number) {
-  return pilihUnggulan(await getTerbit(), jumlah).map((o) => kartu(o, locale));
+  return pilihUnggulan(await getTerbit(), jumlah).map((o) => toCard(o, locale));
 }
 
 /** Pengguna yang login dan peluang mana saja (dari `ids`) yang sudah disimpannya. */
@@ -98,20 +90,58 @@ export async function getNilaiTerbesar(locale: Locale, jumlah: number) {
             : 1,
       )
       .slice(0, jumlah)
-      .map((o) => kartu(o, locale)),
+      .map((o) => ({
+        id: o.id,
+        judul: locale === "en" ? o.titleEn : o.titleId,
+        nilai: formatRupiahPendek(o.investmentValue, locale),
+      })),
   };
 }
 
-export async function getPeluangPerKecamatan() {
-  const rows = await prisma.district.findMany({
-    orderBy: { name: "asc" },
-    select: {
-      slug: true,
-      name: true,
-      _count: { select: { opportunities: { where: PUBLISHED } } },
-    },
-  });
-  return rows.map((d) => ({ slug: d.slug, nama: d.name, jumlah: d._count.opportunities }));
+/** Null bila belum ada peluang terbit. */
+export async function getTotalNilai(): Promise<bigint | null> {
+  const terbit = await getTerbit();
+  return terbit.length > 0
+    ? terbit.reduce((jumlah, o) => jumlah + o.investmentValue, BigInt(0))
+    : null;
+}
+
+/** Sebaran empat angka untuk investor; null bila belum ada peluang terbit. */
+export async function getAngkaInvestor() {
+  const terbit = await getTerbit();
+  if (terbit.length === 0) return null;
+  const pekerja = terbit.flatMap((o) => (o.jobsEstimate ? [o.jobsEstimate] : []));
+  return {
+    modal: sebaran(terbit.map((o) => Number(o.investmentValue)), true),
+    roi: sebaran(terbit.map((o) => Number(o.estRoiPercent))),
+    balikModal: sebaran(terbit.map((o) => Number(o.paybackYears))),
+    pekerja: pekerja.length
+      ? { ...sebaran(pekerja, true), jumlah: pekerja.reduce((a, b) => a + b, 0) }
+      : null,
+  };
+}
+
+export async function getNilaiPerSektor(locale: Locale) {
+  const [jumlah, terbit] = await Promise.all([prisma.sector.count(), getTerbit()]);
+  return {
+    jumlah,
+    teratas: nilaiPer(terbit, (o) => ({ kunci: o.sector.id, isi: o.sector })).map((s) => ({
+      id: s.kunci,
+      nama: locale === "en" ? s.isi.nameEn : s.isi.nameId,
+      ikon: s.isi.icon,
+      nilai: formatRupiahPendek(s.nilai, locale),
+    })),
+  };
+}
+
+export async function getNilaiPerKecamatan(locale: Locale, jumlahBaris: number) {
+  const [jumlah, terbit] = await Promise.all([prisma.district.count(), getTerbit()]);
+  return {
+    jumlah,
+    teratas: nilaiPer(terbit, (o) => ({ kunci: o.district.id, isi: o.district.name }))
+      .slice(0, jumlahBaris)
+      .map((k) => ({ id: k.kunci, nama: k.isi, nilai: formatRupiahPendek(k.nilai, locale) })),
+  };
 }
 
 export async function getLangkahProsedur(locale: Locale) {

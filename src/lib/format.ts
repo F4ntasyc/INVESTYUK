@@ -11,6 +11,46 @@ export function formatRupiah(value: bigint, locale: Locale): string {
   }).format(value);
 }
 
+const satuanRupiah = [
+  { besar: 1e12, desimal: 2, id: "triliun", en: "trillion" },
+  { besar: 1e9, desimal: 1, id: "miliar", en: "billion" },
+  { besar: 1e6, desimal: 0, id: "juta", en: "million" },
+];
+
+export type RupiahPendek = {
+  /** "Rp" atau "IDR " */
+  awalan: string;
+  /** Angka yang sudah dibulatkan dan ditulis sesuai bahasa: "2,98". */
+  angka: string;
+  /** "triliun"; kosong bila nilainya di bawah satu juta. */
+  satuan: string;
+};
+
+/**
+ * Rupiah dalam satuan terbesar: triliun 2 desimal, miliar 1, juta 0, tanpa nol di belakang.
+ * Pembulatan yang mencapai 1.000 naik satuan (999,96 juta menjadi 1 miliar).
+ */
+export function pecahRupiah(value: bigint, locale: Locale): RupiahPendek {
+  const n = Number(value);
+  let i = satuanRupiah.findIndex((s) => n >= s.besar);
+  // Nilai di bawah satu juta ditulis lengkap; 999.999 juga, karena belum satu juta.
+  const awalan = locale === "en" ? "IDR " : "Rp";
+  if (i === -1) return { awalan, angka: formatNumber(n, locale), satuan: "" };
+
+  const bulat = (k: number) => {
+    const { besar, desimal } = satuanRupiah[k];
+    return Math.round((n / besar) * 10 ** desimal) / 10 ** desimal;
+  };
+  if (i > 0 && bulat(i) >= 1000) i -= 1;
+  return { awalan, angka: formatNumber(bulat(i), locale), satuan: satuanRupiah[i][locale] };
+}
+
+/** "Rp2,98 triliun", "Rp4,8 miliar", "Rp350 juta"; EN "IDR 2.98 trillion". */
+export function formatRupiahPendek(value: bigint, locale: Locale): string {
+  const { awalan, angka, satuan } = pecahRupiah(value, locale);
+  return `${awalan}${angka}${satuan ? ` ${satuan}` : ""}`;
+}
+
 export function formatNumber(value: number, locale: Locale): string {
   return new Intl.NumberFormat(intlLocale[locale]).format(value);
 }

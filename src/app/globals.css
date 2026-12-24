@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 /* Gaya navbar & footer (Tahap 1 Beranda baru). Layer components: utilitas Tailwind tetap menang. */
 @import "../components/site/kerangka.css" layer(components);
+@import "../components/site/bersama.css" layer(components);
 @import "../components/home/beranda.css" layer(components);
 
 /*
@@ -52,9 +53,11 @@
   --on-navy: #c6d5e5; /* teks isi di atas navy */
   --line-field: #c6d3e6; /* tepi kolom cari hero, daftar hasil, dan kartu penunjuk */
   --line-soft: #d8e2f1; /* pemisah baris di section Beranda */
-  --blue-pale: #b9cffa; /* bagian keempat batang skor; dekorasi */
+  --blue-pale: #b9cffa; /* garis tepi di atas biru penuh; dekorasi */
+  --track: #d5e2fb; /* alur batang poin, di atas section-blue */
+  --on-blue: #eef4ff; /* teks sekunder di atas biru penuh (4.7:1) */
+  --line-on-blue: #7fa8fb; /* garis di atas biru penuh */
   --map-soft: #c6d8fa; /* kecamatan yang bukan hasil, di atas section-blue */
-  --map-near: #cfdffb; /* tetangga di gambar kartu */
   --map-on-blue: #4a81f2; /* daratan samar di atas biru penuh */
   --map-on-blue-soft: #2f6bee; /* daratan sangat samar di atas biru penuh */
 

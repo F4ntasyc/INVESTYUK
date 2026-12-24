@@ -7,14 +7,16 @@ export const bentukPeta = (id: string) => `/images/peta-kabupaten.svg#${id}`;
 export function PetaKabupaten({
   className,
   preserveAspectRatio,
+  viewBox = PETA_VIEW_BOX,
 }: {
   className?: string;
   preserveAspectRatio?: string;
+  viewBox?: string;
 }) {
   return (
     <svg
       className={className}
-      viewBox={PETA_VIEW_BOX}
+      viewBox={viewBox}
       preserveAspectRatio={preserveAspectRatio}
       aria-hidden="true"
       focusable="false"

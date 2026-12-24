@@ -7,10 +7,6 @@
     "officialSite": "Official site",
     "images": {
       "logo": "INVESTYUK logo",
-      "hero": "Sunrise over a lake, green hills, rice fields, and a town at the foot of a mountain",
-      "agrowisata": "Horticulture garden for agritourism development",
-      "resortPantai": "Beach and small island for a resort development",
-      "kawasanIndustri": "Factory buildings in an integrated industrial estate",
       "inquiryGedung": "ABC Regency government office building",
       "sektor": {
         "pertanian": "Illustration of farmland and crops",
@@ -203,7 +199,11 @@
       "compareFull": "You already have 3. Remove one first.",
       "compareError": "Comparison can’t be saved in this browser.",
       "value": "Investment value",
-      "cluster": "Group {name}"
+      "cluster": "Group {name}",
+      "estRoi": "Est. ROI",
+      "estPayback": "Est. payback",
+      "years": "{n, plural, one {# year} other {# years}}",
+      "photoNote": "AI-generated illustrations, not the actual locations."
     }
   },
   "comingSoon": {

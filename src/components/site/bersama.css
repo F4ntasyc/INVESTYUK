@@ -1,0 +1,241 @@
+/*
+ * Komponen bersama halaman publik: kartu, angka besar, angka berputar. Diimpor globals.css ke
+ * layer components. Animasi mengikuti data-gerak di <html>; lihat bagian akhir.
+ */
+/* ===== Kartu ===== */
+.kartu {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kartu-gambar {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--tint-hero);
+}
+.kartu-gambar > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.kartu h3 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.kartu h3 a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  content: "";
+}
+.kartu:hover h3 a {
+  text-decoration: underline;
+  text-decoration-color: var(--blue);
+  text-underline-offset: 4px;
+}
+.kartu.kartu h3 a:focus-visible {
+  outline: 0;
+}
+.kartu h3 a:focus-visible::after {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.kartu-sektor {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px 5px 8px;
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.kartu-sektor svg {
+  width: 17px;
+  height: 17px;
+}
+.kartu-ket {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 14px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.kartu-aksi {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+}
+.kartu-ikon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--navy);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.kartu-ikon:hover {
+  background: var(--tint-blue-mid);
+}
+.kartu-ikon[aria-pressed="true"] {
+  background: var(--navy);
+  color: #fff;
+}
+.kartu-ikon svg {
+  width: 19px;
+  height: 19px;
+}
+.kartu-pesan:not(:empty) {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 3;
+  width: max-content;
+  max-width: 200px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--navy);
+  font-size: 13px;
+  line-height: 1.4;
+  color: #fff;
+}
+
+/* ===== Kartu peluang ===== */
+.kartu-peluang {
+  gap: 8px;
+  height: 100%;
+}
+.kartu-peluang .kartu-gambar {
+  aspect-ratio: 3 / 2;
+}
+.kartu-gambar img {
+  object-fit: cover;
+  transition: transform 0.9s var(--ease-kerangka);
+}
+.kartu:is(:hover, :focus-within) .kartu-gambar img {
+  transform: scale(1.05);
+}
+/* Judul lebih dulu di urutan baca, nilai lebih dulu di layar. */
+.kartu-nilai {
+  order: 1;
+  margin-top: 8px;
+  font: 700 clamp(25px, 2.05vw, 34px) / 1.1 var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  color: var(--blue);
+}
+.kartu-peluang h3 {
+  order: 2;
+}
+.kartu-peluang .kartu-ket {
+  order: 3;
+  margin-bottom: auto;
+  font-size: 15px;
+}
+.kartu-angka {
+  display: grid;
+  order: 4;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 6px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line-soft);
+}
+.kartu-angka dt {
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+.kartu-angka dd {
+  margin-top: 2px;
+  font: 600 18px/1.3 var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+.ket-foto {
+  margin-top: 18px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+/* ===== Angka besar ===== */
+.angka-besar {
+  font: 700 clamp(46px, 5.6vw, 92px) / 1.1 var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+.pita .angka-besar {
+  font: inherit;
+  letter-spacing: inherit;
+}
+.angka-besar > [aria-hidden] {
+  display: inline-flex;
+  align-items: baseline;
+}
+.angka-besar b {
+  font-weight: inherit;
+}
+.angka-besar small {
+  margin-left: 0.16em;
+  font-size: 0.44em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.odo {
+  display: inline-flex;
+  height: 1.1em;
+  overflow: hidden;
+}
+.odo-digit {
+  position: relative;
+  display: block;
+  height: 1.1em;
+  overflow: hidden;
+}
+.odo-digit em {
+  font-style: normal;
+  visibility: hidden;
+}
+.odo-digit i {
+  position: absolute;
+  line-height: 1.1;
+  white-space: pre;
+  top: 0;
+  left: 50%;
+  width: 1em;
+  margin-left: -0.5em;
+  font-style: normal;
+  text-align: center;
+  transform: translateY(calc(var(--d) * -1.1em));
+  animation: odo calc(1.5s + var(--n) * 0.28s) cubic-bezier(0.16, 0.84, 0.24, 1)
+    calc(0.12s + var(--w) * 0.13s) backwards;
+}
+@keyframes odo {
+  from {
+    transform: none;
+  }
+}
+
+/* ===== Animasi dimatikan: semua diam di keadaan akhir ===== */
+html[data-gerak="mati"] :is(.kartu, .kartu *, .odo-digit i) {
+  animation: none !important;
+  transition: none !important;
+}

@@ -47,21 +47,26 @@ export function GarisKemajuan({
     let diLayar = false;
     const putar = () => {
       bingkai = 0;
-      if (!diLayar) return;
       const beda = tujuan() - kini;
-      if (Math.abs(beda) >= 0.0004) {
-        kini += beda * 0.09;
-        terapkan(kini);
-      }
-      bingkai = requestAnimationFrame(putar); // tab tersembunyi: browser berhenti memanggilnya
+      if (!diLayar || Math.abs(beda) < 0.0004) return; // tidur sampai halaman digulir lagi
+      kini += beda * 0.09;
+      terapkan(kini);
+      bingkai = requestAnimationFrame(putar);
+    };
+    const bangun = () => {
+      if (diLayar && !bingkai) bingkai = requestAnimationFrame(putar);
     };
     const io = new IntersectionObserver(([e]) => {
       diLayar = e.isIntersecting;
-      if (diLayar && !bingkai) bingkai = requestAnimationFrame(putar);
+      bangun();
     });
     terapkan(kini);
     io.observe(el);
+    addEventListener("scroll", bangun, { passive: true });
+    addEventListener("resize", bangun);
     return () => {
+      removeEventListener("scroll", bangun);
+      removeEventListener("resize", bangun);
       io.disconnect();
       cancelAnimationFrame(bingkai);
       terapkan(1);

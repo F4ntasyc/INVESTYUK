@@ -1,7 +1,8 @@
 // Mesin peta hero di kanvas, dimuat menyusul lewat import().
 //   0-1,9 dtk : gelombang dari timur ke barat mengangkat dan mewarnai tiap kecamatan
-//   lalu      : satu gelombang menyapu selama 3,5 detik, lalu jeda 6 detik
-// Bila tidak ada yang berubah, kanvas tidak digambar ulang.
+//               (dilewati bila `pembuka` false: peta langsung tampil jadi)
+//   lalu      : jeda, satu gelombang menyapu, jeda lagi, dan seterusnya
+// Bila tidak ada yang berubah, putaran berhenti dan kanvas tidak digambar ulang.
 import { KECAMATAN_PETA, PETA_BATAS } from "@/lib/peta/kecamatan";
 import { POLIGON } from "./peta-poligon";
 
@@ -15,11 +16,20 @@ const TIMUR = 1720;
 const BARAT = -30;
 const LEBAR_PEMBUKA = 205;
 const LEBAR_SAPUAN = 215;
+/** Setelah sekian bingkai tanpa perubahan, putaran berhenti sampai dibangunkan. */
+const BINGKAI_DIAM = 6;
 /** Di bawah lebar ini (px): tanpa nama kecamatan, dan kamera bergeser. */
 const LEBAR_HP = 900;
 
+/** Jeda sebelum meminta bingkai berikutnya di layar sentuh. */
+const JEDA_SENTUH_MS = 14;
+/** Pra-render berhenti sejenak tiap sekian milidetik supaya halaman tetap menanggapi. */
+const JATAH_MS = 5;
+
 type Opsi = {
   gerak: boolean;
+  /** Mainkan gelombang pembuka. */
+  pembuka: boolean;
   /** Dipanggil tiap kali tata letak atau gambar berubah. */
   padaGambar: () => void;
   /** Gelombang pembuka selesai. */
@@ -28,12 +38,28 @@ type Opsi = {
 
 export type Mesin = ReturnType<typeof buatMesin>;
 
+const napas = () => new Promise<void>((lanjut) => setTimeout(lanjut));
 const jepit = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const campur = (a: number, b: number, u: number) => a + (b - a) * u;
 const halus = (u: number) => u * u * (3 - 2 * u);
 
 const [X0, Y0, X1, Y1] = PETA_BATAS;
 const TENGAH_X = (X0 + X1) / 2;
+
+/** Ukuran dan skala; dipasang bersamaan dengan gambarnya. */
+type Bidang = typeof bidangKosong;
+const bidangKosong = {
+  W: 0,
+  H: 0,
+  /** Piksel kanvas per px CSS. */
+  d: 1,
+  /** px CSS per satuan peta. */
+  s: 1,
+  tx: 0,
+  ty: 0,
+  hp: false,
+  geserMaks: 0,
+};
 
 export function buatMesin(kanvas: HTMLCanvasElement, opsi: Opsi) {
   const c = kanvas.getContext("2d");
@@ -53,10 +79,10 @@ export function buatMesin(kanvas: HTMLCanvasElement, opsi: Opsi) {
     tengah: k.tengah,
     kotak: k.kotak,
     cx: (k.kotak[0] + k.kotak[2]) / 2,
-    jalur: new Path2D(POLIGON[k.slug]),
+    jalur: null as Path2D | null, // diurai saat pra-render pertama, dicicil
     // Keadaan animasi:
     angkat: 0,
-    rona: opsi.gerak ? 0 : 1,
+    rona: opsi.gerak && opsi.pembuka ? 0 : 1,
     puncak: 0,
     redup: 0,
     namaHilang: 0,
@@ -74,27 +100,23 @@ export function buatMesin(kanvas: HTMLCanvasElement, opsi: Opsi) {
   };
 
   const layarSentuh = matchMedia("(pointer: coarse)").matches;
-  const jarakBingkai = layarSentuh ? 1 / 42 : 0;
   let maksDpr = layarSentuh && (navigator.hardwareConcurrency || 4) <= 4 ? 1.5 : 2;
 
   let gerak = opsi.gerak;
-  let W = 0;
-  let H = 0;
-  let d = 1; // piksel kanvas per px CSS
-  let s = 1; // px CSS per satuan peta
-  let tx = 0;
-  let ty = 0;
-  let hp = false;
+  let { W, H, d, s, tx, ty, hp, geserMaks } = bidangKosong;
   let kamera = 0;
-  let geserMaks = 0;
+  let nomorTata = 0;
   let gambar: Gambar[] = [];
   let dasar: HTMLCanvasElement | null = null;
 
-  let t = 0; // waktu berjalan; berhenti selama kanvas tidak terlihat
+  let t = opsi.pembuka ? 0 : LAMA_PEMBUKA + 0.5; // waktu berjalan; berhenti selama kanvas tidak terlihat
   let sebelum: number | null = null;
   let kunci = "";
   let siap = false;
   let bingkai = 0;
+  let diam = 0; // bingkai berturut-turut tanpa perubahan
+  let jamBangun: ReturnType<typeof setTimeout> | undefined;
+  let tidurSejak: number | null = null;
   let terlihat = true;
   let mati = false;
   let bebanMs = 0;
@@ -111,14 +133,45 @@ export function buatMesin(kanvas: HTMLCanvasElement, opsi: Opsi) {
     return [el, el.getContext("2d")!] as const;
   }
 
-  /** Tiap kecamatan digambar sekali ke gambar kecil, lalu tinggal ditempel tiap bingkai. */
-  function praRender() {
-    const k = d * s;
-    const tepi = 3;
+  function buatNama(nama: string, d: number, s: number) {
     const huruf = jepit(18 * s, 13, 22) * d;
-    const keluarga = getComputedStyle(kanvas).fontFamily;
+    const [kata, ...sisa] = nama.split(" ");
+    const baris = sisa.length ? [kata, sisa.join(" ")] : [kata];
+    const jarak = huruf * 1.17;
+    const [el, g] = kanvasBaru(huruf * 8, jarak * baris.length + huruf);
+    g.font = `600 ${huruf}px ${gaya.fontFamily}`;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.lineJoin = "round";
+    g.lineWidth = huruf * 0.24;
+    g.strokeStyle = SISI;
+    g.fillStyle = "#fff";
+    baris.forEach((b, i) => {
+      const by = el.height / 2 + (i - (baris.length - 1) / 2) * jarak;
+      g.strokeText(b, el.width / 2, by);
+      g.fillText(b, el.width / 2, by);
+    });
+    return el;
+  }
 
-    gambar = daftar.map((p) => {
+  /**
+   * Tiap kecamatan digambar sekali ke gambar kecil, lalu tinggal ditempel tiap bingkai.
+   * Dicicil dalam tugas-tugas pendek; null bila sudah digantikan tata letak yang lebih baru.
+   */
+  async function praRender(b: Bidang, nomor: number) {
+    const k = b.d * b.s;
+    const tepi = 3;
+    let mulai = performance.now();
+    const cicil = async () => {
+      if (performance.now() - mulai < JATAH_MS) return;
+      await napas();
+      mulai = performance.now();
+    };
+
+    const hasil: Gambar[] = [];
+    for (const p of daftar) {
+      const jalur = (p.jalur ??= new Path2D(POLIGON[p.slug]));
+      await cicil();
       const x = Math.floor(p.kotak[0] * k) - tepi;
       const y = Math.floor(p.kotak[1] * k) - tepi;
       const w = (p.kotak[2] - p.kotak[0]) * k + tepi * 2 + 1;
@@ -127,72 +180,71 @@ export function buatMesin(kanvas: HTMLCanvasElement, opsi: Opsi) {
         const [el, g] = kanvasBaru(w, h);
         g.setTransform(k, 0, 0, k, -x, -y);
         g.fillStyle = isi;
-        g.fill(p.jalur);
+        g.fill(jalur);
         if (garis) {
           g.lineJoin = "round";
           g.lineWidth = 1.15 / s;
           g.strokeStyle = "#fff";
-          g.stroke(p.jalur);
+          g.stroke(jalur);
         }
         return el;
       };
-      const buatNama = () => {
-        const [kata, ...sisa] = p.nama.split(" ");
-        const baris = sisa.length ? [kata, sisa.join(" ")] : [kata];
-        const jarak = huruf * 1.17;
-        const [el, g] = kanvasBaru(huruf * 8, jarak * baris.length + huruf);
-        g.font = `600 ${huruf}px ${keluarga}`;
-        g.textAlign = "center";
-        g.textBaseline = "middle";
-        g.lineJoin = "round";
-        g.lineWidth = huruf * 0.24;
-        g.strokeStyle = SISI;
-        g.fillStyle = "#fff";
-        baris.forEach((b, i) => {
-          const by = el.height / 2 + (i - (baris.length - 1) / 2) * jarak;
-          g.strokeText(b, el.width / 2, by);
-          g.fillText(b, el.width / 2, by);
-        });
-        return el;
-      };
-      return {
-        x,
-        y,
-        atas: buat(BIRU, true),
-        sisi: buat(SISI, false),
-        terang: buat(PUNCAK, true),
-        pucat: buat(PUCAT, true),
-        nama: hp ? null : buatNama(),
-      };
-    });
+      const atas = buat(BIRU, true);
+      await cicil();
+      const sisi = buat(SISI, false);
+      await cicil();
+      const terang = buat(PUNCAK, true);
+      await cicil();
+      const pucat = buat(PUCAT, true);
+      hasil.push({ x, y, atas, sisi, terang, pucat, nama: b.hp ? null : buatNama(p.nama, b.d, b.s) });
+      await cicil();
+      if (mati || nomor !== nomorTata) return null;
+    }
 
     const [el, g] = kanvasBaru((X1 - X0 + 8) * k, (Y1 - Y0 + 8) * k);
     g.setTransform(k, 0, 0, k, -(X0 - 4) * k, -(Y0 - 4) * k);
     g.fillStyle = PUCAT;
-    daftar.forEach((p) => g.fill(p.jalur));
-    dasar = el;
+    daftar.forEach((p) => p.jalur && g.fill(p.jalur));
+    await cicil();
+    return mati || nomor !== nomorTata ? null : { gambar: hasil, dasar: el };
   }
 
-  function tata() {
-    W = kanvas.clientWidth;
-    H = kanvas.clientHeight;
-    if (!W || !H) return;
-    d = Math.min(devicePixelRatio || 1, maksDpr);
-    kanvas.width = Math.round(W * d);
-    kanvas.height = Math.round(H * d);
-    hp = W < LEBAR_HP;
+  /** SVG .hero-peta-diam (beranda.css) memakai rumus skala dan posisi HP yang sama. */
+  function hitungBidang(W: number, H: number): Bidang {
+    const hp = W < LEBAR_HP;
     const lebar = X1 - X0;
     const tinggi = Y1 - Y0;
-    s = hp
-      ? Math.max(Math.min((H - 26) / tinggi, (W * 2.15) / lebar), (W - 24) / lebar)
-      : Math.min((W * 0.95) / lebar, (H - 60) / tinggi);
-    s = Math.max(s, 0.05);
-    geserMaks = Math.max(0, (lebar * s - W) / 2 + (hp ? 14 : 0));
-    tx = W / 2 - TENGAH_X * s;
-    ty = (hp ? (H - tinggi * s) / 2 + 6 : Math.max(16, (H - 24 - tinggi * s) / 2 + 4)) - Y0 * s;
-    praRender();
+    const s = Math.max(
+      hp
+        ? Math.max(Math.min((H - 26) / tinggi, (W * 2.15) / lebar), (W - 24) / lebar)
+        : Math.min((W * 0.95) / lebar, (H - 60) / tinggi),
+      0.05,
+    );
+    return {
+      W,
+      H,
+      d: Math.min(devicePixelRatio || 1, maksDpr),
+      s,
+      tx: W / 2 - TENGAH_X * s,
+      ty: (hp ? (H - tinggi * s) / 2 + 6 : Math.max(16, (H - 24 - tinggi * s) / 2 + 4)) - Y0 * s,
+      hp,
+      geserMaks: Math.max(0, (lebar * s - W) / 2 + (hp ? 14 : 0)),
+    };
+  }
+
+  /** Gambar lama tetap tampil sampai yang baru selesai, lalu diganti dalam satu tugas. */
+  async function tata() {
+    const nomor = ++nomorTata;
+    if (!kanvas.clientWidth || !kanvas.clientHeight) return;
+    const bidang = hitungBidang(kanvas.clientWidth, kanvas.clientHeight);
+    const baru = await praRender(bidang, nomor);
+    if (!baru) return;
+    ({ W, H, d, s, tx, ty, hp, geserMaks } = bidang);
+    ({ gambar, dasar } = baru);
+    // Mengubah ukuran mengosongkan kanvas: gambar lagi di tugas yang sama, tanpa kedip.
+    kanvas.width = Math.round(W * d);
+    kanvas.height = Math.round(H * d);
     kunci = "";
-    // Mengubah ukuran mengosongkan kanvas: gambar lagi di bingkai yang sama, tanpa kedip.
     if (t > 0) gambarUlang(0);
     opsi.padaGambar();
     bangun();
@@ -332,7 +384,7 @@ export function buatMesin(kanvas: HTMLCanvasElement, opsi: Opsi) {
       if (siap && rata > 7 && d > 1) {
         maksDpr = Math.max(1, d - 0.5);
         queueMicrotask(() => {
-          if (!mati) tata();
+          if (!mati) void tata();
         });
       }
     }
@@ -342,39 +394,81 @@ export function buatMesin(kanvas: HTMLCanvasElement, opsi: Opsi) {
 
   function putar(ms: number) {
     bingkai = 0;
-    if (mati || !terlihat || document.hidden) {
+    if (mati || !W || !terlihat || document.hidden) {
       sebelum = null;
       return;
     }
     const kini = ms / 1000;
-    if (sebelum !== null && kini - sebelum < jarakBingkai) {
-      bingkai = requestAnimationFrame(putar);
-      return;
-    }
     const dt = sebelum === null ? 0 : Math.min(0.06, kini - sebelum);
     t += sebelum === null ? 0.001 : Math.min(0.25, kini - sebelum);
     sebelum = kini;
-    const berubah = W > 0 && gambarUlang(dt);
-    if (gerak || berubah) bingkai = requestAnimationFrame(putar);
-    else sebelum = null; // animasi dimatikan dan sudah diam: tidur sampai ada perubahan
+    const berubah = gambarUlang(dt);
+    diam = berubah ? 0 : diam + 1;
+    const sisa = sisaKeGelombang();
+    if (diam < BINGKAI_DIAM || sisa <= 0) {
+      jadwalkan();
+      return;
+    }
+    // Tidak ada yang bergerak: tidur sampai gelombang berikutnya atau dibangunkan.
+    sebelum = null;
+    tidurSejak = performance.now();
+    if (Number.isFinite(sisa)) jamBangun = setTimeout(bangun, sisa * 1000);
+  }
+
+  function jadwalkan() {
+    if (!layarSentuh) {
+      bingkai = requestAnimationFrame(putar);
+      return;
+    }
+    // Layar sentuh: ±42 gambar per detik. Bingkai di antaranya tidak diminta sama sekali.
+    jamBangun = setTimeout(() => {
+      if (!bingkai && !mati) bingkai = requestAnimationFrame(putar);
+    }, JEDA_SENTUH_MS);
+  }
+
+  /** Detik sampai gelombang berikutnya; 0 selama ada gelombang. */
+  function sisaKeGelombang(): number {
+    if (!siap) return 0;
+    if (!gerak || cocok) return Infinity;
+    const lewat = t - LAMA_PEMBUKA - JEDA_GELOMBANG;
+    if (lewat < 0) return -lewat;
+    const fase = lewat % PUTARAN;
+    return fase < LAMA_SAPUAN ? 0 : PUTARAN - fase;
   }
 
   function bangun() {
-    if (!bingkai && !mati) bingkai = requestAnimationFrame(putar);
+    if (bingkai || mati) return;
+    clearTimeout(jamBangun);
+    diam = 0;
+    if (tidurSejak !== null) {
+      // Waktu tidur tetap dihitung supaya jarak antargelombang tidak berubah.
+      t += (performance.now() - tidurSejak) / 1000;
+      tidurSejak = null;
+    }
+    bingkai = requestAnimationFrame(putar);
   }
 
-  const ro = new ResizeObserver(tata);
+  const ro = new ResizeObserver(() => void tata());
   ro.observe(kanvas);
   const io = new IntersectionObserver(([e]) => {
     terlihat = e.isIntersecting;
-    if (terlihat) bangun();
+    bangun(); // di luar layar: satu bingkai, lalu berhenti
   });
   io.observe(kanvas);
   document.addEventListener("visibilitychange", bangun);
   // Nama kecamatan digambar ulang setelah hurufnya selesai dimuat.
-  document.fonts.load(`600 18px ${gaya.fontFamily}`).then(() => {
-    if (!mati && W) tata();
-  }, () => {});
+  const huruf = `600 18px ${gaya.fontFamily}`;
+  if (!document.fonts.check(huruf))
+    document.fonts.load(huruf).then(
+      () => {
+        if (mati || hp) return;
+        if (!W) return void tata();
+        gambar.forEach((g, i) => (g.nama = buatNama(daftar[i].nama, d, s)));
+        kunci = "";
+        bangun();
+      },
+      () => {},
+    );
 
   return {
     siap: () => siap,
@@ -397,6 +491,7 @@ export function buatMesin(kanvas: HTMLCanvasElement, opsi: Opsi) {
       for (let i = daftar.length; i--; ) {
         const p = daftar[i];
         const [x0, y0, x1, y1] = p.kotak;
+        if (!p.jalur) continue;
         if (wx < x0 - longgar || wx > x1 + longgar || wy < y0 - longgar || wy > y1 + longgar)
           continue;
         const naik = (p.angkat * (hp ? 0.8 : 1)) / s;
@@ -424,6 +519,7 @@ export function buatMesin(kanvas: HTMLCanvasElement, opsi: Opsi) {
     hancur() {
       mati = true;
       cancelAnimationFrame(bingkai);
+      clearTimeout(jamBangun);
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", bangun);

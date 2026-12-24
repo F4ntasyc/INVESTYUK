@@ -1,12 +1,16 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { recommendAction } from "@/lib/actions/recommend";
 import { aman } from "@/lib/data/beranda";
 import { getRecommendOptions } from "@/lib/data/opportunities";
 import { RekomendasiInteraktif } from "./rekomendasi-interaktif";
 
-const AWAL = { sector: "perikanan", budget: "menengah", priority: "payback" } as const;
+const AWAL = {
+  sector: "perikanan",
+  district: "muara-sentosa",
+  budget: "kecil",
+  priority: "payback",
+} as const;
 
 export async function Rekomendasi() {
   const t = await getTranslations("beranda.rekomendasi");
@@ -21,16 +25,13 @@ export async function Rekomendasi() {
   ]);
 
   return (
-    <section className="bagian bagian-muda" aria-labelledby="rekomendasi-title">
+    <section className="bagian bagian-muda bagian-rek" aria-labelledby="rekomendasi-title">
       <h2 id="rekomendasi-title">{t("judul")}</h2>
       <RekomendasiInteraktif
         sektor={opsi?.sectors ?? []}
         kecamatan={opsi?.districts ?? []}
         awal={awal ?? { status: "error", pilihan: AWAL }}
       />
-      <Link href="/rekomendasi" className="tombol">
-        {t("lengkap")}
-      </Link>
     </section>
   );
 }

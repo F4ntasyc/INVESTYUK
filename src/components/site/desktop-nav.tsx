@@ -1,10 +1,9 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
-import type { NavPreview } from "@/lib/data/nav";
+import type { NavPanel } from "@/lib/data/nav";
 import { KECAMATAN_PETA } from "@/lib/peta/kecamatan";
 import { useGerak } from "./gerak";
 import { NavIkon } from "./nav-ikon";
@@ -23,7 +22,7 @@ const ID_PANEL = "nav-panel";
 const JEDA_TUTUP_MS = 160;
 const JEDA_KECAMATAN_MS = 1500;
 
-type Baris = { kiri: string; kanan?: string };
+type Baris = NavPanel["baris"][string][number];
 
 /** Peta dekoratif; kecamatan menyala bergantian selama `jalan`. */
 function PratinjauPeta({ jalan, keterangan }: { jalan: boolean; keterangan?: string }) {
@@ -63,34 +62,17 @@ function PratinjauDaftar({ baris, rapat }: { baris: Baris[]; rapat: boolean }) {
   );
 }
 
-function useBaris(preview: NavPreview | null): Record<string, Baris[]> {
-  const t = useTranslations("kerangka.pratinjau");
-  if (!preview) return {};
-  const jumlah = (x: { nama: string; jumlah: number }) => ({
-    kiri: x.nama,
-    kanan: t("peluang", { n: x.jumlah }),
-  });
-  return {
-    sektor: preview.sektor.map(jumlah),
-    lokasi: preview.lokasi.map(jumlah),
-    prosedur: preview.prosedur.map((x, i) => ({ kiri: `${i + 1}. ${x.judul}` })),
-    edukasi: preview.edukasi.map((x) => ({ kiri: x.judul, kanan: t("menit", { n: x.menit }) })),
-    faq: preview.faq.map((x) => ({ kiri: x.tanya })),
-  };
-}
-
 export function DesktopNav({
   items,
   label,
-  preview,
+  panel,
 }: {
   items: NavItem[];
   label: string;
-  preview: NavPreview | null;
+  panel: NavPanel | null;
 }) {
   const pathname = usePathname();
-  const t = useTranslations("kerangka.pratinjau");
-  const baris = useBaris(preview);
+  const baris: NavPanel["baris"] = panel?.baris ?? {};
   const grup = items.filter(isGroup);
 
   const [buka, setBuka] = useState<string | null>(null);
@@ -138,7 +120,9 @@ export function DesktopNav({
       }
       penanda.setAttribute("data-tampak", "");
     };
-    letakkan();
+    // Pertama kali: diletakkan oleh ResizeObserver, sebelum digambar, tanpa memaksa tata letak
+    // di tengah hidrasi. Di HP menunya tidak tampil sama sekali.
+    if (penanda.hasAttribute("data-siap")) letakkan();
     // Lebar menu berubah saat font termuat atau kolom cari melebar.
     const pengamat = new ResizeObserver(letakkan);
     pengamat.observe(menu);
@@ -350,11 +334,7 @@ export function DesktopNav({
                 <div className="nav-kartu" data-tampak={terbuka && pakaiPeta ? "" : undefined}>
                   <PratinjauPeta
                     jalan={buka === g.key && pakaiPeta}
-                    keterangan={
-                      preview && anak === "potensiProfil"
-                        ? t("wilayah", { n: preview.jumlahKecamatan })
-                        : undefined
-                    }
+                    keterangan={anak === "potensiProfil" ? panel?.wilayah : undefined}
                   />
                 </div>
                 {g.children.map((c) =>

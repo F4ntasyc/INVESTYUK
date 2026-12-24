@@ -1,13 +1,12 @@
 "use server";
 
 import { hasLocale } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import {
-  recommendOpportunities,
-  type BudgetRange,
-  type OpportunityCardData,
-} from "@/lib/data/opportunities";
-import type { KontribusiSkor, RecommendPriority } from "@/lib/recommend/score";
+import { recommendOpportunities, type BudgetRange } from "@/lib/data/opportunities";
+import { formatNumber } from "@/lib/format";
+import { poinKriteria, type PoinKriteria } from "@/lib/recommend/poin";
+import type { RecommendPriority } from "@/lib/recommend/score";
 
 export type RecommendPilihan = {
   sector?: string;
@@ -16,18 +15,27 @@ export type RecommendPilihan = {
   priority?: RecommendPriority;
 };
 
+/** Satu baris hasil. Angkanya sudah diformat di server, sesuai bahasa. */
+export type HasilRekomendasi = {
+  id: number;
+  slug: string;
+  judul: string;
+  kecamatan: string;
+  kecamatanSlug: string;
+  nilai: string;
+  /** "32%" */
+  roi: string;
+  /** "3,1 tahun" */
+  balikModal: string;
+  skor: number;
+  /** null bila semua pilihan dikosongkan: urutannya ada, tetapi tidak ada yang dinilai. */
+  poin: PoinKriteria[] | null;
+};
+
 /** `pilihan` ikut dikembalikan supaya form tanpa JavaScript tetap menampilkan pilihannya. */
 export type RecommendState = { pilihan: RecommendPilihan } & (
   | { status: "error" }
-  | {
-      status: "ok";
-      items: {
-        card: OpportunityCardData;
-        reason: string;
-        scorePercent: number;
-        rincian: KontribusiSkor[];
-      }[];
-    }
+  | { status: "ok"; items: HasilRekomendasi[] }
 );
 
 const SLUG = /^[a-z0-9-]{1,80}$/;
@@ -58,18 +66,24 @@ export async function recommendAction(
   };
 
   try {
-    const results = await recommendOpportunities(locale, {
-      ...pilihan,
-      limit: 6,
-    });
+    const [t, results] = await Promise.all([
+      getTranslations({ locale, namespace: "peluang.card" }),
+      recommendOpportunities(locale, { ...pilihan, limit: 6 }),
+    ]);
     return {
       status: "ok",
       pilihan,
-      items: results.map(({ card, reason, scorePercent, rincian }) => ({
-        card,
-        reason,
-        scorePercent,
-        rincian,
+      items: results.map(({ card, scorePercent, rincian }) => ({
+        id: card.id,
+        slug: card.slug,
+        judul: card.title,
+        kecamatan: card.districtName,
+        kecamatanSlug: card.districtSlug,
+        nilai: card.valueShort,
+        roi: `${formatNumber(card.estRoiPercent, locale)}%`,
+        balikModal: t("years", { n: card.paybackYears }),
+        skor: scorePercent,
+        poin: poinKriteria(rincian, scorePercent),
       })),
     };
   } catch (error) {

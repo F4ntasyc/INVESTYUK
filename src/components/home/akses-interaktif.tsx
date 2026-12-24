@@ -10,7 +10,7 @@ export type ButirAkses = {
   key: string;
   href: string;
   judul: string;
-  ket: string | null;
+  hitungan: { angka: string; satuan: string } | null;
   panel: React.ReactNode;
 };
 
@@ -55,7 +55,11 @@ export function AksesInteraktif({ butir, latar }: { butir: ButirAkses[]; latar: 
               onFocus={() => pilih(i)}
             >
               {b.judul}
-              {b.ket ? <span>{b.ket}</span> : null}
+              {b.hitungan ? (
+                <span>
+                  <b>{b.hitungan.angka}</b> <span>{b.hitungan.satuan}</span>
+                </span>
+              ) : null}
             </Link>
           </li>
         ))}

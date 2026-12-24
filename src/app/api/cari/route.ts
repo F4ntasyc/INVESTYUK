@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { validasiCari, type HasilCari } from "@/lib/beranda/cari";
 import { getClientIp, hashIp } from "@/lib/client-ip";
 import { queryOpportunities } from "@/lib/data/opportunities";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatRupiahPendek } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -51,8 +51,13 @@ export async function GET(request: NextRequest) {
       ...sektor.map((s) => [`sector:${s.slug}`, locale === "en" ? s.nameEn : s.nameId] as const),
       ...kecamatan.map((d) => [`district:${d.slug}`, d.name] as const),
     ]);
-    const juta = (v: string | number) =>
-      formatRupiah(BigInt(Math.round(Number(v) * 1_000_000)), locale);
+    // Batas filter tidak boleh berubah karena pembulatan: bentuk pendek hanya bila tepat.
+    const juta = (v: string | number) => {
+      const rupiah = Math.round(Number(v) * 1e6);
+      const langkah = rupiah >= 1e12 ? 1e10 : rupiah >= 1e9 ? 1e8 : 1e6;
+      const format = rupiah % langkah === 0 ? formatRupiahPendek : formatRupiah;
+      return format(BigInt(rupiah), locale);
+    };
 
     // Satu chip per filter, walau beberapa kata menunjuk filter yang sama.
     const chip = new Map<string, string>();
@@ -94,7 +99,7 @@ export async function GET(request: NextRequest) {
         kecamatanSlug: o.districtSlug,
         sektor: o.sectorName,
         sektorSlug: o.sectorSlug,
-        nilai: o.value,
+        nilai: o.valueShort,
       })),
       kecamatan: kosong ? [] : (res.districtSlugs ?? []),
     };

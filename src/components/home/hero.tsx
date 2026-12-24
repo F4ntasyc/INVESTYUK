@@ -1,41 +1,19 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { AngkaBerputar, AngkaBesar } from "@/components/site/angka-besar";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { aman, getTurHero } from "@/lib/data/beranda";
+import { aman, getTotalNilai, getTurHero } from "@/lib/data/beranda";
 import { getHomeStats } from "@/lib/data/opportunities";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, pecahRupiah } from "@/lib/format";
+import { KECAMATAN_PETA } from "@/lib/peta/kecamatan";
 import { HeroPanggung } from "./hero-panggung";
-
-/** Angka berputar murni CSS: tiap digit adalah pita 0-9 yang bergeser ke angkanya. */
-function AngkaBerputar({ teks, urutan }: { teks: string; urutan: number }) {
-  return (
-    <>
-      <span className="sr-only">{teks}</span>
-      <span className="odo" aria-hidden style={{ "--w": urutan } as React.CSSProperties}>
-        {[...teks].map((d, i) =>
-          /\d/.test(d) ? (
-            <span key={i} className="odo-digit">
-              <em>{d}</em>
-              <i style={{ "--d": Number(d) + 10, "--n": i } as React.CSSProperties}>
-                {[..."01234567890123456789"].map((x, j) => (
-                  <b key={j}>{x}</b>
-                ))}
-              </i>
-            </span>
-          ) : (
-            <span key={i}>{d}</span>
-          ),
-        )}
-      </span>
-    </>
-  );
-}
 
 export async function Hero() {
   const t = await getTranslations("beranda.hero");
   const locale = (await getLocale()) as Locale;
-  const [stats, peta] = await Promise.all([
+  const [stats, total, peta] = await Promise.all([
     aman("statistik", getHomeStats()),
+    aman("total nilai", getTotalNilai()),
     aman("kartu hero", getTurHero(locale)),
   ]);
 
@@ -43,8 +21,8 @@ export async function Hero() {
   const contoh = [t("contoh1"), t("contoh2"), t("contoh3"), t("contoh4")];
   const angka = stats && [
     { label: t("peluang"), n: stats.opportunities },
-    { label: t("kecamatan"), n: stats.districts },
     { label: t("sektor"), n: stats.sectors },
+    { label: t("kecamatan"), n: stats.districts },
     { label: t("inquiry"), n: stats.inquiries },
   ];
 
@@ -53,6 +31,7 @@ export async function Hero() {
       <HeroPanggung
         aksi={getPathname({ href: "/peluang", locale })}
         contoh={contoh}
+        labelPeta={t("peta", { n: KECAMATAN_PETA.length })}
         tur={peta?.tur ?? []}
         ikonSektor={peta?.ikonSektor ?? {}}
         kepala={
@@ -63,21 +42,27 @@ export async function Hero() {
         }
         kaki={
           <div className="hero-kaki">
+            {total !== null ? (
+              <div>
+                <p>{t("total")}</p>
+                <AngkaBesar nilai={pecahRupiah(total, locale)} langsung />
+              </div>
+            ) : null}
             {angka ? (
               <dl aria-label={t("statistik")}>
                 {angka.map(({ label, n }, i) => (
                   <div key={label}>
                     <dt>{label}</dt>
                     <dd>
-                      <AngkaBerputar teks={formatNumber(n, locale)} urutan={i} />
+                      <span className="sr-only">{formatNumber(n, locale)}</span>
+                      <span aria-hidden>
+                        <AngkaBerputar teks={formatNumber(n, locale)} urutan={i + 1} />
+                      </span>
                     </dd>
                   </div>
                 ))}
               </dl>
-            ) : (
-              <span />
-            )}
-            <p>{t("fiktif")}</p>
+            ) : null}
           </div>
         }
       />

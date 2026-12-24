@@ -6,6 +6,7 @@ import { PetaKabupaten } from "@/components/site/peta-kabupaten";
 import { SectorIcon } from "@/components/site/sector-icon";
 import { Link } from "@/i18n/navigation";
 import type { HasilCari } from "@/lib/beranda/cari";
+import { PETA_BATAS } from "@/lib/peta/kecamatan";
 import type { Mesin } from "./hero-mesin";
 
 /** Bentuknya sama dengan satu hasil /api/cari, jadi keduanya bisa tampil di kartu. */
@@ -17,6 +18,33 @@ export type Sorotan = Pick<HasilCari, "kecamatan" | "hasil"> | null;
 const JEDA_KARTU_MS = 4200;
 const JEDA_LANJUT_MS = 1400;
 const JEDA_KLIK_MS = 6000;
+/** Sama dengan batas .hero-peta-diam di beranda.css. */
+const LAYAR_KECIL = "(width < 900px)";
+/** Batas menunggu halaman tenang sebelum mesin tetap dimuat. */
+const TUNGGU_TENANG_MS = 5000;
+
+const [X0, Y0, X1, Y1] = PETA_BATAS;
+const BINGKAI_PETA = [X0, Y0, X1 - X0, Y1 - Y0].join(" ");
+
+/** Menunggu halaman selesai dimuat dan browser menganggur. */
+function saatTenang(kerja: () => void): () => void {
+  let batal = () => {};
+  const mulai = () => {
+    if ("requestIdleCallback" in window) {
+      const id = requestIdleCallback(kerja, { timeout: TUNGGU_TENANG_MS });
+      batal = () => cancelIdleCallback(id);
+    } else {
+      const id = setTimeout(kerja, 300); // Safari
+      batal = () => clearTimeout(id);
+    }
+  };
+  if (document.readyState === "complete") mulai();
+  else addEventListener("load", mulai, { once: true });
+  return () => {
+    removeEventListener("load", mulai);
+    batal();
+  };
+}
 
 const jepit = (v: number, a: number, b: number) => Math.max(a, Math.min(v, b));
 
@@ -39,28 +67,44 @@ export function HeroPeta({
   label: string;
 }) {
   const gerak = useGerak();
+  const wadah = useRef<HTMLDivElement>(null);
   const kanvas = useRef<HTMLCanvasElement>(null);
   const kartu = useRef<HTMLAnchorElement>(null);
   const garis = useRef<SVGPathElement>(null);
   const titik = useRef<SVGCircleElement>(null);
   const pemandu = useRef<Pemandu | null>(null);
   const sorotanKini = useRef<Sorotan>(null);
+  const muatSekarang = useRef<(() => void) | null>(null);
   const [isi, setIsi] = useState<KartuHero | null>(null);
   const [tampil, setTampil] = useState(false);
 
   useEffect(() => {
     let batal = false;
     let lepas = () => {};
+    const kecil = matchMedia(LAYAR_KECIL).matches;
 
     // Mesin dan garis pantai lengkap dimuat menyusul; judul dan form tidak menunggunya.
-    import("./hero-mesin")
-      .then(({ buatMesin }) => {
-        const cv = kanvas.current;
-        if (batal || !cv) return;
-        const hasil = pasang(cv, buatMesin);
-        if (hasil) lepas = hasil;
-      })
-      .catch(() => {}); // tanpa peta, pencarian tetap bekerja
+    let dimuat = false;
+    const muat = () => {
+      if (dimuat) return;
+      dimuat = true;
+      import("./hero-mesin")
+        .then(async ({ buatMesin }) => {
+          // Memasang mesin di tugas terpisah dari mengurai kodenya.
+          await new Promise((lanjut) => setTimeout(lanjut));
+          const cv = kanvas.current;
+          if (batal || !cv) return;
+          const hasil = pasang(cv, buatMesin);
+          if (hasil) lepas = hasil;
+        })
+        .catch(() => {}); // tanpa mesin, pencarian tetap bekerja
+    };
+    // Layar kecil sudah menampilkan peta SVG dari server, jadi mesinnya menunggu halaman
+    // tenang, kecuali pencarian perlu menyorot peta.
+    muatSekarang.current = muat;
+    let batalTunggu = () => {};
+    if (kecil && !sorotanKini.current) batalTunggu = saatTenang(muat);
+    else muat();
 
     function pasang(cv: HTMLCanvasElement, buatMesin: typeof import("./hero-mesin").buatMesin) {
       let kini: KartuHero | null = null; // kartu yang sedang/akan tampil
@@ -75,7 +119,12 @@ export function HeroPeta({
 
       const mesin: Mesin = buatMesin(cv, {
         gerak: bacaGerak() === "nyala",
-        padaGambar: () => tata(),
+        pembuka: !kecil,
+        padaGambar: () => {
+          // Kanvas sudah bergambar: SVG di belakangnya disembunyikan di bingkai yang sama.
+          wadah.current?.setAttribute("data-mesin", "");
+          tata();
+        },
         padaSiap: () => queueMicrotask(berikutnya),
       });
       if (!mesin) return;
@@ -217,6 +266,8 @@ export function HeroPeta({
 
     return () => {
       batal = true;
+      muatSekarang.current = null;
+      batalTunggu();
       lepas();
     };
   }, [tur]);
@@ -224,6 +275,7 @@ export function HeroPeta({
   useEffect(() => {
     if (sorotanKini.current === sorotan) return;
     sorotanKini.current = sorotan;
+    if (sorotan) muatSekarang.current?.();
     pemandu.current?.sorot(sorotan);
   }, [sorotan]);
 
@@ -238,10 +290,8 @@ export function HeroPeta({
 
   const status = tampil ? "" : undefined;
   return (
-    <div className="hero-peta">
-      <noscript>
-        <PetaKabupaten className="hero-peta-diam" />
-      </noscript>
+    <div ref={wadah} className="hero-peta">
+      <PetaKabupaten className="hero-peta-diam" viewBox={BINGKAI_PETA} />
       <canvas ref={kanvas} role="img" aria-label={label} />
       <svg className="hero-garis" data-tampil={status} aria-hidden="true">
         <path ref={garis} />

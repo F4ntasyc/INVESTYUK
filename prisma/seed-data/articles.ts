@@ -79,7 +79,7 @@ ROI menunjukkan perkiraan keuntungan per tahun dibandingkan modal yang ditanam, 
 
 ## Masa balik modal
 
-Masa balik modal adalah perkiraan berapa tahun yang dibutuhkan sampai keuntungan menutup modal awal.
+Masa balik modal adalah perkiraan berapa tahun yang dibutuhkan sampai keuntungan menutup modal awal. Di situs ini, balik modal dihitung dari 100 dibagi ROI per tahun: ROI 20% berarti balik modal sekitar 5 tahun.
 
 ## Yang tidak dijelaskan kedua angka ini
 
@@ -98,7 +98,7 @@ ROI is the estimated yearly profit compared with the capital invested, shown as 
 
 ## Payback period
 
-The payback period estimates how many years it takes for profits to cover the initial investment.
+The payback period estimates how many years it takes for profits to cover the initial investment. On this site it is calculated as 100 divided by the yearly ROI, so an ROI of 20% means a payback of about 5 years.
 
 ## What these figures leave out
 
@@ -162,35 +162,35 @@ Detailed requirements change as regulations are updated, so always check the cur
     titleId: "Membaca Potensi Sektor Unggulan Kabupaten ABC",
     titleEn: "Reading the Priority Sectors of ABC Regency",
     excerptId:
-      "Pegunungan di utara, dataran di tengah, dan pesisir di selatan: bagaimana bentang alam membentuk peluang.",
+      "Pegunungan, dataran, dan pesisir: bagaimana bentang alam membentuk peluang.",
     excerptEn:
-      "Mountains in the north, plains in the middle, coast in the south: how the landscape shapes opportunity.",
+      "Mountains, plains and coast: how the landscape shapes opportunity.",
     contentId: `Kabupaten ABC memiliki tiga bentang alam yang berbeda, dan masing-masing membawa peluang tersendiri.
 
-## Utara: pegunungan
+## Pegunungan
 
 Udara sejuk dan tanah subur cocok untuk **kopi, hortikultura, dan peternakan sapi perah**. Aliran sungai dan sumber panas bumi juga membuka peluang **energi terbarukan**.
 
-## Tengah: kota dan dataran
+## Kota dan dataran
 
 Kota Harapan menjadi pusat **perdagangan dan ekonomi kreatif**. Dataran di sekitarnya menampung **industri pengolahan** dan sentra pertanian pangan.
 
-## Selatan: pesisir
+## Pesisir
 
 Pantai, teluk, dan muara menjadi basis **perikanan dan pariwisata bahari**, dari keramba skala rumah tangga hingga kawasan wisata terpadu.
 
 Memahami bentang alam membantu Anda memilih lokasi yang dekat dengan bahan baku, pasar, dan tenaga kerja.`,
     contentEn: `ABC Regency has three distinct landscapes, and each brings its own opportunities.
 
-## North: the mountains
+## The mountains
 
 Cool air and rich soil suit **coffee, horticulture and dairy farming**. Rivers and geothermal heat also open the door to **renewable energy**.
 
-## Centre: town and plains
+## Town and plains
 
 Kota Harapan is the hub for **trade and the creative economy**. The surrounding plains host **processing industries** and food-crop farming.
 
-## South: the coast
+## The coast
 
 Beaches, a bay and estuaries are the base for **fisheries and marine tourism**, from household fish cages to an integrated resort area.
 

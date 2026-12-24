@@ -5,7 +5,7 @@
  *
  * `altKey` adalah key terjemahan di namespace `common`, contoh:
  *   const t = await getTranslations("common");
- *   <Image src={images.hero.src} alt={t(images.hero.altKey)} ... />
+ *   <Image src={images.logo.src} alt={t(images.logo.altKey)} ... />
  */
 export type SiteImage = {
   src: string;
@@ -24,36 +24,6 @@ export const images = {
     altKey: "images.logo",
     placeholder: false,
   },
-  hero: {
-    src: "/images/hero-pantai.jpg",
-    width: 1997,
-    height: 787,
-    altKey: "images.hero",
-    placeholder: false,
-  },
-  peluang: {
-    agrowisata: {
-      src: "/images/peluang/agrowisata.svg",
-      width: 800,
-      height: 500,
-      altKey: "images.agrowisata",
-      placeholder: true,
-    },
-    resortPantai: {
-      src: "/images/peluang/resort-pantai.svg",
-      width: 800,
-      height: 500,
-      altKey: "images.resortPantai",
-      placeholder: true,
-    },
-    kawasanIndustri: {
-      src: "/images/peluang/kawasan-industri.svg",
-      width: 800,
-      height: 500,
-      altKey: "images.kawasanIndustri",
-      placeholder: true,
-    },
-  },
   inquiryGedung: {
     src: "/images/inquiry-gedung.svg",
     width: 600,
@@ -61,7 +31,7 @@ export const images = {
     altKey: "images.inquiryGedung",
     placeholder: true,
   },
-  /** Gambar umum per sektor (key = slug sektor). Dipakai seed sebagai foto peluang. */
+  /** Gambar umum per sektor (key = slug sektor). Dipakai seed untuk peluang yang belum punya foto. */
   sektor: {
     pertanian: {
       src: "/images/sektor/pertanian.svg",
@@ -115,8 +85,56 @@ export const images = {
   },
 } as const satisfies {
   logo: SiteImage;
-  hero: SiteImage;
-  peluang: Record<string, SiteImage>;
   inquiryGedung: SiteImage;
   sektor: Record<string, SiteImage>;
 };
+
+/**
+ * Foto peluang di public/images/peluang/ (nama file = slug), ilustrasi buatan AI.
+ * Dipakai seed untuk mengisi database; halaman membaca path foto dari database,
+ * supaya foto yang diunggah lewat dashboard ikut tampil.
+ */
+const FOTO_PELUANG = [
+  "budidaya-lele-bioflok",
+  "cold-storage-hasil-perikanan",
+  "dermaga-wisata-bahari-teluk",
+  "glamping-tepi-pantai",
+  "homestay-wisata-pantai",
+  "kawasan-industri-pengolahan-perikanan",
+  "kawasan-industri-terpadu",
+  "kawasan-studio-film-dan-animasi",
+  "kawasan-wisata-terpadu-teluk-lazuardi",
+  "kebun-buah-petik-sendiri",
+  "kedai-oleh-oleh-khas",
+  "keramba-jaring-apung-nila",
+  "pabrik-pakan-ikan",
+  "pabrik-pengolahan-hasil-pertanian-terpadu",
+  "pabrik-pengolahan-kopi",
+  "pabrik-pengolahan-susu",
+  "pabrik-tepung-mocaf",
+  "pasar-modern-kota-harapan",
+  "pembangkit-listrik-panas-bumi",
+  "pembangunan-resort-pantai",
+  "pengembangan-agrowisata-hortikultura",
+  "pengolahan-ikan-asap",
+  "pengolahan-keripik-singkong",
+  "penyulingan-minyak-atsiri",
+  "pltmh-sungai-damar",
+  "plts-atap-untuk-umkm",
+  "plts-skala-utilitas-padang-seroja",
+  "pusat-belanja-dan-hotel-kota-harapan",
+  "pusat-kreatif-kota-harapan",
+  "pusat-snorkeling-dan-selam",
+  "resor-butik-lembah-cempaka",
+  "rumah-kaca-sayuran-hidroponik",
+  "rumah-produksi-batik-tulis",
+  "rumah-sangrai-kopi-rakyat",
+  "sentra-pengolahan-rumput-laut",
+  "studio-kriya-anyaman-bambu",
+  "tambak-udang-vaname-skala-kecil",
+] as const;
+
+/** Path foto peluang; null bila belum ada fotonya. */
+export function fotoPeluang(slug: string): string | null {
+  return FOTO_PELUANG.some((s) => s === slug) ? `/images/peluang/${slug}.webp` : null;
+}

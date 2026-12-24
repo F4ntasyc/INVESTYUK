@@ -1,12 +1,13 @@
-import { images } from "../../src/config/images";
+import { fotoPeluang, images } from "../../src/config/images";
 import { districts, type DistrictSlug } from "./districts";
 import { sectors, type SectorSlug } from "./sectors";
 
 // ±40 peluang FIKTIF. Sebaran angka sengaja membentuk 3 kelompok untuk K-Means
 // (PRD bagian 10):
-//   kecil    : Rp100 jt–1 M,   ROI 20–35%, balik modal 2–4 th,  tenaga kerja 5–40
-//   menengah : Rp1–25 M,       ROI 12–20%, balik modal 4–8 th,  tenaga kerja 40–200
-//   besar    : Rp50–800 M,     ROI 8–14%,  balik modal 8–12 th, tenaga kerja 200–2000
+//   kecil    : Rp100 jt–1 M,   ROI 20–35%,  balik modal 2,9–5 th,    tenaga kerja 5–40
+//   menengah : Rp1–25 M,       ROI 12–20%,  balik modal 5–8,3 th,    tenaga kerja 40–200
+//   besar    : Rp50–800 M,     ROI 8,5–14%, balik modal 7,1–11,8 th, tenaga kerja 200–2000
+// Balik modal tidak ditulis per peluang: dihitung dari ROI oleh balikModal() di bawah.
 // clusterId dan kolom embedding sengaja tidak diisi (dihitung fitur AI nanti).
 
 type Scale = "kecil" | "menengah" | "besar";
@@ -20,19 +21,62 @@ type RawOpportunity = {
   /** nilai investasi dalam JUTA rupiah */
   valueJuta: number;
   roi: number;
-  payback: number;
   landHa: number | null;
   jobs: number;
   status?: Status;
   featured?: boolean;
-  /** gambar khusus (selain gambar sektor) */
-  image?: keyof typeof images.peluang;
   titleId: string;
   titleEn: string;
   summaryId: string;
   summaryEn: string;
   detailId: string;
   detailEn: string;
+};
+
+/** Masa balik modal (tahun) dari ROI per tahun, satu desimal. Satu-satunya tempat menghitungnya. */
+export function balikModal(roiPercent: number): number {
+  return Math.round(1000 / roiPercent) / 10;
+}
+
+/** Alamat fiktif per peluang; yang tidak ada di sini memakai alamat umum kecamatannya. */
+const alamat: Partial<Record<string, string>> = {
+  "budidaya-lele-bioflok": "Jl. Kolam Asri No. 8, Sari Mekar",
+  "tambak-udang-vaname-skala-kecil": "Jl. Tambak Muara Blok C2, Muara Sentosa",
+  "keramba-jaring-apung-nila": "Jl. Teluk Tenang No. 5, Teluk Lazuardi",
+  "pengolahan-ikan-asap": "Jl. Pelelangan No. 14, Muara Sentosa",
+  "rumah-kaca-sayuran-hidroponik": "Jl. Kebun Sayur No. 9, Lembah Cempaka",
+  "rumah-sangrai-kopi-rakyat": "Jl. Kopi Rakyat No. 11, Bukit Kenanga",
+  "homestay-wisata-pantai": "Jl. Nyiur Melambai No. 7, Pantai Karang Biru",
+  "glamping-tepi-pantai": "Jl. Pasir Putih No. 30, Teluk Lazuardi",
+  "kedai-oleh-oleh-khas": "Jl. Harapan Raya No. 45, Kota Harapan",
+  "studio-kriya-anyaman-bambu": "Jl. Bambu Kuning No. 21, Sari Mekar",
+  "rumah-produksi-batik-tulis": "Jl. Canting No. 10, Kota Harapan",
+  "plts-atap-untuk-umkm": "Jl. Industri Kecil No. 33, Padang Seroja",
+  "pengolahan-keripik-singkong": "Jl. Lereng Damar No. 4, Gunung Damar",
+  "pusat-snorkeling-dan-selam": "Jl. Terumbu Karang No. 3, Pantai Karang Biru",
+  "pabrik-pengolahan-kopi": "Jl. Bukit Raya Km 3, Bukit Kenanga",
+  "pabrik-tepung-mocaf": "Jl. Raya Sari Mekar Km 4, Sari Mekar",
+  "cold-storage-hasil-perikanan": "Jl. Pelabuhan No. 12, Muara Sentosa",
+  "pabrik-pakan-ikan": "Jl. Kawasan Timur Blok B7, Padang Seroja",
+  "resor-butik-lembah-cempaka": "Jl. Lembah Sejuk No. 17, Lembah Cempaka",
+  "dermaga-wisata-bahari-teluk": "Jl. Dermaga Wisata No. 1, Teluk Lazuardi",
+  "pasar-modern-kota-harapan": "Jl. Pasar Baru No. 2, Kota Harapan",
+  "pltmh-sungai-damar": "Jl. Hulu Sungai Km 7, Gunung Damar",
+  "pabrik-pengolahan-susu": "Jl. Peternakan No. 6, Lembah Cempaka",
+  "pusat-kreatif-kota-harapan": "Jl. Karya Muda No. 19, Kota Harapan",
+  "kebun-buah-petik-sendiri": "Jl. Kebun Jeruk No. 25, Bukit Kenanga",
+  "sentra-pengolahan-rumput-laut": "Jl. Pesisir Utara No. 18, Pantai Karang Biru",
+  "penyulingan-minyak-atsiri": "Jl. Serai Wangi No. 13, Gunung Damar",
+  "pengembangan-agrowisata-hortikultura": "Jl. Cempaka Raya Km 5, Lembah Cempaka",
+  "pembangunan-resort-pantai": "Jl. Karang Biru Raya Km 2, Pantai Karang Biru",
+  "kawasan-industri-terpadu": "Jl. Seroja Raya Km 1, Padang Seroja",
+  "pembangkit-listrik-panas-bumi": "Jl. Kawah Damar Km 9, Gunung Damar",
+  "kawasan-industri-pengolahan-perikanan": "Jl. Bahari Utama Km 2, Muara Sentosa",
+  "pabrik-pengolahan-hasil-pertanian-terpadu": "Jl. Lumbung Raya No. 1, Sari Mekar",
+  "pusat-belanja-dan-hotel-kota-harapan": "Jl. Alun-Alun Selatan No. 1, Kota Harapan",
+  "plts-skala-utilitas-padang-seroja": "Jl. Padang Surya Km 6, Padang Seroja",
+  "kawasan-wisata-terpadu-teluk-lazuardi": "Jl. Lazuardi Raya Km 3, Teluk Lazuardi",
+  "kawasan-studio-film-dan-animasi": "Jl. Layar Lebar No. 8, Kota Harapan",
 };
 
 const raw: RawOpportunity[] = [
@@ -44,7 +88,6 @@ const raw: RawOpportunity[] = [
     scale: "kecil",
     valueJuta: 350,
     roi: 28,
-    payback: 2.5,
     landHa: 0.2,
     jobs: 8,
     titleId: "Budidaya Lele Sistem Bioflok",
@@ -65,7 +108,6 @@ const raw: RawOpportunity[] = [
     scale: "kecil",
     valueJuta: 480,
     roi: 32,
-    payback: 3,
     landHa: 1,
     jobs: 12,
     titleId: "Tambak Udang Vaname Skala Kecil",
@@ -86,7 +128,6 @@ const raw: RawOpportunity[] = [
     scale: "kecil",
     valueJuta: 275,
     roi: 26,
-    payback: 2.8,
     landHa: 0.5,
     jobs: 10,
     titleId: "Keramba Jaring Apung Ikan Nila",
@@ -107,7 +148,6 @@ const raw: RawOpportunity[] = [
     scale: "kecil",
     valueJuta: 420,
     roi: 24,
-    payback: 3.2,
     landHa: 0.1,
     jobs: 15,
     titleId: "Rumah Pengasapan Ikan Tradisional",
@@ -128,7 +168,6 @@ const raw: RawOpportunity[] = [
     scale: "kecil",
     valueJuta: 650,
     roi: 25,
-    payback: 3,
     landHa: 0.5,
     jobs: 12,
     titleId: "Rumah Kaca Sayuran Hidroponik",
@@ -149,7 +188,6 @@ const raw: RawOpportunity[] = [
     scale: "kecil",
     valueJuta: 500,
     roi: 30,
-    payback: 2.6,
     landHa: 0.1,
     jobs: 9,
     titleId: "Rumah Sangrai Kopi Rakyat",
@@ -170,7 +208,6 @@ const raw: RawOpportunity[] = [
     scale: "kecil",
     valueJuta: 800,
     roi: 22,
-    payback: 3.8,
     landHa: 0.3,
     jobs: 10,
     titleId: "Homestay Wisata Pantai",
@@ -191,7 +228,6 @@ const raw: RawOpportunity[] = [
     scale: "kecil",
     valueJuta: 950,
     roi: 24,
-    payback: 3.5,
     landHa: 0.8,
     jobs: 18,
     titleId: "Glamping Tepi Pantai",
@@ -212,7 +248,6 @@ const raw: RawOpportunity[] = [
     scale: "kecil",
     valueJuta: 300,
     roi: 33,
-    payback: 2.2,
     landHa: 0.05,
     jobs: 6,
     titleId: "Kedai Oleh-Oleh Khas Kabupaten ABC",
@@ -233,7 +268,6 @@ const raw: RawOpportunity[] = [
     scale: "kecil",
     valueJuta: 200,
     roi: 35,
-    payback: 2,
     landHa: 0.05,
     jobs: 20,
     titleId: "Studio Kriya Anyaman Bambu",
@@ -254,7 +288,6 @@ const raw: RawOpportunity[] = [
     scale: "kecil",
     valueJuta: 450,
     roi: 29,
-    payback: 2.7,
     landHa: 0.1,
     jobs: 25,
     titleId: "Rumah Produksi Batik Tulis",
@@ -275,7 +308,6 @@ const raw: RawOpportunity[] = [
     scale: "kecil",
     valueJuta: 600,
     roi: 20,
-    payback: 4,
     landHa: null,
     jobs: 5,
     titleId: "Penyedia PLTS Atap untuk UMKM",
@@ -296,7 +328,6 @@ const raw: RawOpportunity[] = [
     scale: "kecil",
     valueJuta: 380,
     roi: 31,
-    payback: 2.4,
     landHa: 0.1,
     jobs: 18,
     titleId: "Industri Rumahan Keripik Singkong",
@@ -317,7 +348,6 @@ const raw: RawOpportunity[] = [
     scale: "kecil",
     valueJuta: 250,
     roi: 34,
-    payback: 2.1,
     landHa: null,
     jobs: 7,
     titleId: "Pusat Snorkeling dan Selam",
@@ -338,7 +368,6 @@ const raw: RawOpportunity[] = [
     scale: "kecil",
     valueJuta: 700,
     roi: 21,
-    payback: 3.9,
     landHa: 0.2,
     jobs: 6,
     status: "DRAFT",
@@ -362,7 +391,6 @@ const raw: RawOpportunity[] = [
     scale: "menengah",
     valueJuta: 12_000,
     roi: 16,
-    payback: 5.5,
     landHa: 3,
     jobs: 85,
     titleId: "Pabrik Pengolahan Kopi Bukit Kenanga",
@@ -383,7 +411,6 @@ const raw: RawOpportunity[] = [
     scale: "menengah",
     valueJuta: 6_500,
     roi: 17,
-    payback: 5,
     landHa: 2,
     jobs: 60,
     titleId: "Pabrik Pengolahan Singkong menjadi Tepung Mocaf",
@@ -404,7 +431,6 @@ const raw: RawOpportunity[] = [
     scale: "menengah",
     valueJuta: 9_000,
     roi: 15,
-    payback: 6,
     landHa: 1.5,
     jobs: 45,
     titleId: "Gudang Pendingin Hasil Perikanan",
@@ -425,7 +451,6 @@ const raw: RawOpportunity[] = [
     scale: "menengah",
     valueJuta: 18_000,
     roi: 14,
-    payback: 6.5,
     landHa: 4,
     jobs: 120,
     titleId: "Pabrik Pakan Ikan dan Udang",
@@ -446,7 +471,6 @@ const raw: RawOpportunity[] = [
     scale: "menengah",
     valueJuta: 22_000,
     roi: 13,
-    payback: 7.5,
     landHa: 5,
     jobs: 90,
     titleId: "Resor Butik Lembah Cempaka",
@@ -467,7 +491,6 @@ const raw: RawOpportunity[] = [
     scale: "menengah",
     valueJuta: 15_000,
     roi: 15,
-    payback: 6,
     landHa: 3,
     jobs: 70,
     titleId: "Dermaga dan Pusat Wisata Bahari",
@@ -488,7 +511,6 @@ const raw: RawOpportunity[] = [
     scale: "menengah",
     valueJuta: 20_000,
     roi: 13,
-    payback: 7,
     landHa: 1.2,
     jobs: 150,
     titleId: "Pasar Modern Kota Harapan",
@@ -509,7 +531,6 @@ const raw: RawOpportunity[] = [
     scale: "menengah",
     valueJuta: 14_000,
     roi: 14,
-    payback: 6.5,
     landHa: 3,
     jobs: 80,
     status: "ARCHIVED",
@@ -531,7 +552,6 @@ const raw: RawOpportunity[] = [
     scale: "menengah",
     valueJuta: 24_000,
     roi: 12,
-    payback: 8,
     landHa: 2,
     jobs: 40,
     titleId: "Pembangkit Listrik Tenaga Mikrohidro Sungai Damar",
@@ -552,7 +572,6 @@ const raw: RawOpportunity[] = [
     scale: "menengah",
     valueJuta: 11_000,
     roi: 16,
-    payback: 5,
     landHa: 2,
     jobs: 75,
     titleId: "Pabrik Pengolahan Susu Sapi Perah",
@@ -573,7 +592,6 @@ const raw: RawOpportunity[] = [
     scale: "menengah",
     valueJuta: 4_000,
     roi: 18,
-    payback: 4.5,
     landHa: 0.4,
     jobs: 60,
     titleId: "Pusat Kreatif dan Ruang Kerja Bersama",
@@ -594,7 +612,6 @@ const raw: RawOpportunity[] = [
     scale: "menengah",
     valueJuta: 3_500,
     roi: 19,
-    payback: 4.2,
     landHa: 6,
     jobs: 45,
     titleId: "Kebun Buah Petik Sendiri",
@@ -615,7 +632,6 @@ const raw: RawOpportunity[] = [
     scale: "menengah",
     valueJuta: 5_000,
     roi: 18,
-    payback: 4.8,
     landHa: 2,
     jobs: 65,
     titleId: "Sentra Pengolahan Rumput Laut",
@@ -636,7 +652,6 @@ const raw: RawOpportunity[] = [
     scale: "menengah",
     valueJuta: 7_000,
     roi: 17,
-    payback: 5.2,
     landHa: 3,
     jobs: 55,
     titleId: "Penyulingan Minyak Atsiri",
@@ -657,7 +672,6 @@ const raw: RawOpportunity[] = [
     scale: "menengah",
     valueJuta: 19_000,
     roi: 12,
-    payback: 7.8,
     landHa: 2.5,
     jobs: 50,
     status: "DRAFT",
@@ -681,11 +695,9 @@ const raw: RawOpportunity[] = [
     scale: "besar",
     valueJuta: 250_000,
     roi: 11,
-    payback: 9.5,
     landHa: 120,
     jobs: 650,
     featured: true,
-    image: "agrowisata",
     titleId: "Pengembangan Agrowisata Hortikultura",
     titleEn: "Horticulture Agritourism Development",
     summaryId:
@@ -704,11 +716,9 @@ const raw: RawOpportunity[] = [
     scale: "besar",
     valueJuta: 120_000,
     roi: 12,
-    payback: 9,
     landHa: 25,
     jobs: 400,
     featured: true,
-    image: "resortPantai",
     titleId: "Pembangunan Resort Pantai",
     titleEn: "Beach Resort Development",
     summaryId:
@@ -727,11 +737,9 @@ const raw: RawOpportunity[] = [
     scale: "besar",
     valueJuta: 800_000,
     roi: 9,
-    payback: 12,
     landHa: 500,
     jobs: 2000,
     featured: true,
-    image: "kawasanIndustri",
     titleId: "Kawasan Industri Terpadu",
     titleEn: "Integrated Industrial Estate",
     summaryId:
@@ -750,7 +758,6 @@ const raw: RawOpportunity[] = [
     scale: "besar",
     valueJuta: 650_000,
     roi: 8.5,
-    payback: 12,
     landHa: 40,
     jobs: 300,
     titleId: "Pembangkit Listrik Panas Bumi Gunung Damar",
@@ -771,7 +778,6 @@ const raw: RawOpportunity[] = [
     scale: "besar",
     valueJuta: 180_000,
     roi: 10,
-    payback: 10.5,
     landHa: 30,
     jobs: 800,
     titleId: "Kawasan Industri Pengolahan Perikanan Muara Sentosa",
@@ -792,7 +798,6 @@ const raw: RawOpportunity[] = [
     scale: "besar",
     valueJuta: 95_000,
     roi: 12.5,
-    payback: 8.5,
     landHa: 20,
     jobs: 600,
     titleId: "Pabrik Pengolahan Hasil Pertanian Terpadu",
@@ -813,7 +818,6 @@ const raw: RawOpportunity[] = [
     scale: "besar",
     valueJuta: 150_000,
     roi: 11,
-    payback: 10,
     landHa: 3,
     jobs: 500,
     titleId: "Pusat Belanja dan Hotel Kota Harapan",
@@ -834,7 +838,6 @@ const raw: RawOpportunity[] = [
     scale: "besar",
     valueJuta: 210_000,
     roi: 9.5,
-    payback: 11,
     landHa: 80,
     jobs: 220,
     titleId: "PLTS Skala Utilitas Padang Seroja",
@@ -855,7 +858,6 @@ const raw: RawOpportunity[] = [
     scale: "besar",
     valueJuta: 300_000,
     roi: 10.5,
-    payback: 11,
     landHa: 60,
     jobs: 900,
     titleId: "Kawasan Wisata Terpadu Teluk Lazuardi",
@@ -876,7 +878,6 @@ const raw: RawOpportunity[] = [
     scale: "besar",
     valueJuta: 60_000,
     roi: 13,
-    payback: 8,
     landHa: 5,
     jobs: 350,
     titleId: "Kawasan Studio Film dan Animasi",
@@ -1037,29 +1038,20 @@ export const opportunities: OpportunitySeed[] = raw.map((o, i) => {
   const sector = sectors.find((s) => s.slug === o.sector)!;
   const [dLat, dLng] = offset(i);
   const status = o.status ?? "PUBLISHED";
-  const sectorImage = images.sektor[o.sector];
 
-  const gallery: { url: string; altId: string; altEn: string }[] = [];
-  if (o.image) {
-    gallery.push({
-      url: images.peluang[o.image].src,
-      altId: `Gambaran lokasi ${o.titleId}`,
-      altEn: `Site view for ${o.titleEn}`,
-    });
-  }
-  gallery.push({
-    url: sectorImage.src,
-    altId: `Ilustrasi sektor ${sector.nameId.toLowerCase()} untuk ${o.titleId}`,
-    altEn: `${sector.nameEn} sector illustration for ${o.titleEn}`,
-  });
-  // Peluang unggulan dan setiap peluang ganjil mendapat gambar lanskap tambahan.
-  if (o.featured || i % 2 === 1) {
-    gallery.push({
-      url: images.hero.src,
-      altId: `Lanskap Kecamatan ${district.name}, Kabupaten ABC`,
-      altEn: `Landscape of ${district.name} District, ABC Regency`,
-    });
-  }
+  // Satu foto per peluang; yang belum punya foto (DRAFT/ARCHIVED) memakai gambar sektornya.
+  const foto = fotoPeluang(o.slug);
+  const gambar = foto
+    ? {
+        url: foto,
+        altId: `Foto ilustrasi buatan AI: ${o.titleId}`,
+        altEn: `AI-generated illustration: ${o.titleEn}`,
+      }
+    : {
+        url: images.sektor[o.sector].src,
+        altId: `Ilustrasi sektor ${sector.nameId.toLowerCase()} untuk ${o.titleId}`,
+        altEn: `${sector.nameEn} sector illustration for ${o.titleEn}`,
+      };
 
   const requirements = [...baseRequirements[o.scale], sectorRequirement[o.sector]];
 
@@ -1084,20 +1076,20 @@ export const opportunities: OpportunitySeed[] = raw.map((o, i) => {
       `**Scale.** ${scaleText[o.scale].en}`,
       "_All figures are estimates for simulation purposes, not financial advice._",
     ].join("\n\n"),
-    address: `Kecamatan ${district.name}, Kabupaten ABC`,
+    address: alamat[o.slug] ?? `Kecamatan ${district.name}, Kabupaten ABC`,
     latitude: Number((district.latitude + dLat).toFixed(6)),
     longitude: Number((district.longitude + dLng).toFixed(6)),
     investmentValue: BigInt(o.valueJuta) * JUTA,
     estRoiPercent: o.roi,
-    paybackYears: o.payback,
+    paybackYears: balikModal(o.roi),
     landAreaHa: o.landHa,
     jobsEstimate: o.jobs,
-    coverImageUrl: gallery[0].url,
+    coverImageUrl: gambar.url,
     featured: o.featured ?? false,
     status,
     publishedAt:
       status === "DRAFT" ? null : new Date(PUBLISHED_BASE + i * 2 * DAY),
-    images: gallery,
+    images: [gambar],
     requirements: requirements.map((r) => ({ textId: r.id, textEn: r.en })),
   };
 });

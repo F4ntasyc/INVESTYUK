@@ -6,7 +6,7 @@
 // (next/server) lebih dulu agar dirender saat request, bukan saat build.
 import type { Prisma } from "@/generated/prisma/client";
 import type { Locale } from "@/i18n/routing";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatRupiahPendek } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import {
   scoreOpportunities,
@@ -27,9 +27,15 @@ export type OpportunityCardData = {
   sectorSlug: string;
   sectorName: string;
   sectorColor: SectorColor;
+  sectorIcon: string | null;
   districtSlug: string;
   districtName: string;
+  /** Nilai investasi lengkap: "Rp4.800.000.000". */
   value: string;
+  /** Nilai investasi pendek: "Rp4,8 miliar". */
+  valueShort: string;
+  estRoiPercent: number;
+  paybackYears: number;
   imageSrc: string;
   imageAlt: string;
   clusterLabel: string | null;
@@ -49,8 +55,6 @@ export type OpportunityMarkerData = {
 
 export type OpportunityCompareData = OpportunityCardData & {
   investmentValueNum: number;
-  estRoiPercent: number;
-  paybackYears: number;
   landAreaHa: number | null;
   jobsEstimate: number | null;
 };
@@ -136,9 +140,13 @@ export function toCard(o: OpportunityWithCard, locale: Locale): OpportunityCardD
     sectorSlug: o.sector.slug,
     sectorName: en ? o.sector.nameEn : o.sector.nameId,
     sectorColor: toSectorColor(o.sector.color),
+    sectorIcon: o.sector.icon,
     districtSlug: o.district.slug,
     districtName: o.district.name,
     value: formatRupiah(o.investmentValue, locale),
+    valueShort: formatRupiahPendek(o.investmentValue, locale),
+    estRoiPercent: Number(o.estRoiPercent),
+    paybackYears: Number(o.paybackYears),
     imageSrc: o.coverImageUrl ?? image?.url ?? "/images/hero.svg",
     imageAlt: (en ? image?.altEn : image?.altId) ?? (en ? o.titleEn : o.titleId),
     clusterLabel: o.cluster ? (en ? o.cluster.labelEn : o.cluster.labelId) : null,
@@ -430,8 +438,6 @@ export async function getOpportunitiesByIds(
     .map((o) => ({
       ...toCard(o, locale),
       investmentValueNum: Number(o.investmentValue),
-      estRoiPercent: Number(o.estRoiPercent),
-      paybackYears: Number(o.paybackYears),
       landAreaHa: o.landAreaHa ? Number(o.landAreaHa) : null,
       jobsEstimate: o.jobsEstimate,
     }));

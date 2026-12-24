@@ -385,7 +385,10 @@ Status: seluruh halaman publik, SEO (`robots.txt`, `sitemap.xml`, JSON-LD), inqu
 
 Catat di sini sumber dan lisensi seluruh foto, ikon, dan font yang dipakai (mis. Unsplash/Pexels, lucide-react, Plus Jakarta Sans, Inter) sebelum repositori dipublikasikan.
 
-> **Gambar saat ini placeholder;** ganti dan catat sumber/lisensi. Semua file ada di `public/images/` dan path-nya terdaftar di `src/config/images.ts`; saat aset asli datang, cukup ganti file dan path di sana, lalu tambahkan sumber dan lisensinya di bagian ini.
+- Logo dan ikon situs (`public/images/logo-mark.png`, `src/app/icon.png`, `src/app/apple-icon.png`): dibuat dengan GPT (OpenAI).
+- Foto peluang (37 file di `public/images/peluang/`): dari 27 gambar yang dibuat dengan GPT (OpenAI). Ilustrasi, bukan lokasi sebenarnya.
+
+> **Gambar sektor, artikel, dan gambar cadangan masih placeholder (SVG).** Semua file ada di `public/images/` dan path-nya terdaftar di `src/config/images.ts`; saat aset asli datang, cukup ganti file dan path di sana, lalu tambahkan sumber dan lisensinya di bagian ini.
 
 > **Konten seed** (dinas, kecamatan, peluang, angka, artikel, FAQ, terjemahan EN) fiktif dan **dibuat dengan bantuan AI, sehingga wajib diverifikasi tim** sebelum dipakai untuk demo atau laporan (PRD bagian 10). Datanya ada di `prisma/seed-data/`.
 

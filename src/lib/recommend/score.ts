@@ -38,8 +38,8 @@ export type KriteriaSkor =
   | "roi"
   | "payback";
 
-/** Sumbangan satu kriteria terhadap skor (0..1). */
-export type KontribusiSkor = { kriteria: KriteriaSkor; nilai: number };
+/** Sumbangan satu kriteria terhadap skor (0..1), dan sumbangan terbesarnya bila cocok penuh. */
+export type KontribusiSkor = { kriteria: KriteriaSkor; nilai: number; penuh: number };
 
 export type ScoredResult<T extends ScorableOpportunity> = {
   item: T;
@@ -131,9 +131,9 @@ export function scoreOpportunities<T extends ScorableOpportunity>(
       score = (item.featured ? 0.5 : 0.2) + 0.25 * roiScore + 0.25 * pbScore;
       score = Math.min(1, score);
       rincian.push(
-        { kriteria: "unggulan", nilai: item.featured ? 0.5 : 0.2 },
-        { kriteria: "roi", nilai: 0.25 * roiScore },
-        { kriteria: "payback", nilai: 0.25 * pbScore },
+        { kriteria: "unggulan", nilai: item.featured ? 0.5 : 0.2, penuh: 0.5 },
+        { kriteria: "roi", nilai: 0.25 * roiScore, penuh: 0.25 },
+        { kriteria: "payback", nilai: 0.25 * pbScore, penuh: 0.25 },
       );
       if (item.featured) {
         reasons.push(en ? "Featured opportunity" : "Termasuk peluang unggulan");
@@ -145,13 +145,17 @@ export function scoreOpportunities<T extends ScorableOpportunity>(
       );
     } else {
       let weighted = 0;
-      const catat = (kriteria: KriteriaSkor, bobot: number) =>
-        rincian.push({ kriteria, nilai: bobot / activeWeightSum });
+      const catat = (kriteria: KriteriaSkor, bobot: number, penuh: number) =>
+        rincian.push({
+          kriteria,
+          nilai: bobot / activeWeightSum,
+          penuh: penuh / activeWeightSum,
+        });
 
       if (hasSector) {
         const s = sectors.has(item.sectorSlug) ? 1 : 0;
         weighted += s * WEIGHTS.sector;
-        catat("sektor", s * WEIGHTS.sector);
+        catat("sektor", s * WEIGHTS.sector, WEIGHTS.sector);
         if (s === 1) {
           reasons.push(en ? `${item.sectorName} sector` : `sektor ${item.sectorName}`);
         }
@@ -160,7 +164,7 @@ export function scoreOpportunities<T extends ScorableOpportunity>(
       if (hasDistrict) {
         const d = districts.has(item.districtSlug) ? 1 : 0;
         weighted += d * WEIGHTS.location;
-        catat("lokasi", d * WEIGHTS.location);
+        catat("lokasi", d * WEIGHTS.location, WEIGHTS.location);
         if (d === 1) {
           reasons.push(en ? `in ${item.districtName}` : `di Kec. ${item.districtName}`);
         }
@@ -169,7 +173,7 @@ export function scoreOpportunities<T extends ScorableOpportunity>(
       if (hasBudget && prefs.budget) {
         const b = budgetFitScore(Number(item.investmentValue), prefs.budget);
         weighted += b * WEIGHTS.budget;
-        catat("modal", b * WEIGHTS.budget);
+        catat("modal", b * WEIGHTS.budget, WEIGHTS.budget);
         if (b === 1) {
           reasons.push(en ? "within capital range" : "sesuai kisaran modal");
         } else if (b > 0) {
@@ -200,7 +204,7 @@ export function scoreOpportunities<T extends ScorableOpportunity>(
           }
         }
         weighted += p * WEIGHTS.priority;
-        catat("prioritas", p * WEIGHTS.priority);
+        catat("prioritas", p * WEIGHTS.priority, WEIGHTS.priority);
       }
 
       score = weighted / activeWeightSum;

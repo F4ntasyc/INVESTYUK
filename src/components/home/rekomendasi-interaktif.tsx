@@ -11,25 +11,30 @@ import {
 } from "react";
 import { bacaGerak, useGerak } from "@/components/site/gerak";
 import { Link } from "@/i18n/navigation";
-import { recommendAction, type RecommendState } from "@/lib/actions/recommend";
+import {
+  recommendAction,
+  type HasilRekomendasi,
+  type RecommendPilihan,
+  type RecommendState,
+} from "@/lib/actions/recommend";
 import { cariKecamatan, KECAMATAN_PETA, PETA_VIEW_BOX } from "@/lib/peta/kecamatan";
-import type { KriteriaSkor } from "@/lib/recommend/score";
+import { kecocokan } from "@/lib/recommend/poin";
+import { isi } from "@/lib/teks";
 import { Timbul } from "./kecamatan-timbul";
 
 type Opsi = { value: string; label: string };
-type Hasil = Extract<RecommendState, { status: "ok" }>["items"];
 
-const URUTAN: KriteriaSkor[] = ["sektor", "modal", "lokasi", "prioritas"];
-const KETERANGAN = Object.fromEntries(
-  URUTAN.map((k) => {
-    const Label = (isi: React.ReactNode) => (
-      <span key={k} className="bobot" data-kriteria={k}>
-        {isi}
-      </span>
-    );
-    return [k, Label];
-  }),
-);
+/** Pilihan yang sama di /rekomendasi, dengan nama parameter halaman itu. */
+function alamatLengkap({ sector, district, budget, priority }: RecommendPilihan) {
+  const query = Object.entries({
+    sektor: sector,
+    kecamatan: district,
+    modal: budget,
+    prioritas: priority,
+  }).filter((e): e is [string, string] => e[1] !== undefined);
+  return { pathname: "/rekomendasi", query: Object.fromEntries(query) };
+}
+
 /** Digambar dari utara ke selatan. */
 const SUSUNAN = [...KECAMATAN_PETA].sort((a, b) => a.kotak[3] - b.kotak[3]);
 
@@ -46,6 +51,8 @@ export function RekomendasiInteraktif({
   const locale = useLocale();
   const [state, kirim, menunggu] = useActionState(recommendAction, awal);
   const [sorot, setSorot] = useState<string | null>(null);
+  const daftar = useRef<HTMLOListElement>(null);
+  const posisiLamaRef = useRef<Posisi | null>(null);
   const hasil = state.status === "ok" ? state.items : [];
   const { pilihan } = state;
 
@@ -59,6 +66,29 @@ export function RekomendasiInteraktif({
     </select>
   );
 
+  const kotak: Record<string, React.ReactNode> = {
+    sektor: pilih("sector", t("sektor"), pilihan.sector, [
+      { value: "all", label: t("sektorSemua") },
+      ...sektor,
+    ]),
+    kecamatan: pilih("district", t("kecamatan"), pilihan.district, [
+      { value: "all", label: t("kecamatanSemua") },
+      ...kecamatan,
+    ]),
+    modal: pilih("budget", t("modal"), pilihan.budget, [
+      { value: "all", label: t("modalSemua") },
+      { value: "kecil", label: t("modalKecil") },
+      { value: "menengah", label: t("modalMenengah") },
+      { value: "besar", label: t("modalBesar") },
+    ]),
+    prioritas: pilih("priority", t("prioritas"), pilihan.priority, [
+      { value: "all", label: t("prioritasSemua") },
+      { value: "payback", label: t("prioritasPayback") },
+      { value: "roi", label: t("prioritasRoi") },
+      { value: "jobs", label: t("prioritasJobs") },
+    ]),
+  };
+
   return (
     <>
       <div className="rek-atas">
@@ -68,50 +98,31 @@ export function RekomendasiInteraktif({
             className="rek-kalimat"
             onChange={(e) => {
               const data = new FormData(e.currentTarget);
+              posisiLamaRef.current = catatPosisi(daftar.current);
               startTransition(() => kirim(data));
             }}
             // Dengan JavaScript, perubahan sudah dikirim; Enter tidak perlu mengirim lagi.
             onSubmit={(e) => e.preventDefault()}
           >
             <input type="hidden" name="locale" value={locale} />
-            {t.rich("kalimat", {
-              sektor: () =>
-                pilih("sector", t("sektor"), pilihan.sector, [
-                  { value: "all", label: t("sektorSemua") },
-                  ...sektor,
-                ]),
-              kecamatan: () =>
-                pilih("district", t("kecamatan"), pilihan.district, [
-                  { value: "all", label: t("kecamatanSemua") },
-                  ...kecamatan,
-                ]),
-              modal: () =>
-                pilih("budget", t("modal"), pilihan.budget, [
-                  { value: "kecil", label: t("modalKecil") },
-                  { value: "menengah", label: t("modalMenengah") },
-                  { value: "besar", label: t("modalBesar") },
-                ]),
-              prioritas: () =>
-                pilih("priority", t("prioritas"), pilihan.priority, [
-                  { value: "payback", label: t("prioritasPayback") },
-                  { value: "roi", label: t("prioritasRoi") },
-                  { value: "jobs", label: t("prioritasJobs") },
-                ]),
-            })}
+            {/* Ganjil = nama kotak pilihan, genap = teks di antaranya. */}
+            {String(t.raw("kalimat"))
+              .split(/<(\w+)><\/\1>/)
+              .map((bagian, i) => (i % 2 ? kotak[bagian] : bagian))}
             <noscript>
               <button type="submit" className="tombol">
                 {t("tampilkan")}
               </button>
             </noscript>
           </form>
-          <p className="rek-catatan">{t.rich("bobot", KETERANGAN)}</p>
+          <p className="rek-catatan">{t("bobot")}</p>
           <p className="rek-catatan">{t("catatan")}</p>
         </div>
         <PetaHasil hasil={hasil} sorot={sorot} label={t("peta")} />
       </div>
 
       <p role="status" className="sr-only">
-        {menunggu || state.status === "error" ? "" : t("status", { n: hasil.length })}
+        {menunggu || state.status === "error" ? "" : isi(t.raw("status"), { n: hasil.length })}
       </p>
       {state.status === "error" ? (
         <p role="alert" className="bagian-kosong">
@@ -120,35 +131,99 @@ export function RekomendasiInteraktif({
       ) : hasil.length === 0 ? (
         <p className="bagian-kosong">{t("kosong")}</p>
       ) : (
-        <DaftarHasil hasil={hasil} menunggu={menunggu} onSorot={setSorot} />
+        <DaftarHasil
+          daftar={daftar}
+          posisiLamaRef={posisiLamaRef}
+          hasil={hasil}
+          menunggu={menunggu}
+          onSorot={setSorot}
+        />
       )}
+      <Link href={alamatLengkap(pilihan)} prefetch={false} className="tombol">
+        {t("lengkap")}
+      </Link>
     </>
   );
 }
 
+/** Skor besar; tanpa satu pun pilihan, estimasi ROI yang ditampilkan karena tidak ada skor. */
+function Skor({ hasil: o }: { hasil: HasilRekomendasi }) {
+  const t = useTranslations("beranda.rekomendasi");
+  return (
+    <p className="rek-skor">
+      <b>{o.poin ? o.skor : o.roi}</b> <span>{o.poin ? t("dari100") : t("estimasiRoi")}</span>{" "}
+      <strong>{o.poin ? t(`cocok.${kecocokan(o.skor)}`) : t("belumDinilai")}</strong>
+    </p>
+  );
+}
+
+function Poin({ poin }: { poin: NonNullable<HasilRekomendasi["poin"]> }) {
+  const t = useTranslations("beranda.rekomendasi");
+  return (
+    <ul className="rek-poin" aria-label={t("rincian")}>
+      {poin.map(({ kriteria, nilai }) => (
+        <li key={kriteria} data-kosong={nilai ? undefined : ""}>
+          <span>{t(`kriteria.${kriteria}`)}</span>{" "}
+          <i
+            aria-hidden
+            data-penuh={nilai && nilai.poin === nilai.penuh ? "" : undefined}
+            style={
+              { "--p": nilai?.penuh ? nilai.poin / nilai.penuh : 0 } as React.CSSProperties
+            }
+          />
+          <span>
+            {nilai ? (
+              <>
+                <b>{nilai.poin}</b> {isi(t.raw("dariPenuh"), { penuh: nilai.penuh })}
+              </>
+            ) : (
+              t("tidakDinilai")
+            )}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+type Posisi = Map<string, { x: number; y: number }>;
+
+function catatPosisi(daftar: HTMLElement | null): Posisi {
+  const posisi: Posisi = new Map();
+  for (const el of daftar?.children ?? []) {
+    if (el instanceof HTMLElement && el.dataset.id)
+      posisi.set(el.dataset.id, { x: el.offsetLeft, y: el.offsetTop });
+  }
+  return posisi;
+}
+
 function DaftarHasil({
+  daftar,
+  posisiLamaRef,
   hasil,
   menunggu,
   onSorot,
 }: {
-  hasil: Hasil;
+  daftar: React.RefObject<HTMLOListElement | null>;
+  /** Letak baris sebelum pilihan diubah; null sampai pengunjung mengubah sesuatu. */
+  posisiLamaRef: React.RefObject<Posisi | null>;
+  hasil: HasilRekomendasi[];
   menunggu: boolean;
   onSorot: (slug: string | null) => void;
 }) {
   const t = useTranslations("beranda.rekomendasi");
-  const daftar = useRef<HTMLOListElement>(null);
-  const posisiLama = useRef<Map<string, { x: number; y: number }> | null>(null);
 
   // Baris yang pindah peringkat digeser dari tempat lamanya (teknik FLIP).
   useLayoutEffect(() => {
-    const lama = posisiLama.current;
-    const kini = new Map<string, { x: number; y: number }>();
+    const lama = posisiLamaRef.current;
+    if (!lama) return;
+    const kini = catatPosisi(daftar.current);
+    posisiLamaRef.current = kini;
+    if (bacaGerak() === "mati") return;
     for (const el of daftar.current?.children ?? []) {
-      if (!(el instanceof HTMLElement) || !el.dataset.id) continue;
-      const p = { x: el.offsetLeft, y: el.offsetTop };
-      kini.set(el.dataset.id, p);
-      if (!lama || bacaGerak() === "mati") continue;
-      const dulu = lama.get(el.dataset.id);
+      const p = el instanceof HTMLElement && el.dataset.id && kini.get(el.dataset.id);
+      if (!p) continue;
+      const dulu = lama.get(el.dataset.id!);
       if (!dulu) {
         el.animate([{ opacity: 0, transform: "scale(.9)" }, { opacity: 1, transform: "none" }], {
           duration: 420,
@@ -164,8 +239,7 @@ function DaftarHasil({
         );
       }
     }
-    posisiLama.current = kini;
-  }, [hasil]);
+  }, [hasil, daftar, posisiLamaRef]);
 
   return (
     <ol
@@ -175,29 +249,23 @@ function DaftarHasil({
       aria-busy={menunggu}
       onPointerLeave={() => onSorot(null)}
     >
-      {hasil.map(({ card: o, reason, scorePercent, rincian }, i) => (
-        <li key={o.id} data-id={o.id} onPointerEnter={() => onSorot(o.districtSlug)}>
-          <span className="rek-nomor" aria-hidden>
-            {i + 1}
-          </span>
+      {hasil.map((o, i) => (
+        <li key={o.id} data-id={o.id} onPointerEnter={() => onSorot(o.kecamatanSlug)}>
           <div>
             <h3>
-              <Link href={`/peluang/${o.slug}`}>{o.title}</Link>
+              <span className="rek-nomor" aria-hidden>
+                {i + 1}
+              </span>
+              <Link href={`/peluang/${o.slug}`}>{o.judul}</Link>
             </h3>
-            <p>
-              {reason}. {t("tempat", { kecamatan: o.districtName, nilai: o.value })}.
+            <p className="rek-fakta">
+              <b>{o.nilai}</b> <span>{o.kecamatan}</span>{" "}
+              {o.poin ? <span>{isi(t.raw("faktaRoi"), { roi: o.roi })}</span> : null}{" "}
+              <span>{isi(t.raw("faktaBalikModal"), { lama: o.balikModal })}</span>
             </p>
-            <div className="rek-batang" aria-hidden>
-              {URUTAN.map((k) => {
-                const nilai = rincian.find((r) => r.kriteria === k)?.nilai ?? 0;
-                return <i key={k} data-kriteria={k} style={{ width: `${nilai * 100}%` }} />;
-              })}
-            </div>
+            {o.poin ? <Poin poin={o.poin} /> : null}
           </div>
-          <span className="rek-persen">
-            <span className="sr-only">{t("skor", { n: scorePercent })}</span>
-            <span aria-hidden>{scorePercent}%</span>
-          </span>
+          <Skor hasil={o} />
         </li>
       ))}
     </ol>
@@ -209,7 +277,7 @@ function PetaHasil({
   sorot,
   label,
 }: {
-  hasil: Hasil;
+  hasil: HasilRekomendasi[];
   sorot: string | null;
   label: string;
 }) {
@@ -234,8 +302,8 @@ function PetaHasil({
   }, []);
 
   const perKecamatan = new Map<string, number[]>();
-  hasil.forEach(({ card }, i) => {
-    perKecamatan.set(card.districtSlug, [...(perKecamatan.get(card.districtSlug) ?? []), i]);
+  hasil.forEach(({ kecamatanSlug: slug }, i) => {
+    perKecamatan.set(slug, [...(perKecamatan.get(slug) ?? []), i]);
   });
 
   return (
@@ -264,7 +332,7 @@ function PetaHasil({
               const x = k.tengah[0] + ((n % 3) - (isiBaris - 1) / 2) * 62;
               const y = k.tengah[1] - 24 + Math.floor(n / 3) * 62;
               return (
-                <g key={hasil[i].card.id} transform={`translate(${x} ${y})`}>
+                <g key={hasil[i].id} transform={`translate(${x} ${y})`}>
                   <g
                     className="rek-tanda"
                     style={{ "--tunda": `${i * 90 + 200}ms` } as React.CSSProperties}

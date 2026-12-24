@@ -8,22 +8,33 @@ import { useGerak } from "./gerak";
 const AREA_SENDIRI =
   "[data-lenis-prevent],[role=menu],[role=listbox],[role=dialog],.leaflet-container";
 
-/** Scroll halus Lenis, hanya dipasang di Beranda. Hancur saat halaman ditinggalkan. */
+/**
+ * Scroll halus Lenis, hanya dipasang di Beranda dan hanya untuk mouse/touchpad: layar sentuh
+ * sudah punya scroll halus sendiri. Putarannya hanya berjalan selama halaman bergerak.
+ */
 export function GulirHalus() {
   const gerak = useGerak();
 
   useEffect(() => {
-    if (gerak === "mati") return;
+    if (gerak === "mati" || !matchMedia("(any-pointer: fine)").matches) return;
 
     const lenis = new Lenis({
       lerp: 0.085,
       wheelMultiplier: 1,
       prevent: (node) => node.closest?.(AREA_SENDIRI) != null,
     });
-    let bingkai = requestAnimationFrame(function putar(waktu) {
+    let bingkai = 0;
+    const putar = (waktu: number) => {
       lenis.raf(waktu);
+      bingkai = lenis.isScrolling === "smooth" ? requestAnimationFrame(putar) : 0;
+    };
+    // Setiap roda mouse membangunkan putaran; saat bingkainya jalan, Lenis sudah punya tujuan.
+    const bangun = () => {
+      if (bingkai) return;
+      lenis.time = 0; // tanpa ini, lama tidur dihitung sebagai satu bingkai
       bingkai = requestAnimationFrame(putar);
-    });
+    };
+    lenis.on("virtual-scroll", bangun);
 
     // Berhenti selama scroll halaman dikunci: menu HP (data-terkunci di <html>)
     // atau dropdown/dialog Radix (data-scroll-locked di <body>).

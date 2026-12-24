@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { HasilLangsung, useCariLangsung } from "@/components/site/cari-langsung";
 import { Link } from "@/i18n/navigation";
-import { KECAMATAN_PETA } from "@/lib/peta/kecamatan";
 import { HeroPeta, type KartuHero } from "./hero-peta";
 
 /**
@@ -15,6 +14,7 @@ import { HeroPeta, type KartuHero } from "./hero-peta";
 export function HeroPanggung({
   aksi,
   contoh,
+  labelPeta,
   tur,
   ikonSektor,
   kepala,
@@ -22,6 +22,7 @@ export function HeroPanggung({
 }: {
   aksi: string;
   contoh: string[];
+  labelPeta: string;
   tur: KartuHero[];
   ikonSektor: Record<string, string>;
   kepala: React.ReactNode;
@@ -136,7 +137,7 @@ export function HeroPanggung({
         tur={tur}
         ikonSektor={ikonSektor}
         sorotan={hasil?.data ?? intip.hasil?.data ?? null}
-        label={t("peta", { n: KECAMATAN_PETA.length })}
+        label={labelPeta}
       />
       {kaki}
     </>

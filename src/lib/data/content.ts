@@ -2,7 +2,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import type { Locale } from "@/i18n/routing";
 import type { OpportunityCardData } from "@/lib/data/opportunities";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatRupiahPendek } from "@/lib/format";
 import { estimateReadingMinutes } from "@/lib/markdown";
 import { prisma } from "@/lib/prisma";
 import { rankSimilarOpportunities, type ScorableOpportunity } from "@/lib/recommend/score";
@@ -27,9 +27,13 @@ function toCard(o: WithCard, locale: Locale): OpportunityCardData {
     sectorSlug: o.sector.slug,
     sectorName: en ? o.sector.nameEn : o.sector.nameId,
     sectorColor: toSectorColor(o.sector.color),
+    sectorIcon: o.sector.icon,
     districtSlug: o.district.slug,
     districtName: o.district.name,
     value: formatRupiah(o.investmentValue, locale),
+    valueShort: formatRupiahPendek(o.investmentValue, locale),
+    estRoiPercent: Number(o.estRoiPercent),
+    paybackYears: Number(o.paybackYears),
     imageSrc: o.coverImageUrl ?? image?.url ?? "/images/hero.svg",
     imageAlt: (en ? image?.altEn : image?.altId) ?? (en ? o.titleEn : o.titleId),
     clusterLabel: o.cluster ? (en ? o.cluster.labelEn : o.cluster.labelId) : null,
