@@ -6,6 +6,9 @@
 // (next/server) lebih dulu agar dirender saat request, bukan saat build.
 import type { Prisma } from "@/generated/prisma/client";
 import type { Locale } from "@/i18n/routing";
+import { embedText } from "@/lib/ai/embedding";
+import { currentEmbedding } from "@/lib/ai/opportunity-embeddings";
+import { filterSemanticMatches, hasExactPhrase, rankSemantic } from "@/lib/ai/semantic-search";
 import { formatRupiah } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import {
@@ -185,16 +188,6 @@ export async function queryOpportunities(
 
   const andFilters: Prisma.OpportunityWhereInput[] = [PUBLISHED];
 
-  if (q) {
-    andFilters.push({
-      OR: [
-        { titleId: { contains: q } },
-        { titleEn: { contains: q } },
-        { summaryId: { contains: q } },
-        { summaryEn: { contains: q } },
-      ],
-    });
-  }
   if (sectors.length > 0) {
     andFilters.push({ sector: { slug: { in: sectors } } });
   }
@@ -220,6 +213,55 @@ export async function queryOpportunities(
   }
 
   const where: Prisma.OpportunityWhereInput = { AND: andFilters };
+
+  if (q) {
+    const candidates = await prisma.opportunity.findMany({
+      where,
+      include: cardInclude,
+      orderBy: buildOrderBy(sort),
+    });
+    const vectors = candidates.map((item) => ({ item, vector: currentEmbedding(item) }));
+    if (vectors.every((entry) => entry.vector !== null)) {
+      try {
+        const queryVector = candidates.length ? await embedText(q, "query") : [];
+        const scored = rankSemantic(queryVector, vectors.map(({ item, vector }) => ({
+          item, vector: vector!,
+        })));
+        const semanticIds = new Set(filterSemanticMatches(scored).map(({ item }) => item.id));
+        const ranked = scored.filter(({ item }) => semanticIds.has(item.id) || hasExactPhrase(q, [
+          item.titleId, item.titleEn, item.summaryId, item.summaryEn, item.descriptionId, item.descriptionEn,
+        ]));
+        const matchedIds = new Set(ranked.map(({ item }) => item.id));
+        const matches = sort === "relevan"
+          ? ranked.map(({ item }) => item)
+          : candidates.filter((item) => matchedIds.has(item.id));
+        const total = matches.length;
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+        const page = Math.min(requestedPage, totalPages);
+        const en = locale === "en";
+        return {
+          items: matches.slice((page - 1) * pageSize, page * pageSize).map((o) => toCard(o, locale)),
+          total, page, pageSize, totalPages,
+          markers: params.includeMarkers ? matches.slice(0, 200).map((m) => ({
+            id: m.id, slug: m.slug, title: en ? m.titleEn : m.titleId,
+            lat: Number(m.latitude), lng: Number(m.longitude),
+            sector: en ? m.sector.nameEn : m.sector.nameId,
+            value: formatRupiah(m.investmentValue, locale),
+          })) : [],
+        };
+      } catch (error) {
+        console.warn("[semantic] Model tidak tersedia, memakai pencarian kata kunci:", error);
+      }
+    }
+    andFilters.push({
+      OR: [
+        { titleId: { contains: q } },
+        { titleEn: { contains: q } },
+        { summaryId: { contains: q } },
+        { summaryEn: { contains: q } },
+      ],
+    });
+  }
 
   const total = await prisma.opportunity.count({ where });
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
