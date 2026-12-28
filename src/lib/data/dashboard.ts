@@ -242,7 +242,11 @@ export async function getAiMonitoringData() {
         include: {
           clusters: {
             orderBy: { index: "asc" },
-            include: { _count: { select: { opportunities: { where: { status: "PUBLISHED" } } } } },
+            include: { opportunities: {
+              where: { status: "PUBLISHED" }, orderBy: { id: "asc" },
+              select: { titleId: true, titleEn: true, investmentValue: true,
+                estRoiPercent: true, paybackYears: true, jobsEstimate: true, landAreaHa: true },
+            } },
           },
         },
       }),
@@ -269,7 +273,8 @@ export async function getAiMonitoringData() {
             index: c.index,
             labelId: c.labelId,
             labelEn: c.labelEn,
-            count: c._count.opportunities,
+            count: c.opportunities.length,
+            members: c.opportunities,
           })),
         }
       : null,

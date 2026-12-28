@@ -5,6 +5,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { requireRole } from "@/lib/auth/session";
 import { writeAudit } from "@/lib/audit";
 import { compareK, evaluateK } from "@/lib/clustering/evaluation";
+import { groupKey } from "@/lib/clustering/groups";
 import { FEATURES, prepareFeatures } from "@/lib/clustering/features";
 import { prisma } from "@/lib/prisma";
 
@@ -37,6 +38,14 @@ export async function runClustering(k: number) {
   const summary = await prisma.$transaction(async tx => {
     const { ids, points, normalization } = await dataset(tx);
     const { labels, centroids, counts, inertia, silhouette } = evaluateK(points, k);
+    const groups = counts.map((): number[] => []);
+    ids.forEach((id, i) => groups[labels[i]].push(id));
+    const old = await tx.cluster.findMany({
+      where: { run: { isActive: true } },
+      select: { labelId: true, labelEn: true, opportunities: { select: { id: true } } },
+    });
+    const names = new Map(old.map(({ opportunities, ...labels }) =>
+      [groupKey(opportunities.map(o => o.id)), labels] as const));
     await tx.clusterRun.updateMany({
       where: { isActive: true }, data: { isActive: false },
     });
@@ -47,6 +56,7 @@ export async function runClustering(k: number) {
         clusters: { create: centroids.map((centroid, i) => ({
           index: i + 1, centroid,
           labelId: "Kelompok " + (i + 1), labelEn: "Group " + (i + 1),
+          ...names.get(groupKey(groups[i])),
         })) },
       },
       include: { clusters: true },
@@ -57,8 +67,6 @@ export async function runClustering(k: number) {
       where: { status: { not: "PUBLISHED" }, clusterId: { not: null } },
       data: { clusterId: null },
     });
-    const groups = counts.map((): number[] => []);
-    ids.forEach((id, i) => groups[labels[i]].push(id));
     for (const cluster of run.clusters) {
       const members = groups[cluster.index - 1];
       const updated = await tx.opportunity.updateMany({

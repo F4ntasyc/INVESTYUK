@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { recommendK } from "@/lib/clustering/groups";
 import { previewClusters, renameCluster, runClustering } from "@/lib/actions/clustering";
 
 const button = "rounded-lg bg-navy px-4 py-2 text-sm font-bold text-white disabled:opacity-50";
@@ -23,7 +24,7 @@ export function ClusteringPanel() {
         if (preview) {
           const results = await previewClusters();
           setRows(results);
-          setK(results.find(r => r.k === 4)?.k ?? results[0]?.k ?? 4);
+          setK(recommendK(results) ?? results[0]?.k ?? 4);
           if (!results.length) setMessage(t("insufficient"));
         } else {
           await runClustering(k);
@@ -52,6 +53,7 @@ export function ClusteringPanel() {
       </div>
       <p role="status">{pending ? t("busy") : message}</p>
       {rows.length > 0 && <>
+        <p className="font-bold text-navy">{t("suggestion", { k: recommendK(rows) ?? "—" })}</p>
         <p className="text-text-2">{t("guide")}</p>
         <div className="grid gap-4 lg:grid-cols-2">
           {(["inertia", "silhouette"] as const).map(metric => (

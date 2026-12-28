@@ -32,6 +32,14 @@ export default async function DashboardAiPage({
     getTranslations("dashboard.ai"),
   ]);
 
+  const fmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 4 });
+  function range(values: (number | null)[]) {
+    const sorted = values.filter(v => v !== null).sort((a, b) => a - b);
+    if (!sorted.length) return "—";
+    const first = fmt.format(sorted[0]);
+    const last = fmt.format(sorted[sorted.length - 1]);
+    return first === last ? first : first + " – " + last;
+  }
   const stats = [
     { label: t("statPublished"), value: data.published },
     { label: t("statEmbedded"), value: data.embedded },
@@ -61,6 +69,7 @@ export default async function DashboardAiPage({
         ) : (
           <div className="mt-3 space-y-4">
             <p className="text-sm text-text-2">
+              {new Date(data.activeRun.createdAt).toLocaleString(locale, { timeZone: "Asia/Jakarta" })} WIB · {" "}
               {t("clusterMeta", {
                 k: data.activeRun.k,
                 inertia: data.activeRun.inertia ?? "—",
@@ -74,7 +83,24 @@ export default async function DashboardAiPage({
                     #{c.index} {locale === "en" ? c.labelEn : c.labelId}
                   </p>
                   <p className="mt-1 text-xs text-text-2 tabular-nums">{t("items", { count: c.count })}</p>
-                  <ClusterEditor cluster={c} />
+                  <details className="mt-2 break-words">
+                    <summary className="cursor-pointer font-semibold text-blue">{t("profile")}</summary>
+                    <dl className="my-3 space-y-2 tabular-nums">
+                      {([
+                        ["capital", range(c.members.map(o => Number(o.investmentValue)))],
+                        ["roi", range(c.members.map(o => Number(o.estRoiPercent)))],
+                        ["payback", range(c.members.map(o => Number(o.paybackYears)))],
+                        ["jobs", range(c.members.map(o => o.jobsEstimate))],
+                        ["land", range(c.members.map(o => o.landAreaHa == null ? null : Number(o.landAreaHa)))],
+                      ] as const).map(([key, value]) => (
+                        <div key={key}><dt className="text-xs text-text-2">{t(key)}</dt><dd>{value}</dd></div>
+                      ))}
+                    </dl>
+                    <ul className="list-disc space-y-1 pl-4">
+                      {c.members.map((o, i) => <li key={i}>{locale === "en" ? o.titleEn : o.titleId}</li>)}
+                    </ul>
+                  </details>
+                  <ClusterEditor cluster={{ id: c.id, labelId: c.labelId, labelEn: c.labelEn }} />
                 </li>
               ))}
             </ul>

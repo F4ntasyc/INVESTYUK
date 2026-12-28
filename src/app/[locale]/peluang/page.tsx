@@ -10,7 +10,7 @@ import { OpportunityMap } from "@/components/map/opportunity-map";
 import { container } from "@/components/site/container";
 import { OpportunityCard } from "@/components/site/opportunity-card";
 import { Button } from "@/components/ui/button";
-import { getPathname, Link } from "@/i18n/navigation";
+import { getPathname, Link, redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import {
   getRecommendOptions,
@@ -158,6 +158,9 @@ export default async function PeluangPage({
       label: `≤ Rp${maxJuta} jt`,
       hrefQuery: buildQuery(baseQuery, { maks: undefined }),
     });
+  }
+  if (clusterId !== undefined && !clusterLabel.has(clusterId)) {
+    redirect({ locale, href: { pathname: "/peluang", query: buildQuery(baseQuery, { kelompok: undefined }) } });
   }
   if (clusterId !== undefined) {
     chips.push({
