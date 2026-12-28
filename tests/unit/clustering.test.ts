@@ -1,3 +1,4 @@
+import { kmeans } from "../../src/lib/clustering/kmeans";
 import { describe, expect, it } from "vitest";
 import {
   prepareFeatures,
@@ -102,5 +103,46 @@ describe("K-Means preprocessing", () => {
     expect(() =>
       prepareFeatures([{ ...data[0], estRoiPercent: NaN }]),
     ).toThrow();
+  });
+});
+describe("K-Means++", () => {
+  const points = [[0], [0.2], [0.8], [1]];
+
+  it("memisahkan dua kelompok dan menghitung rata-rata", () => {
+    const { labels, centroids, counts } = kmeans(points, 2);
+    const [a, b, c, d] = labels;
+    expect(a).toBe(b);
+    expect(c).toBe(d);
+    expect(a).not.toBe(c);
+    expect(centroids[a][0]).toBeCloseTo(0.1);
+    expect(centroids[c][0]).toBeCloseTo(0.9);
+    expect(counts).toEqual([2, 2]);
+  });
+
+  it("memberikan hasil yang konsisten dari preprocessing", () => {
+    const input = prepareFeatures(data).points;
+    const result = kmeans(input, 2);
+    expect(result).toEqual(kmeans(input, 2));
+    expect(result.labels).toHaveLength(data.length);
+    expect(result.centroids[0]).toHaveLength(5);
+  });
+
+  it("menerima duplikat bila titik unik cukup untuk K default", () => {
+    const result = kmeans([...points, [0]]);
+    expect(result.counts.slice().sort()).toEqual([1, 1, 1, 2]);
+  });
+
+  it("menolak K yang tidak valid", () => {
+    for (const k of [1, 2.5, 5, 7]) expect(() => kmeans(points, k)).toThrow();
+  });
+
+  it("menolak titik unik kurang dari K", () => {
+    expect(() => kmeans([[0], [0]], 2)).toThrow(/unik/);
+  });
+
+  it("menolak matriks kosong, dimensi berbeda, dan NaN", () => {
+    for (const input of [[], [[0], [1, 2]], [[0], [NaN]]]) {
+      expect(() => kmeans(input, 2)).toThrow(/Matriks/);
+    }
   });
 });
