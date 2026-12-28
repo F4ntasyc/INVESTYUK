@@ -78,3 +78,20 @@ export async function runClustering(k: number) {
   revalidatePath("/[locale]/peluang", "page");
   return summary;
 }
+
+export async function renameCluster(id: number, names: FormData) {
+  const admin = await requireRole(["ADMIN"]);
+  const labels = ["labelId", "labelEn"].map(key => names.get(key));
+  const [labelId, labelEn] = labels.map(v => typeof v === "string" ? v.trim() : "");
+  if (!Number.isSafeInteger(id) || !labelId || !labelEn ||
+      labelId.length > 80 || labelEn.length > 80) return false;
+
+  const { count } = await prisma.cluster.updateMany({
+    where: { id, run: { isActive: true } }, data: { labelId, labelEn },
+  });
+  if (!count) return false;
+  await writeAudit({ actorId: admin.id, action: "cluster.rename", entityType: "Cluster", entityId: id });
+  revalidatePath("/[locale]/dashboard/ai", "page");
+  revalidatePath("/[locale]/peluang", "page");
+  return true;
+}

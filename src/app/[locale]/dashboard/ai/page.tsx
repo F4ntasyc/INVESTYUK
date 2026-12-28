@@ -1,4 +1,4 @@
-import { Info } from "lucide-react";
+import { ClusteringPanel, ClusterEditor } from "@/components/dashboard/clustering-panel";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
@@ -43,14 +43,6 @@ export default async function DashboardAiPage({
     <div className="space-y-6">
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
-      <div className="flex items-start gap-3 rounded-card border border-tint-blue bg-tint-blue-soft p-5 text-sm text-navy">
-        <Info aria-hidden className="mt-0.5 size-5 shrink-0 text-blue" />
-        <div>
-          <p className="font-bold">{t("noticeTitle")}</p>
-          <p className="mt-1 leading-relaxed">{t("noticeBody")}</p>
-        </div>
-      </div>
-
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="rounded-card border border-border bg-white p-5 shadow-card">
@@ -59,6 +51,8 @@ export default async function DashboardAiPage({
           </div>
         ))}
       </section>
+
+      <ClusteringPanel />
 
       <section className="rounded-card border border-border bg-white p-6 shadow-card">
         <h2 className="text-lg font-bold text-navy">{t("clusterRunTitle")}</h2>
@@ -79,7 +73,8 @@ export default async function DashboardAiPage({
                   <p className="font-bold text-navy">
                     #{c.index} {locale === "en" ? c.labelEn : c.labelId}
                   </p>
-                  <p className="mt-1 text-xs text-text-2 tabular-nums">{c.count} items</p>
+                  <p className="mt-1 text-xs text-text-2 tabular-nums">{t("items", { count: c.count })}</p>
+                  <ClusterEditor cluster={c} />
                 </li>
               ))}
             </ul>

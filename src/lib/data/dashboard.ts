@@ -242,7 +242,7 @@ export async function getAiMonitoringData() {
         include: {
           clusters: {
             orderBy: { index: "asc" },
-            include: { _count: { select: { opportunities: true } } },
+            include: { _count: { select: { opportunities: { where: { status: "PUBLISHED" } } } } },
           },
         },
       }),
