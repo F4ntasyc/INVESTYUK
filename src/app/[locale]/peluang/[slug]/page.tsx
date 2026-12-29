@@ -27,6 +27,7 @@ import {
   formatNumber,
   formatRupiah,
   formatRupiahPendek,
+  namaKelompokSaja,
   pecahRupiah,
 } from "@/lib/format";
 import { buatSkala, posisi } from "@/lib/keputusan/posisi";
@@ -184,7 +185,7 @@ export default async function PeluangDetailPage({
           {detail.cluster ? (
             <Link href={{ pathname: "/peluang", query: { kelompok: detail.cluster.id } }}>
               <Boxes aria-hidden />
-              {tk("cluster", { name: detail.cluster.label })}
+              {tk("cluster", { name: namaKelompokSaja(detail.cluster.label) })}
             </Link>
           ) : null}
           <span>

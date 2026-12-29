@@ -11,7 +11,7 @@ import { BatangFilter } from "@/components/peluang/batang-filter";
 import { PetaPeluang } from "@/components/peluang/peta-peluang";
 import { AngkaBesar } from "@/components/site/angka-besar";
 import { KartuPeluang, KeteranganFoto } from "@/components/site/kartu-peluang";
-import { getPathname, Link } from "@/i18n/navigation";
+import { getPathname, Link, redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getStatusSimpan } from "@/lib/data/beranda";
 import {
@@ -28,7 +28,7 @@ import {
   type OpportunityCardData,
   type OpportunitySearchParams,
 } from "@/lib/data/opportunities";
-import { formatJutaTepat, formatNumber, pecahRupiah } from "@/lib/format";
+import { formatJutaTepat, formatNumber, namaKelompokSaja, pecahRupiah } from "@/lib/format";
 import { bacaKueri, keParameter, urutanAwal, type Terdeteksi } from "@/lib/peluang/kueri";
 import { gabungkan, jumlahPerPilihan, ringkas, saranKosong, type Saran } from "@/lib/peluang/saring";
 import { cariKecamatan } from "@/lib/peta/kecamatan";
@@ -71,6 +71,17 @@ export default async function PeluangPage({
   const { q, peta, abaikan, persis } = kueri;
   const halRaw = typeof sp.hal === "string" ? Number(sp.hal) : 1;
   const hal = Number.isInteger(halRaw) && halRaw > 0 && !peta ? halRaw : 1;
+
+  // Id kelompok berganti setiap K-Means dijalankan: tautan lama dibuka tanpa filter kelompoknya.
+  const janjiOpsi = getRecommendOptions(locale);
+  const { kelompok } = kueri;
+  if (kelompok !== undefined && !(await janjiOpsi).clusters.some((c) => c.id === kelompok)) {
+    redirect({
+      locale,
+      href: { pathname: "/peluang", query: keParameter({ ...kueri, kelompok: undefined }) },
+    });
+  }
+
   const cari: OpportunitySearchParams = {
     q,
     sectors: kueri.sektor,
@@ -78,7 +89,7 @@ export default async function PeluangPage({
     budget: kueri.modal,
     minJuta: kueri.min,
     maxJuta: kueri.maks,
-    clusterId: kueri.kelompok,
+    clusterId: kelompok,
     sort: kueri.urut ?? urutanAwal(q),
     page: hal,
     pageSize: peta ? PER_AMBIL : PER_HALAMAN,
@@ -97,7 +108,7 @@ export default async function PeluangPage({
     getTranslations("jelajah.peta"),
     getTranslations("beranda.hero"),
     getDasar(),
-    getRecommendOptions(locale),
+    janjiOpsi,
     getPengurai(q, persis),
     withDuration(() => queryOpportunities(locale, cari)),
   ]);
@@ -151,7 +162,7 @@ export default async function PeluangPage({
 
   const namaSektor = new Map(opsi.sectors.map((s) => [s.value, s.label]));
   const namaKecamatan = new Map(opsi.districts.map((d) => [d.value, d.label]));
-  const namaKelompok = new Map(opsi.clusters.map((c) => [c.id, c.label]));
+  const namaKelompok = new Map(opsi.clusters.map((c) => [c.id, namaKelompokSaja(c.label)]));
   const juta = (n: number) => formatJutaTepat(n, locale);
 
   // Tanda filter aktif. Yang terbaca dari kalimat (FR-AI-05) dihapus lewat "abaikan", dan

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { cn } from "cn";
 import { Link } from "@/i18n/navigation";
 import type { OpportunityCardData } from "@/lib/data/opportunities";
+import { namaKelompokSaja } from "@/lib/format";
 import { sectorColorClasses } from "@/lib/sector-colors";
 import { CompareButton } from "./compare-button";
 import { isSvg } from "./container";
@@ -50,7 +51,7 @@ export function OpportunityCard({ opportunity: o, reason, className, priority }:
         </span>
         {o.clusterLabel ? (
           <span className="absolute top-3 left-3 rounded-full bg-navy/90 px-2.5 py-1 text-xs font-semibold text-white">
-            {t("cluster", { name: o.clusterLabel })}
+            {t("cluster", { name: namaKelompokSaja(o.clusterLabel) })}
           </span>
         ) : null}
         {o.relevance !== undefined ? (

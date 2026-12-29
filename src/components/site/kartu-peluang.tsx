@@ -2,7 +2,7 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { OpportunityCardData } from "@/lib/data/opportunities";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, namaKelompokSaja } from "@/lib/format";
 import { CompareButton } from "./compare-button";
 import { isSvg } from "./container";
 import { SaveButton } from "./save-button";
@@ -59,7 +59,7 @@ export function KartuPeluang({
       </p>
       <p className="kartu-ket">
         <span>{o.districtName}</span>
-        {o.clusterLabel ? <span>{t("cluster", { name: o.clusterLabel })}</span> : null}
+        {o.clusterLabel ? <span>{t("cluster", { name: namaKelompokSaja(o.clusterLabel) })}</span> : null}
         {o.relevance !== undefined ? (
           <span className="kartu-relevansi">
             <span aria-hidden="true">

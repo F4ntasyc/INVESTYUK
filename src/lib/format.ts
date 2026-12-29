@@ -73,3 +73,11 @@ export function formatList(items: string[], locale: Locale): string {
     type: "conjunction",
   }).format(items);
 }
+
+/**
+ * Nama kelompok K-Means untuk teks yang sudah menulis "Kelompok ...". Nama bawaannya
+ * "Kelompok 2" / "Group 2", jadi tanpa ini terbaca "Kelompok Kelompok 2".
+ */
+export function namaKelompokSaja(nama: string): string {
+  return nama.replace(/^(kelompok|group)\s+/i, "");
+}
