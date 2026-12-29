@@ -5,8 +5,9 @@ import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { recommendOpportunities, type BudgetRange } from "@/lib/data/opportunities";
 import { formatNumber } from "@/lib/format";
-import { poinKriteria, type PoinKriteria } from "@/lib/recommend/poin";
+import { poinKriteria } from "@/lib/recommend/poin";
 import type { RecommendPriority } from "@/lib/recommend/score";
+import type { FaktaUtama, Tanda } from "@/lib/recommend/tanda";
 
 export type RecommendPilihan = {
   sector?: string;
@@ -28,8 +29,10 @@ export type HasilRekomendasi = {
   /** "3,1 tahun" */
   balikModal: string;
   skor: number;
-  /** null bila semua pilihan dikosongkan: urutannya ada, tetapi tidak ada yang dinilai. */
-  poin: PoinKriteria[] | null;
+  /** false bila semua pilihan dikosongkan: urutannya ada, tetapi tidak ada yang dinilai. */
+  dinilai: boolean;
+  tanda: Tanda[];
+  fakta: FaktaUtama;
 };
 
 /** `pilihan` ikut dikembalikan supaya form tanpa JavaScript tetap menampilkan pilihannya. */
@@ -73,7 +76,7 @@ export async function recommendAction(
     return {
       status: "ok",
       pilihan,
-      items: results.map(({ card, scorePercent, rincian }) => ({
+      items: results.map(({ card, scorePercent, rincian, tanda, fakta }) => ({
         id: card.id,
         slug: card.slug,
         judul: card.title,
@@ -83,7 +86,9 @@ export async function recommendAction(
         roi: `${formatNumber(card.estRoiPercent, locale)}%`,
         balikModal: t("years", { n: card.paybackYears }),
         skor: scorePercent,
-        poin: poinKriteria(rincian, scorePercent),
+        dinilai: poinKriteria(rincian, scorePercent) !== null,
+        tanda,
+        fakta,
       })),
     };
   } catch (error) {

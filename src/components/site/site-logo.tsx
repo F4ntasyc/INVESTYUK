@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { isSvg } from "@/components/site/container";
 import { images } from "@/config/images";
 import { Link } from "@/i18n/navigation";
 
@@ -12,7 +13,7 @@ export function SiteLogo({ label, priority = false }: { label: string; priority?
         alt=""
         width={images.logo.width}
         height={images.logo.height}
-        sizes="42px"
+        unoptimized={isSvg(images.logo.src)}
         priority={priority}
       />
       INVESTYUK

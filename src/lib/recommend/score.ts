@@ -55,7 +55,7 @@ export type ScoredResult<T extends ScorableOpportunity> = {
 
 const MILIAR = 1_000_000_000;
 
-function budgetBounds(preset: BudgetPreset): [number, number] {
+export function budgetBounds(preset: BudgetPreset): [number, number] {
   if (preset === "kecil") return [0, MILIAR];
   if (preset === "menengah") return [MILIAR, 25 * MILIAR];
   return [25 * MILIAR, Number.POSITIVE_INFINITY];

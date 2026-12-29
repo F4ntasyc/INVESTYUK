@@ -44,7 +44,7 @@ export function UserMenu({ user, labels, className }: Props) {
             <span className="truncate text-sm font-semibold text-navy">
               {user.name || user.email}
             </span>
-            <span className="truncate text-xs text-text-2">{labels.roleLabel}</span>
+            <span className="truncate text-[13px] text-text-2">{labels.roleLabel}</span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           {isStaff ? (

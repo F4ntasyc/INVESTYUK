@@ -104,7 +104,7 @@ export default async function EdukasiDetailPage({
           <div className="baca-isi">
             <MarkdownView
               content={artikel.content}
-              className="space-y-5 text-[clamp(17px,1.25vw,19px)] leading-[1.72] text-text"
+              className="space-y-5 text-[17px] leading-[1.72] text-text"
             />
             {/^\s*> /m.test(artikel.content) ? null : (
               <p className="ket-kecil">{t("disclaimer")}</p>

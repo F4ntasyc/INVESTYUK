@@ -42,16 +42,39 @@ export function nilaiPer<T extends { investmentValue: bigint }, K>(
   );
 }
 
-/** Nilai terkecil dan terbesar, dan posisi tiap nilai di antaranya (0..1). */
-export function sebaran(nilai: readonly number[], logaritmik = false) {
-  const skala = (v: number) => (logaritmik ? Math.log10(Math.max(v, 1)) : v);
-  const min = Math.min(...nilai);
-  const maks = Math.max(...nilai);
-  const lebar = skala(maks) - skala(min);
+const BATAS_MODAL = 1_000_000_000;
+const ROI_TINGGI = 20;
+const BALIK_MODAL_CEPAT = 5;
+
+/** Empat angka utama dan jumlah peluang di baliknya; null bila belum ada peluang. */
+export function angkaInvestor(
+  peluang: readonly { modal: number; roi: number; balikModal: number; pekerja: number | null }[],
+) {
+  if (peluang.length === 0) return null;
+  const roi = peluang.map((o) => o.roi);
+  const balikModal = peluang.map((o) => o.balikModal);
+  const pekerja = peluang.flatMap((o) => (o.pekerja === null ? [] : [o.pekerja]));
   return {
-    min,
-    maks,
-    posisi: nilai.map((v) => (lebar > 0 ? (skala(v) - skala(min)) / lebar : 0.5)),
+    total: peluang.length,
+    modal: {
+      min: Math.min(...peluang.map((o) => o.modal)),
+      /** Di bawah Rp1 miliar. */
+      kecil: peluang.filter((o) => o.modal < BATAS_MODAL).length,
+    },
+    roi: {
+      min: Math.min(...roi),
+      maks: Math.max(...roi),
+      /** 20% atau lebih. */
+      tinggi: roi.filter((n) => n >= ROI_TINGGI).length,
+    },
+    balikModal: {
+      min: Math.min(...balikModal),
+      maks: Math.max(...balikModal),
+      /** Paling lama 5 tahun. */
+      cepat: balikModal.filter((n) => n <= BALIK_MODAL_CEPAT).length,
+    },
+    /** `peluang` = yang benar-benar punya data pekerja. */
+    pekerja: { jumlah: pekerja.reduce((a, b) => a + b, 0), peluang: pekerja.length },
   };
 }
 

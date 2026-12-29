@@ -26,7 +26,7 @@ export function CompareBar() {
         <button
           type="button"
           onClick={() => simpanBanding([])}
-          className="inline-flex min-h-touch items-center gap-1 rounded-full px-3 text-xs font-semibold text-slate-200 hover:bg-white/10"
+          className="inline-flex min-h-touch items-center gap-1 rounded-full px-3 text-[13px] font-semibold text-slate-200 hover:bg-white/10"
         >
           <Trash2 aria-hidden className="size-3.5" />
           {t("compareBarClear")}

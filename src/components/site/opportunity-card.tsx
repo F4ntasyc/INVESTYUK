@@ -43,19 +43,19 @@ export function OpportunityCard({ opportunity: o, reason, className, priority }:
         />
         <span
           className={cn(
-            "absolute bottom-3 left-3 rounded-full px-2.5 py-1 text-xs font-semibold",
+            "absolute bottom-3 left-3 rounded-full px-2.5 py-1 text-[13px] font-semibold",
             sectorColorClasses[o.sectorColor],
           )}
         >
           {o.sectorName}
         </span>
         {o.clusterLabel ? (
-          <span className="absolute top-3 left-3 rounded-full bg-navy/90 px-2.5 py-1 text-xs font-semibold text-white">
+          <span className="absolute top-3 left-3 rounded-full bg-navy/90 px-2.5 py-1 text-[13px] font-semibold text-white">
             {t("cluster", { name: namaKelompokSaja(o.clusterLabel) })}
           </span>
         ) : null}
         {o.relevance !== undefined ? (
-          <span className="absolute top-3 right-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-navy tabular-nums shadow-sm">
+          <span className="absolute top-3 right-3 rounded-full bg-white/95 px-2.5 py-1 text-[13px] font-semibold text-navy tabular-nums shadow-sm">
             <span aria-hidden>
               {ta("relevanceLabel")} {o.relevance}
             </span>

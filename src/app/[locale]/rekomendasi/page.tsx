@@ -145,6 +145,7 @@ export default async function RekomendasiPage({
                 </div>
               ))}
             </div>
+            <p className="ket-kecil">{t("bobotKet")}</p>
           </>
         }
         keterangan={
@@ -169,6 +170,8 @@ export default async function RekomendasiPage({
             peringkat={i + 1}
             skor={r.scorePercent}
             poin={poinKriteria(r.rincian, r.scorePercent)}
+            tanda={r.tanda}
+            fakta={r.fakta}
             alasan={r.reason}
             pekerja={pekerja.get(r.card.id) ?? null}
             masuk={masuk}

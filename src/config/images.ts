@@ -18,9 +18,9 @@ export type SiteImage = {
 
 export const images = {
   logo: {
-    src: "/images/logo-mark.png",
-    width: 512,
-    height: 512,
+    src: "/images/logo-mark.svg",
+    width: 1156,
+    height: 668,
     altKey: "images.logo",
     placeholder: false,
   },

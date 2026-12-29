@@ -16,7 +16,7 @@
   text-wrap: balance;
 }
 :is(.beranda, .halaman) h2 {
-  font-size: clamp(28px, 3vw, 44px);
+  font-size: clamp(26px, 2.4vw, 34px);
   letter-spacing: -0.03em;
 }
 :is(.beranda, .halaman) h3 {
@@ -27,7 +27,7 @@
 
 /* ===== Bersama ===== */
 .bagian {
-  padding: clamp(68px, 8.5vw, 128px) var(--tepi);
+  padding: clamp(54px, 6vw, 92px) var(--tepi);
 }
 .bagian-muda {
   background: var(--section-blue);
@@ -87,17 +87,17 @@
   contain-intrinsic-size: auto none auto var(--t, 700px);
 }
 .beranda > .pita {
-  --t: 330px;
+  --t: 270px;
 }
 .beranda > .bagian-rek {
-  --t: 1480px;
+  --t: 1180px;
 }
 @media (width <= 1180px) {
   .beranda > .pita {
-    --t: 440px;
+    --t: 350px;
   }
   .beranda > .bagian-rek {
-    --t: 1900px;
+    --t: 1350px;
   }
   .beranda > .bagian-pilihan {
     --t: 1110px;
@@ -105,10 +105,10 @@
 }
 @media (width <= 600px) {
   .beranda > .pita {
-    --t: 850px;
+    --t: 620px;
   }
   .beranda > .bagian-rek {
-    --t: 2900px;
+    --t: 1750px;
   }
   .beranda > .bagian-pilihan {
     --t: 680px;
@@ -132,7 +132,7 @@
   text-align: center;
 }
 .hero-kepala h1 {
-  font-size: clamp(33px, 3.9vw, 60px);
+  font-size: clamp(32px, 3.5vw, 54px);
   letter-spacing: -0.035em;
 }
 .hero-pengantar {
@@ -172,7 +172,7 @@
   min-width: 0;
   height: 100%;
   background: none;
-  font-size: 18px;
+  font-size: 17px;
   color: var(--text);
   text-overflow: ellipsis;
   outline: 0; /* cincin fokus ada di .hero-cari:has(input:focus) */
@@ -372,7 +372,7 @@
   color: var(--text-2);
 }
 .hero-kaki .angka-besar {
-  font-size: clamp(46px, 5.6vw, 92px);
+  font-size: clamp(40px, 3.8vw, 56px);
   color: var(--blue);
 }
 .hero-kaki dl {
@@ -390,7 +390,7 @@
 }
 .hero-kaki dd {
   position: relative;
-  font: 600 clamp(30px, 2.9vw, 46px) / 1.1 var(--huruf-judul);
+  font: 600 clamp(24px, 2.1vw, 32px) / 1.1 var(--huruf-judul);
   letter-spacing: -0.04em;
   color: var(--navy);
 }
@@ -462,7 +462,7 @@
     padding-top: 18px;
   }
   .hero-kaki .angka-besar {
-    font-size: clamp(50px, 15.5vw, 84px);
+    font-size: clamp(42px, 12.5vw, 52px);
   }
   .hero-kaki dl {
     justify-content: space-between;
@@ -491,8 +491,8 @@
 }
 .pita strong {
   display: block;
-  margin: 6px 0 20px;
-  font: 700 clamp(28px, 3.05vw, 50px) / 1.1 var(--huruf-judul);
+  margin: 6px 0 8px;
+  font: 700 clamp(27px, 2.5vw, 38px) / 1.1 var(--huruf-judul);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.045em;
   color: #fff;
@@ -502,32 +502,6 @@
   font-size: 1em;
   font-weight: inherit;
   letter-spacing: inherit;
-}
-.pita svg {
-  width: 100%;
-  height: 26px;
-  overflow: visible;
-}
-.pita path {
-  stroke: #fff;
-  stroke-width: 2;
-  stroke-opacity: 0.8;
-  vector-effect: non-scaling-stroke;
-  transform-origin: 0 100%;
-}
-.pita-kolom[data-tumbuh="belum"] path {
-  transform: scaleY(0);
-}
-.pita-kolom[data-tumbuh="jalan"] path {
-  transition: transform 0.6s var(--ease-kerangka) calc(var(--i) * 110ms);
-}
-.pita-ujung {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 8px;
-  padding-top: 7px;
-  border-top: 1px solid var(--line-on-blue);
-  font-size: 14px;
 }
 .pita > p {
   margin-top: clamp(22px, 2.6vw, 36px);
@@ -544,8 +518,7 @@
     gap: 28px;
   }
   .pita strong {
-    margin-bottom: 12px;
-    font-size: 40px;
+    font-size: 34px;
   }
 }
 
@@ -606,7 +579,7 @@
   margin-top: clamp(20px, 2.6vw, 36px);
 }
 .rek-kalimat {
-  font: 600 clamp(21px, 1.95vw, 29px) / 1.95 var(--huruf-judul);
+  font: 600 clamp(19px, 1.6vw, 24px) / 1.95 var(--huruf-judul);
   letter-spacing: -0.02em;
   color: var(--navy);
 }
@@ -699,8 +672,21 @@
   grid-template-columns: 112px minmax(0, 1fr);
   gap: 22px;
   align-items: start;
-  padding: 24px 0;
+  padding: 20px 0;
   border-top: 1px solid rgb(11 37 69 / 0.13);
+}
+.rek-daftar > [data-dinilai] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+}
+[data-dinilai] .rek-fakta > :not(:last-child)::after {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--text-2);
+  content: "·";
+}
+.rek-daftar > [data-dinilai] .rek-fakta {
+  column-gap: 8px;
 }
 /* Judul lebih dulu di urutan baca, skor lebih dulu di layar. */
 .rek-skor {
@@ -714,7 +700,7 @@
 }
 .rek-skor b {
   margin-bottom: 6px;
-  font: 700 clamp(40px, 4vw, 56px) / 0.95 var(--huruf-judul);
+  font: 700 clamp(30px, 2.5vw, 38px) / 0.95 var(--huruf-judul);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.06em;
   color: var(--blue);
@@ -728,7 +714,7 @@
   display: flex;
   gap: 10px;
   align-items: baseline;
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1.35;
 }
 .rek-daftar h3 a::after {
@@ -764,50 +750,14 @@
   color: var(--text-2);
 }
 .rek-fakta b {
-  font: 600 18px/1.4 var(--huruf-judul);
+  font: 600 16px/1.5 var(--huruf-judul);
   letter-spacing: -0.02em;
   color: var(--navy);
 }
-.rek-poin {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 14px;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.4;
-  color: var(--text-2);
-}
-.rek-poin li > span:first-child {
-  font-weight: 500;
-  color: var(--navy);
-}
-.rek-poin i {
-  display: block;
-  height: 7px;
-  margin: 6px 0 5px;
-  overflow: hidden;
-  border-radius: 4px;
-  background: var(--track);
-}
-.rek-poin i::after {
-  display: block;
-  width: calc(var(--p) * 100%);
-  height: 100%;
-  border-radius: 4px;
-  background: var(--blue-light);
-  content: "";
-  transition: width 0.7s var(--ease-kerangka);
-}
-.rek-poin i[data-penuh]::after {
-  background: var(--blue);
-}
-.rek-poin [data-kosong] i {
-  background: repeating-linear-gradient(90deg, var(--track) 0 5px, transparent 5px 10px);
-}
-.rek-poin b {
-  font-weight: 600;
-  color: var(--navy);
+.rek-label {
+  font: 600 15px/1.6 var(--huruf-judul);
+  white-space: nowrap;
+  color: var(--blue-deep);
 }
 @media (width <= 1180px) {
   .rek-daftar {
@@ -815,9 +765,41 @@
   }
 }
 @media (width <= 560px) {
-  .rek-daftar > li {
+  .rek-daftar > li:not([data-dinilai]) {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
+  }
+  /* Label hanya di baris judul; fakta dan tanda memakai lebar penuh. */
+  .rek-daftar > [data-dinilai] {
+    gap: 0 10px;
+  }
+  .rek-daftar > [data-dinilai] > div {
+    display: contents;
+  }
+  .rek-daftar > [data-dinilai] > .rek-label {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  [data-dinilai] :is(.rek-fakta, .tanda-pilihan) {
+    grid-column: 1 / -1;
+  }
+  .rek-daftar > [data-dinilai] .rek-fakta {
+    column-gap: 6px;
+    font-size: 14px;
+  }
+  /* Faktanya tidak muat sebaris dengan nilai dan kecamatan, jadi turun tanpa titik pemisah. */
+  .rek-daftar > [data-dinilai] .rek-fakta > :last-child {
+    flex-basis: 100%;
+  }
+  [data-dinilai] .rek-fakta > :nth-last-child(2)::after {
+    content: none;
+  }
+  .rek-daftar .tanda-pilihan {
+    column-gap: 11px;
+    font-size: 14px;
+  }
+  .tanda-pilihan li {
+    gap: 4px;
   }
   .rek-skor {
     display: flex;
@@ -826,14 +808,10 @@
   }
   .rek-skor b {
     margin: 0;
-    font-size: 48px;
+    font-size: 34px;
   }
   .rek-skor strong {
     margin-left: auto;
-  }
-  .rek-poin {
-    grid-template-columns: 1fr 1fr;
-    gap: 14px 20px;
   }
 }
 @media (width < 900px) {
@@ -867,7 +845,7 @@
   gap: 20px;
   padding: clamp(12px, 1.5vw, 20px) 0;
   border-bottom: 1.5px solid var(--line-soft);
-  font: 600 clamp(21px, 2.2vw, 32px) / 1.15 var(--huruf-judul);
+  font: 600 clamp(18.5px, 1.6vw, 24px) / 1.15 var(--huruf-judul);
   letter-spacing: -0.02em;
   color: var(--nav-text-soft);
   transition:
@@ -884,7 +862,7 @@
   white-space: nowrap;
 }
 .akses-daftar b {
-  font: 700 clamp(24px, 2.3vw, 34px) / 1 var(--huruf-judul);
+  font: 700 clamp(21px, 1.8vw, 27px) / 1 var(--huruf-judul);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
   color: var(--navy);
@@ -1077,7 +1055,7 @@
 }
 .alur-isi {
   position: relative;
-  padding: clamp(68px, 8.5vw, 128px) var(--tepi);
+  padding: clamp(54px, 6vw, 92px) var(--tepi);
 }
 .beranda .alur .tombol {
   background: #fff;
@@ -1141,7 +1119,7 @@
   box-shadow: 0 0 0 7px rgb(255 255 255 / 0.22);
 }
 .alur h3 {
-  font-size: 20px;
+  font-size: 19px;
 }
 .alur li p {
   margin-top: 8px;

@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { Locale } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth/session";
-import { nilaiPer, pilihPerKecamatan, pilihUnggulan, sebaran } from "@/lib/beranda/pilih";
+import { angkaInvestor, nilaiPer, pilihPerKecamatan, pilihUnggulan } from "@/lib/beranda/pilih";
 import {
   cardInclude,
   cardOmit,
@@ -108,19 +108,16 @@ export async function getTotalNilai(): Promise<bigint | null> {
     : null;
 }
 
-/** Sebaran empat angka untuk investor; null bila belum ada peluang terbit. */
+/** Null bila belum ada peluang terbit. */
 export async function getAngkaInvestor() {
-  const terbit = await getTerbit();
-  if (terbit.length === 0) return null;
-  const pekerja = terbit.flatMap((o) => (o.jobsEstimate ? [o.jobsEstimate] : []));
-  return {
-    modal: sebaran(terbit.map((o) => Number(o.investmentValue)), true),
-    roi: sebaran(terbit.map((o) => Number(o.estRoiPercent))),
-    balikModal: sebaran(terbit.map((o) => Number(o.paybackYears))),
-    pekerja: pekerja.length
-      ? { ...sebaran(pekerja, true), jumlah: pekerja.reduce((a, b) => a + b, 0) }
-      : null,
-  };
+  return angkaInvestor(
+    (await getTerbit()).map((o) => ({
+      modal: Number(o.investmentValue),
+      roi: Number(o.estRoiPercent),
+      balikModal: Number(o.paybackYears),
+      pekerja: o.jobsEstimate,
+    })),
+  );
 }
 
 export async function getNilaiPerSektor(locale: Locale) {

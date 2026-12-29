@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useGerak } from "@/components/site/gerak";
 import { catatPosisi, geserBaris, type Posisi } from "@/components/site/geser-baris";
+import { Fakta, TandaPilihan } from "@/components/site/tanda-pilihan";
 import { Link } from "@/i18n/navigation";
 import {
   recommendAction,
@@ -22,7 +23,6 @@ import { cariKecamatan, KECAMATAN_PETA, PETA_VIEW_BOX } from "@/lib/peta/kecamat
 import { kecocokan } from "@/lib/recommend/poin";
 import { isi } from "@/lib/teks";
 import { Timbul } from "./kecamatan-timbul";
-import { Poin } from "./poin-skor";
 
 type Opsi = { value: string; label: string };
 
@@ -117,7 +117,6 @@ export function RekomendasiInteraktif({
               </button>
             </noscript>
           </form>
-          <p className="rek-catatan">{t("bobot")}</p>
           <p className="rek-catatan">{t("catatan")}</p>
         </div>
         <PetaHasil hasil={hasil} sorot={sorot} label={t("peta")} />
@@ -145,17 +144,6 @@ export function RekomendasiInteraktif({
         {t("lengkap")}
       </Link>
     </>
-  );
-}
-
-/** Skor besar; tanpa satu pun pilihan, estimasi ROI yang ditampilkan karena tidak ada skor. */
-function Skor({ hasil: o }: { hasil: HasilRekomendasi }) {
-  const t = useTranslations("beranda.rekomendasi");
-  return (
-    <p className="rek-skor">
-      <b>{o.poin ? o.skor : o.roi}</b> <span>{o.poin ? t("dari100") : t("estimasiRoi")}</span>{" "}
-      <strong>{o.poin ? t(`cocok.${kecocokan(o.skor)}`) : t("belumDinilai")}</strong>
-    </p>
   );
 }
 
@@ -191,7 +179,12 @@ function DaftarHasil({
       onPointerLeave={() => onSorot(null)}
     >
       {hasil.map((o, i) => (
-        <li key={o.id} data-id={o.id} onPointerEnter={() => onSorot(o.kecamatanSlug)}>
+        <li
+          key={o.id}
+          data-id={o.id}
+          data-dinilai={o.dinilai ? "" : undefined}
+          onPointerEnter={() => onSorot(o.kecamatanSlug)}
+        >
           <div>
             <h3>
               <span className="rek-nomor" aria-hidden>
@@ -201,12 +194,23 @@ function DaftarHasil({
             </h3>
             <p className="rek-fakta">
               <b>{o.nilai}</b> <span>{o.kecamatan}</span>{" "}
-              {o.poin ? <span>{isi(t.raw("faktaRoi"), { roi: o.roi })}</span> : null}{" "}
-              <span>{isi(t.raw("faktaBalikModal"), { lama: o.balikModal })}</span>
+              {o.dinilai ? (
+                <Fakta fakta={o.fakta} />
+              ) : (
+                <span>{isi(t.raw("faktaBalikModal"), { lama: o.balikModal })}</span>
+              )}
             </p>
-            {o.poin ? <Poin poin={o.poin} /> : null}
+            <TandaPilihan tanda={o.tanda} />
           </div>
-          <Skor hasil={o} />
+          {o.dinilai ? (
+            <p className="rek-label">{t(`cocok.${kecocokan(o.skor)}`)}</p>
+          ) : (
+            // Tanpa satu pun pilihan tidak ada skor, jadi estimasi ROI yang ditampilkan.
+            <p className="rek-skor">
+              <b>{o.roi}</b> <span>{t("estimasiRoi")}</span>{" "}
+              <strong>{t("belumDinilai")}</strong>
+            </p>
+          )}
         </li>
       ))}
     </ol>

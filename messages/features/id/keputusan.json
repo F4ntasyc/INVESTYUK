@@ -108,6 +108,7 @@
       "peringkat": "Peringkat {n}",
       "pekerja": "Est. pekerja",
       "petaFiktif": "Peta fiktif.",
+      "bobotKet": "Skor penuh 100 poin: sektor 35, modal 25, lokasi 20, prioritas 20. Pilihan yang dikosongkan tidak dinilai, dan poinnya dibagi ke pilihan lain.",
       "catatan": "Skor dihitung dengan aturan tetap dari data peluang, bukan saran keuangan.",
       "kosong": "Belum ada peluang yang bisa direkomendasikan."
     },

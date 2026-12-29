@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { validasiCari } from "@/lib/beranda/cari";
-import { nilaiPer, pilihPerKecamatan, pilihUnggulan, sebaran } from "@/lib/beranda/pilih";
+import { angkaInvestor, nilaiPer, pilihPerKecamatan, pilihUnggulan } from "@/lib/beranda/pilih";
 import { penulisAngka } from "@/components/site/angka-naik";
 import { cariKecamatan, KECAMATAN_PETA } from "@/lib/peta/kecamatan";
 
@@ -64,15 +64,32 @@ describe("nilaiPer", () => {
   });
 });
 
-describe("sebaran", () => {
-  it("menempatkan nilai di antara yang terkecil dan terbesar", () => {
-    expect(sebaran([10, 20, 30])).toEqual({ min: 10, maks: 30, posisi: [0, 0.5, 1] });
-    const log = sebaran([10, 100, 1000], true).posisi;
-    expect(log[1]).toBeCloseTo(0.5, 10);
+describe("angkaInvestor", () => {
+  const o = (modal: number, roi: number, balikModal: number, pekerja: number | null) => ({
+    modal,
+    roi,
+    balikModal,
+    pekerja,
   });
 
-  it("aman bila semua nilai sama", () => {
-    expect(sebaran([5, 5]).posisi).toEqual([0.5, 0.5]);
+  it("menghitung rentang dan jumlah peluang di tiap batas", () => {
+    expect(
+      angkaInvestor([
+        o(200_000_000, 20, 5, 10),
+        o(1_000_000_000, 19.9, 5.1, null),
+        o(999_999_999, 35, 2.9, 40),
+      ]),
+    ).toEqual({
+      total: 3,
+      modal: { min: 200_000_000, kecil: 2 },
+      roi: { min: 19.9, maks: 35, tinggi: 2 },
+      balikModal: { min: 2.9, maks: 5.1, cepat: 2 },
+      pekerja: { jumlah: 50, peluang: 2 },
+    });
+  });
+
+  it("null bila belum ada peluang", () => {
+    expect(angkaInvestor([])).toBeNull();
   });
 });
 

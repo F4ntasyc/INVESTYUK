@@ -108,6 +108,7 @@
       "peringkat": "Rank {n}",
       "pekerja": "Est. jobs",
       "petaFiktif": "The map is fictional.",
+      "bobotKet": "A full score is 100 points: sector 35, capital 25, location 20, priority 20. Choices left open are not scored, and their points go to the others.",
       "catatan": "Scores follow fixed rules applied to the opportunity data. They are not financial advice.",
       "kosong": "There are no opportunities to recommend yet."
     },

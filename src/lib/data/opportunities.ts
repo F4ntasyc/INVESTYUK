@@ -15,6 +15,7 @@ import {
   type RecommendPriority,
   type ScorableOpportunity,
 } from "@/lib/recommend/score";
+import { faktaUtama, tandaPilihan } from "@/lib/recommend/tanda";
 import { getSearchDictionary } from "@/lib/search/dictionary";
 import { applyIgnore, type KeyedDetectedToken } from "@/lib/search/apply-ignore";
 import { parseSearchQuery, type Correction } from "@/lib/search/parse-query";
@@ -512,14 +513,15 @@ export async function recommendOpportunities(
       ? [filters.district]
       : [];
 
+  const pilihan = {
+    sectors,
+    districts,
+    budget: filters.budget,
+    priority: filters.priority,
+  };
   const results = scoreOpportunities(
     scorable.map((s) => s.item),
-    {
-      sectors,
-      districts,
-      budget: filters.budget,
-      priority: filters.priority,
-    },
+    pilihan,
     locale,
     filters.limit ?? 3,
   );
@@ -530,5 +532,7 @@ export async function recommendOpportunities(
     scorePercent: r.scorePercent,
     reason: r.reason,
     rincian: r.rincian,
+    tanda: tandaPilihan(pilihan, r.item),
+    fakta: faktaUtama(filters.priority, r.item),
   }));
 }

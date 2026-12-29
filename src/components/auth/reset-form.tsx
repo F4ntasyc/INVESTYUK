@@ -66,9 +66,9 @@ export function ResetForm({ token }: { token: string }) {
           maxLength={200}
           aria-invalid={state.status === "error" && state.field === "password" ? true : undefined}
         />
-        <p className="text-xs text-text-2">{t("passwordHint")}</p>
+        <p className="text-[13px] text-text-2">{t("passwordHint")}</p>
         {state.status === "error" && state.field === "password" ? (
-          <p className="text-xs font-medium text-destructive">{t("registerErrors.password")}</p>
+          <p className="text-[13px] font-medium text-destructive">{t("registerErrors.password")}</p>
         ) : null}
       </div>
 
@@ -86,7 +86,7 @@ export function ResetForm({ token }: { token: string }) {
           aria-invalid={state.status === "error" && state.field === "confirmPassword" ? true : undefined}
         />
         {state.status === "error" && state.field === "confirmPassword" ? (
-          <p className="text-xs font-medium text-destructive">{t("registerErrors.confirm")}</p>
+          <p className="text-[13px] font-medium text-destructive">{t("registerErrors.confirm")}</p>
         ) : null}
       </div>
 

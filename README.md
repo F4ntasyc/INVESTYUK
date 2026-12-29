@@ -15,7 +15,7 @@
 | Lingkup | Capaian | Keterangan |
 |---|---|---|
 | **Aplikasi Non-AI** | **~95%** | Publik (ID/EN), inquiry/tracking, auth, akun, 9 modul dashboard, UU PDP, SEO & E2E |
-| **Aplikasi Keseluruhan** (termasuk AI) | **~72–75%** | Pengurai kalimat, koreksi typo, dan semantic search selesai; K-Means belum digabung |
+| **Aplikasi Keseluruhan** (termasuk AI) | **~72–75%** | Pengurai kalimat, koreksi typo, dan semantic search, dan pengelompokan K-Means selesai |
 | **Keseluruhan KAK** (13 Luaran + Manajemen Proyek) | **~58–62%** | Naik dari ~20–25% di branch `main` (dokumen formal & manajemen proyek menyusul) |
 
 ### Ringkasan Perubahan dari Branch `main`
@@ -25,22 +25,22 @@
 - **Inquiry, Tracking & UU PDP:** `/inquiry` (validasi Zod, consent, anti-spam, email Mailpit), `/lacak` (event publik, respons seragam), `/kebijakan-privasi` (+ form hapus/anonimisasi), dan `/syarat` (draf template).
 - **Autentikasi & Akun:** JWT `httpOnly`, kontrol peran di server, `/masuk`, `/daftar`, `/verifikasi-email`, `/lupa-password`, `/reset-password`, `/akun` (profil, password, riwayat inquiry, simpan peluang), dan menu pengguna di header.
 - **Dashboard Pengelola (9 Modul):** ringkasan KPI & grafik Recharts, CRUD peluang (upload gambar aman + pilih sampul), kelola inquiry (filter, masking, audit reveal kontak, balasan email, catatan internal), CRUD sektor/kecamatan/dinas & konten (dengan pratinjau Markdown), pengguna & peran (paginasi & filter), hapus/anonimisasi data (paginasi & transaksi atomik), audit log (filter aksi, aktor, tanggal), serta halaman status AI.
-- **Pengujian, Keamanan & Docker:** header keamanan di `next.config.ts`, layanan `migrate` otomatis pada profil `app` di `docker-compose.yml`, i18n modular (`messages/features/{id,en}/`), unit test Vitest (`249` test), dan E2E test Playwright (`8` test di `tests/e2e/`).
+- **Pengujian, Keamanan & Docker:** header keamanan di `next.config.ts`, layanan `migrate` otomatis pada profil `app` di `docker-compose.yml`, i18n modular (`messages/features/{id,en}/`), unit test Vitest (`283` test), dan E2E test Playwright (`8` test di `tests/e2e/`).
 
 ### Ringkasan 13 Luaran KAK (Bagian E)
 
 | No | Luaran KAK | Persen | Status Singkat |
 |---|---|---|---|
 | E1 | Website responsif | ~95% | Seluruh rute jadi, peluang memakai foto ilustrasi AI; tinggal uji lintas perangkat |
-| E2 | Source code JavaScript | ~88% | Kode non-AI, unit test, E2E & build selesai; tinggal modul AI |
+| E2 | Source code JavaScript | ~88% | Kode non-AI, modul AI, unit test, E2E & build selesai; evaluasi AI menyusul |
 | E3 | Database MySQL | 100% | 20 tabel Prisma, migrasi, seed 40 peluang, Docker `migrate` |
 | E4 | Dokumen SRS & SDD | ~40% | Bahan PRD & ERD tersedia; dokumen formal belum disusun |
 | E5 | Prototype / UI/UX | ~60% | Mockup Beranda & UI produksi ada; wireframe halaman lain menyusul |
 | E6 | *Smart search* | ~25% | Keyword, filter, pengurai kalimat, koreksi typo & semantic selesai; evaluasi kueri uji menyusul (persentase perlu dihitung ulang tim) |
 | E7 | Rekomendasi sederhana | ~95% | Rule-based berbobot + alasan + Peluang Serupa aktif |
-| E8 | Pengelompokan data | ~30% | Skema, filter kelompok & halaman status AI siap; K-Means belum digabung |
+| E8 | Pengelompokan data | ~30% | Skema, filter kelompok & K-Means dengan evaluasi elbow & silhouette di `/dashboard/ai` selesai (persentase perlu dihitung ulang tim) |
 | E9 | Dokumentasi data & metode AI | ~25% | Spesifikasi PRD ada; laporan evaluasi & ≥30 kueri uji menyusul |
-| E10 | Test plan, test case, hasil uji, UAT | ~35% | Vitest (249 unit test) & Playwright E2E (8 test); dokumen uji, OWASP, ISO 25010 & UAT menyusul |
+| E10 | Test plan, test case, hasil uji, UAT | ~35% | Vitest (283 unit test) & Playwright E2E (8 test); dokumen uji, OWASP, ISO 25010 & UAT menyusul |
 | E11 | Catatan konfigurasi instalasi | ~90% | README, Troubleshooting, `.env.example`, Docker siap |
 | E12 | *User manual* | 0% | Belum dibuat |
 | E13 | *Developer / technical manual* | ~40% | README, Panduan Prisma, ERD ada; kompilasi manual utuh menyusul |
@@ -307,7 +307,7 @@ INVESTYUK/
 └─ prisma7.config.ts           # konfigurasi Prisma CLI (schema, migrasi, perintah seed)
 ```
 
-Direncanakan: K-Means; `tests/ai-eval/`; `docs/screenshots/`.
+Direncanakan: `tests/ai-eval/`; `docs/screenshots/`.
 
 ## Aturan tim
 
@@ -330,7 +330,7 @@ Direncanakan: K-Means; `tests/ai-eval/`; `docs/screenshots/`.
 
 ## Roadmap
 
-Status: seluruh halaman publik, SEO (`robots.txt`, `sitemap.xml`, JSON-LD), inquiry & tracking, autentikasi + akun investor, 9 modul dashboard pengelola, peta fiksi Kabupaten ABC, bandingkan, rekomendasi rule-based, unit test Vitest, dan E2E Playwright sudah tersedia. Pengurai kalimat, koreksi typo, dan semantic search pada pencarian juga sudah selesai. **Belum digabung:** pengelompokan K-Means. **Belum selesai:** dokumen formal proyek.
+Status: seluruh halaman publik, SEO (`robots.txt`, `sitemap.xml`, JSON-LD), inquiry & tracking, autentikasi + akun investor, 9 modul dashboard pengelola, peta fiksi Kabupaten ABC, bandingkan, rekomendasi rule-based, unit test Vitest, dan E2E Playwright sudah tersedia. Pengurai kalimat, koreksi typo, dan semantic search pada pencarian, serta pengelompokan K-Means juga sudah selesai. **Belum selesai:** dokumen formal proyek.
 
 **Fase 0, Fondasi**
 - [x] Repo
@@ -355,7 +355,7 @@ Status: seluruh halaman publik, SEO (`robots.txt`, `sitemap.xml`, JSON-LD), inqu
 **Fase 3, Pencarian & AI dasar**
 - [x] Rekomendasi rule-based berbobot (dengan alasan spesifik dari data, halaman `/rekomendasi` + mini-form Beranda)
 - [x] Pengurai kalimat (bahasa alami menjadi filter) dan koreksi typo (`src/lib/search/`)
-- [ ] Pengelompokan K-Means (belum digabung)
+- [x] Pengelompokan K-Means (dijalankan dari `/dashboard/ai`)
 
 **Fase 4, Inquiry & autentikasi**
 - [x] Form inquiry (`/inquiry`), validasi Zod, persetujuan tercatat, honeypot/time-trap/rate limit, titik pasang Turnstile CAPTCHA
@@ -378,7 +378,7 @@ Status: seluruh halaman publik, SEO (`robots.txt`, `sitemap.xml`, JSON-LD), inqu
 - [x] Semantic search sebagai tambahan pencarian kata (`src/lib/ai/`)
 
 **Fase 7, Mutu & dokumentasi**
-- [x] Setup Vitest + 249 unit test (`tests/unit/`, jalankan dengan `npm test`)
+- [x] Setup Vitest + 283 unit test (`tests/unit/`, jalankan dengan `npm test`)
 - [x] Setup Playwright + 8 E2E test (`tests/e2e/`, jalankan dengan `npm run test:e2e`)
 - [x] Header keamanan dasar (`next.config.ts`) & metadata SEO (`robots.ts`, `sitemap.ts`, JSON-LD)
 - [ ] Evaluasi kueri AI, UAT, SRS/SDD, manual pengguna & developer
@@ -398,7 +398,7 @@ Status: seluruh halaman publik, SEO (`robots.txt`, `sitemap.xml`, JSON-LD), inqu
 Catat di sini sumber dan lisensi seluruh foto, ikon, dan font yang dipakai (mis. Unsplash/Pexels, lucide-react, Plus Jakarta Sans, Inter) sebelum repositori dipublikasikan.
 
 - Model embedding: [`Xenova/multilingual-e5-small`](https://huggingface.co/Xenova/multilingual-e5-small), konversi ONNX dari [`intfloat/multilingual-e5-small`](https://huggingface.co/intfloat/multilingual-e5-small) (lisensi MIT). Halaman konversinya tidak mencantumkan lisensi sendiri.
-- Logo dan ikon situs (`public/images/logo-mark.png`, `src/app/icon.png`, `src/app/apple-icon.png`): dibuat dengan GPT (OpenAI).
+- Logo dan ikon situs (`public/images/logo-mark.svg`, `src/app/icon.png`, `src/app/apple-icon.png`): dibuat dengan GPT (OpenAI).
 - Foto peluang (37 file di `public/images/peluang/`): dari 27 gambar yang dibuat dengan GPT (OpenAI). Ilustrasi, bukan lokasi sebenarnya.
 
 > **Gambar sektor dan gambar cadangan masih placeholder (SVG).** Artikel edukasi memakai foto peluang atau ilustrasi SVG menurut peta di `src/config/artikel.ts`. Semua file gambar ada di `public/images/` dan path-nya terdaftar di `src/config/images.ts`; saat aset asli datang, cukup ganti file dan path di sana, lalu tambahkan sumber dan lisensinya di bagian ini.

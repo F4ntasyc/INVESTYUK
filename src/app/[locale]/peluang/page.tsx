@@ -28,7 +28,7 @@ import {
   type OpportunityCardData,
   type OpportunitySearchParams,
 } from "@/lib/data/opportunities";
-import { formatJutaTepat, formatNumber, namaKelompokSaja, pecahRupiah } from "@/lib/format";
+import { formatJutaTepat, formatNumber, formatRupiahPendek, namaKelompokSaja } from "@/lib/format";
 import { bacaKueri, keParameter, urutanAwal, type Terdeteksi } from "@/lib/peluang/kueri";
 import { gabungkan, jumlahPerPilihan, ringkas, saranKosong, type Saran } from "@/lib/peluang/saring";
 import { cariKecamatan } from "@/lib/peta/kecamatan";
@@ -443,20 +443,21 @@ export default async function PeluangPage({
       ) : (
         <div className="peluang-angka">
           <div>
-            <p>
-              {ringkasan
-                ? t.rich("totalDari", { n: ringkasan.jumlah, b: (isi) => <b>{isi}</b> })
-                : t("tidakAda")}
-            </p>
+            {hasil.total ? null : <p>{t("tidakAda")}</p>}
             <AngkaBesar
-              key={String(ringkasan?.total ?? 0)}
-              nilai={pecahRupiah(ringkasan?.total ?? BigInt(0), locale)}
+              key={hasil.total}
+              nilai={{
+                awalan: "",
+                angka: formatNumber(hasil.total, locale),
+                satuan: t("satuan", { n: hasil.total }),
+              }}
               langsung
             />
           </div>
           <dl className="fakta">
             {(
               [
+                [t("totalNilai"), ringkasan ? formatRupiahPendek(ringkasan.total, locale) : null],
                 [tu("modal"), fakta?.modal],
                 [tu("roi"), fakta?.roi],
                 [tu("balikModal"), fakta?.balikModal],

@@ -37,11 +37,12 @@
       "balikModal": "Estimated payback",
       "pekerja": "Estimated jobs",
       "rentangTahun": "{rentang} years",
-      "tahun": "{n, plural, one {# year} other {# years}}",
-      "orang": "{n, plural, one {# person} other {# people}}",
-      "dari": "From",
-      "sampai": "to",
-      "catatan": "Each line is one opportunity. Investment value, ROI, payback and jobs are estimates, not financial advice. All data is fictional, for an academic project."
+      "orang": "people",
+      "modalKet": "{n, number} of {total, plural, one {# opportunity} other {# opportunities}} below IDR 1 billion",
+      "roiKet": "{n, plural, one {# opportunity reaches} other {# opportunities reach}} 20% or more",
+      "balikModalKet": "{n, plural, one {# opportunity pays} other {# opportunities pay}} back within 5 years",
+      "pekerjaKet": "Total from {n, plural, one {# opportunity} other {# opportunities}}",
+      "catatan": "Investment value, ROI, payback and jobs are estimates, not financial advice. All data is fictional, for an academic project."
     },
     "pilihan": {
       "judul": "Selected opportunities",
@@ -63,7 +64,6 @@
       "prioritasPayback": "quick payback",
       "prioritasRoi": "high ROI",
       "prioritasJobs": "many jobs",
-      "bobot": "A full score is 100 points: sector 35, capital 25, location 20, priority 20. Choices left open are not scored, and their points go to the others.",
       "catatan": "Investment value, ROI and payback are estimates, not financial advice.",
       "tampilkan": "Show recommendations",
       "hasil": "Recommended opportunities",
@@ -91,9 +91,28 @@
         "prioritas": "Priority"
       },
       "dariPenuh": "of {penuh}",
-      "tidakDinilai": "not scored",
-      "faktaRoi": "Est. ROI {roi}",
-      "faktaBalikModal": "Est. payback {lama}"
+      "faktaBalikModal": "Est. payback {lama}",
+      "fakta": {
+        "roi": "est. ROI {n, number}%",
+        "balikModal": "est. payback {n, plural, one {# year} other {# years}}",
+        "pekerja": "est. {n, plural, one {# job} other {# jobs}}"
+      },
+      "tanda": {
+        "label": "How it fits your choices",
+        "sektor": {
+          "sesuai": "Sector fits",
+          "lain": "Other sector"
+        },
+        "modal": {
+          "sesuai": "Capital fits",
+          "diAtas": "Above your capital",
+          "diBawah": "Below your capital range"
+        },
+        "lokasi": {
+          "sesuai": "Location fits",
+          "lain": "Other location"
+        }
+      }
     },
     "akses": {
       "judul": "Quick access",

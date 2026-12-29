@@ -37,11 +37,12 @@
       "balikModal": "Estimasi balik modal",
       "pekerja": "Estimasi tenaga kerja",
       "rentangTahun": "{rentang} tahun",
-      "tahun": "{n, number} tahun",
-      "orang": "{n, number} orang",
-      "dari": "Dari",
-      "sampai": "sampai",
-      "catatan": "Tiap garis adalah satu peluang. Nilai investasi, ROI, balik modal, dan tenaga kerja adalah estimasi, bukan nasihat keuangan. Seluruh data fiktif untuk proyek akademik."
+      "orang": "orang",
+      "modalKet": "{n, number} dari {total, plural, other {# peluang}} di bawah Rp1 miliar",
+      "roiKet": "{n, plural, other {# peluang}} mencapai 20% atau lebih",
+      "balikModalKet": "{n, plural, other {# peluang}} balik modal dalam 5 tahun",
+      "pekerjaKet": "Total dari {n, plural, other {# peluang}}",
+      "catatan": "Nilai investasi, ROI, balik modal, dan tenaga kerja adalah estimasi, bukan nasihat keuangan. Seluruh data fiktif untuk proyek akademik."
     },
     "pilihan": {
       "judul": "Peluang pilihan",
@@ -63,7 +64,6 @@
       "prioritasPayback": "balik modal cepat",
       "prioritasRoi": "ROI tinggi",
       "prioritasJobs": "banyak lapangan kerja",
-      "bobot": "Skor penuh 100 poin: sektor 35, modal 25, lokasi 20, prioritas 20. Pilihan yang dikosongkan tidak dinilai, dan poinnya dibagi ke pilihan lain.",
       "catatan": "Nilai investasi, ROI, dan balik modal adalah estimasi, bukan nasihat keuangan.",
       "tampilkan": "Tampilkan rekomendasi",
       "hasil": "Hasil rekomendasi",
@@ -91,9 +91,28 @@
         "prioritas": "Prioritas"
       },
       "dariPenuh": "dari {penuh}",
-      "tidakDinilai": "tidak dinilai",
-      "faktaRoi": "Est. ROI {roi}",
-      "faktaBalikModal": "Est. balik modal {lama}"
+      "faktaBalikModal": "Est. balik modal {lama}",
+      "fakta": {
+        "roi": "est. ROI {n, number}%",
+        "balikModal": "est. balik modal {n, number} tahun",
+        "pekerja": "est. {n, number} pekerja"
+      },
+      "tanda": {
+        "label": "Kesesuaian dengan pilihan Anda",
+        "sektor": {
+          "sesuai": "Sektor sesuai",
+          "lain": "Sektor lain"
+        },
+        "modal": {
+          "sesuai": "Modal sesuai",
+          "diAtas": "Di atas modal Anda",
+          "diBawah": "Di bawah kisaran modal"
+        },
+        "lokasi": {
+          "sesuai": "Lokasi sesuai",
+          "lain": "Lokasi lain"
+        }
+      }
     },
     "akses": {
       "judul": "Akses cepat",

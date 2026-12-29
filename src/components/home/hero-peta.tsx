@@ -6,6 +6,7 @@ import { PetaKabupaten } from "@/components/site/peta-kabupaten";
 import { SectorIcon } from "@/components/site/sector-icon";
 import { Link } from "@/i18n/navigation";
 import type { HasilCari } from "@/lib/beranda/cari";
+import { letakKartu } from "@/lib/beranda/kartu-hero";
 import { PETA_BATAS } from "@/lib/peta/kecamatan";
 import type { Mesin } from "./hero-mesin";
 
@@ -45,8 +46,6 @@ function saatTenang(kerja: () => void): () => void {
     batal();
   };
 }
-
-const jepit = (v: number, a: number, b: number) => Math.max(a, Math.min(v, b));
 
 type Pemandu = {
   tata: (hitungSisi?: boolean) => void;
@@ -138,18 +137,17 @@ export function HeroPeta({
         const w = el.offsetWidth;
         const h = el.offsetHeight;
         if (hitungSisi) sisi = [p.x < W * 0.62, p.y <= H * 0.42];
-        const x = jepit(hp ? p.x - w / 2 : sisi[0] ? p.x + 38 : p.x - 38 - w, 12, W - w - 12);
-        const y = jepit(
-          hp ? (p.y > H * 0.5 ? p.y - h - 34 : p.y + 30) : sisi[1] ? p.y + 30 : p.y - h - 30,
-          hp ? 4 : -14,
-          H - h - 6,
-        );
+        const { x, y, ujungX, ujungY } = letakKartu({
+          titik: p,
+          area: { W, H },
+          kartu: { w, h },
+          hp,
+          sisi,
+        });
         el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-        const ux = jepit(p.x, x + 16, x + w - 16);
-        const uy = p.y < y ? y : p.y > y + h ? y + h : p.y;
         garis.current?.setAttribute(
           "d",
-          `M${p.x.toFixed(1)} ${p.y.toFixed(1)}L${ux.toFixed(1)} ${uy.toFixed(1)}`,
+          `M${p.x.toFixed(1)} ${p.y.toFixed(1)}L${ujungX.toFixed(1)} ${ujungY.toFixed(1)}`,
         );
         titik.current?.setAttribute("cx", p.x.toFixed(1));
         titik.current?.setAttribute("cy", p.y.toFixed(1));

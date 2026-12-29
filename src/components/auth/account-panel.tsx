@@ -85,20 +85,20 @@ export function AccountPanel({ user, inquiries, saved }: Props) {
           <p className="mt-2 text-base text-text-2">{t("subtitle")}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {user.emailVerified ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-tint-green px-3 py-1 text-xs font-semibold text-icon-green">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-tint-green px-3 py-1 text-[13px] font-semibold text-icon-green">
                 <CheckCircle2 aria-hidden className="size-3.5" />
                 {t("verifiedBadge")}
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-tint-orange px-3 py-1 text-xs font-semibold text-icon-orange">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-tint-orange px-3 py-1 text-[13px] font-semibold text-icon-orange">
                 <AlertCircle aria-hidden className="size-3.5" />
                 {t("unverifiedBadge")}
               </span>
             )}
-            <span className="text-xs text-text-2">{user.email}</span>
+            <span className="text-[13px] text-text-2">{user.email}</span>
           </div>
           {!user.emailVerified ? (
-            <p className="mt-2 max-w-xl text-xs text-text-2">{t("unverifiedNote")}</p>
+            <p className="mt-2 max-w-xl text-[13px] text-text-2">{t("unverifiedNote")}</p>
           ) : null}
         </div>
         {user.role === "ADMIN" || user.role === "DINAS" ? (
@@ -126,7 +126,7 @@ export function AccountPanel({ user, inquiries, saved }: Props) {
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-border text-xs font-semibold tracking-wider text-text-2 uppercase">
+                <tr className="border-b border-border text-[13px] font-semibold tracking-wider text-text-2 uppercase">
                   <th className="py-3 pr-4">{t("inquiryCode")}</th>
                   <th className="py-3 pr-4">{t("inquiryOpp")}</th>
                   <th className="py-3 pr-4">{t("inquiryStatus")}</th>
@@ -155,7 +155,7 @@ export function AccountPanel({ user, inquiries, saved }: Props) {
                       )}
                     </td>
                     <td className="py-3 pr-4">
-                      <span className="inline-flex rounded-full bg-tint-blue px-2.5 py-0.5 text-xs font-semibold text-icon-blue">
+                      <span className="inline-flex rounded-full bg-tint-blue px-2.5 py-0.5 text-[13px] font-semibold text-icon-blue">
                         {t(`statuses.${inq.status}`)}
                       </span>
                     </td>

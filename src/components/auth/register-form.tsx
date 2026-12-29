@@ -67,7 +67,7 @@ export function RegisterForm() {
           aria-invalid={fieldErrors?.name ? true : undefined}
         />
         {fieldErrors?.name ? (
-          <p className="text-xs font-medium text-destructive">{t("registerErrors.name")}</p>
+          <p className="text-[13px] font-medium text-destructive">{t("registerErrors.name")}</p>
         ) : null}
       </div>
 
@@ -85,7 +85,7 @@ export function RegisterForm() {
           aria-invalid={fieldErrors?.email ? true : undefined}
         />
         {fieldErrors?.email ? (
-          <p className="text-xs font-medium text-destructive">{t("registerErrors.email")}</p>
+          <p className="text-[13px] font-medium text-destructive">{t("registerErrors.email")}</p>
         ) : null}
       </div>
 
@@ -103,11 +103,11 @@ export function RegisterForm() {
           aria-invalid={fieldErrors?.password ? true : undefined}
           aria-describedby="reg-password-hint"
         />
-        <p id="reg-password-hint" className="text-xs text-text-2">
+        <p id="reg-password-hint" className="text-[13px] text-text-2">
           {t("passwordHint")}
         </p>
         {fieldErrors?.password ? (
-          <p className="text-xs font-medium text-destructive">{t("registerErrors.password")}</p>
+          <p className="text-[13px] font-medium text-destructive">{t("registerErrors.password")}</p>
         ) : null}
       </div>
 
@@ -125,7 +125,7 @@ export function RegisterForm() {
           aria-invalid={fieldErrors?.confirmPassword ? true : undefined}
         />
         {fieldErrors?.confirmPassword ? (
-          <p className="text-xs font-medium text-destructive">{t("registerErrors.confirm")}</p>
+          <p className="text-[13px] font-medium text-destructive">{t("registerErrors.confirm")}</p>
         ) : null}
       </div>
 

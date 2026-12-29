@@ -63,9 +63,10 @@ export default async function PotensiPage({ params }: PageProps<"/[locale]/poten
   });
 
   const statistik = [
-    [t("terbuka"), terbit.length],
-    [t("kecamatan"), kecamatan.length],
-    [t("sektor"), sektor.length],
+    [tu("total"), rupiah(total)],
+    [t("terbuka"), formatNumber(terbit.length, locale)],
+    [t("kecamatan"), formatNumber(kecamatan.length, locale)],
+    [t("sektor"), formatNumber(sektor.length, locale)],
   ] as const;
 
   return (
@@ -88,15 +89,11 @@ export default async function PotensiPage({ params }: PageProps<"/[locale]/poten
         <section className="wilayah wilayah-awal" data-wilayah="">
           <h1>{t("judul")}</h1>
           <p className="pengantar">{t("pengantar")}</p>
-          <div className="nilai-utama">
-            <p>{tu("total")}</p>
-            <AngkaBesar nilai={pecahRupiah(total, locale)} langsung />
-          </div>
           <dl className="fakta fakta-besar">
-            {statistik.map(([nama, n]) => (
+            {statistik.map(([nama, nilai]) => (
               <div key={nama}>
                 <dt>{nama}</dt>
-                <dd>{formatNumber(n, locale)}</dd>
+                <dd>{nilai}</dd>
               </div>
             ))}
           </dl>

@@ -1,13 +1,16 @@
+import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { Poin } from "@/components/home/poin-skor";
 import { CompareButton } from "@/components/site/compare-button";
 import { isSvg } from "@/components/site/container";
 import { SaveButton } from "@/components/site/save-button";
+import { Fakta, TandaPilihan } from "@/components/site/tanda-pilihan";
 import { Link } from "@/i18n/navigation";
 import type { OpportunityCardData } from "@/lib/data/opportunities";
 import { formatNumber } from "@/lib/format";
 import { kecocokan, type PoinKriteria } from "@/lib/recommend/poin";
+import type { FaktaUtama, Tanda } from "@/lib/recommend/tanda";
+import { Poin } from "./poin-skor";
 
 /** Satu hasil /rekomendasi. Peringkat pertama tampil besar, sisanya sebagai baris (lewat CSS). */
 export function HasilRekomendasi({
@@ -15,6 +18,8 @@ export function HasilRekomendasi({
   peringkat,
   skor,
   poin,
+  tanda,
+  fakta,
   alasan,
   pekerja,
   masuk,
@@ -25,6 +30,8 @@ export function HasilRekomendasi({
   skor: number;
   /** Null bila tidak ada pilihan: tidak ada yang dinilai, jadi skornya tidak ditampilkan. */
   poin: PoinKriteria[] | null;
+  tanda: Tanda[];
+  fakta: FaktaUtama;
   alasan: string;
   pekerja: number | null;
   masuk: boolean;
@@ -35,6 +42,11 @@ export function HasilRekomendasi({
   const tk = useTranslations("peluang.card");
   const locale = useLocale();
   const roi = `${formatNumber(o.estRoiPercent, locale)}%`;
+  const rincian = [
+    [tk("estRoi"), roi],
+    [tk("estPayback"), tk("years", { n: o.paybackYears })],
+    ...(pekerja === null ? [] : [[t("rekomendasi.pekerja"), formatNumber(pekerja, locale)]]),
+  ];
 
   return (
     <li className="hasil" data-id={o.id} data-kec={o.districtSlug}>
@@ -63,44 +75,47 @@ export function HasilRekomendasi({
         <p className="hasil-tempat">
           {o.sectorName}, {o.districtName}
         </p>
-        <dl className="hasil-fakta">
-          {poin ? (
-            <div>
-              <dt>{tk("estRoi")}</dt>
-              <dd>{roi}</dd>
-            </div>
-          ) : null}
-          <div>
-            <dt>{tk("estPayback")}</dt>
-            <dd>{tk("years", { n: o.paybackYears })}</dd>
-          </div>
-          {pekerja === null ? null : (
-            <div>
-              <dt>{t("rekomendasi.pekerja")}</dt>
-              <dd>{formatNumber(pekerja, locale)}</dd>
-            </div>
-          )}
-        </dl>
+        <p className="hasil-fakta">
+          <Fakta fakta={fakta} />
+        </p>
+        <TandaPilihan tanda={tanda} />
       </div>
-      <p className="hasil-skor" data-roi={poin ? undefined : ""}>
-        <b>{poin ? skor : roi}</b> <span>{poin ? tr("dari100") : tr("estimasiRoi")}</span>{" "}
-        <strong>{poin ? tr(`cocok.${kecocokan(skor)}`) : tr("belumDinilai")}</strong>
-      </p>
-      {poin ? (
-        <div className="hasil-poin">
-          <p>{alasan}</p>
-          <Poin poin={poin.filter((p) => p.nilai)} />
+      <div className="hasil-samping">
+        <p className="hasil-skor">
+          <strong>{poin ? tr(`cocok.${kecocokan(skor)}`) : tr("belumDinilai")}</strong>{" "}
+          <span>
+            <b>{poin ? skor : roi}</b> {poin ? tr("dari100") : tr("estimasiRoi")}
+          </span>
+        </p>
+        <div className="kartu-aksi">
+          <SaveButton
+            opportunityId={o.id}
+            initialSaved={tersimpan}
+            isLoggedIn={masuk}
+            judul={o.title}
+          />
+          <CompareButton id={o.id} varian="ikon" judul={o.title} />
         </div>
-      ) : null}
-      <div className="kartu-aksi">
-        <SaveButton
-          opportunityId={o.id}
-          initialSaved={tersimpan}
-          isLoggedIn={masuk}
-          judul={o.title}
-        />
-        <CompareButton id={o.id} varian="ikon" judul={o.title} />
       </div>
+      {poin ? (
+        <details className="hasil-rincian">
+          <summary>
+            {tr("rincian")}
+            <span className="sr-only">: {o.title}</span>
+            <ChevronDown aria-hidden />
+          </summary>
+          <p>{alasan}</p>
+          <Poin poin={poin} />
+          <dl>
+            {rincian.map(([nama, nilai]) => (
+              <div key={nama}>
+                <dt>{nama}</dt>
+                <dd>{nilai}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      ) : null}
     </li>
   );
 }
