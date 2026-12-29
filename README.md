@@ -4,7 +4,7 @@
 
 ![Status](https://img.shields.io/badge/status-branch%20new--progress--2%20%C2%B7%20non--AI%20~95%25-blue) ![Next.js](https://img.shields.io/badge/Next.js-16.4.3-000000?logo=nextdotjs&logoColor=white) ![Prisma](https://img.shields.io/badge/Prisma-7.10.1-2D3748?logo=prisma&logoColor=white) ![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-> **Proyek akademik** (tugas besar Manajemen Proyek, S1 Informatika, berdasarkan KAK simulasi). **Kabupaten ABC fiktif**; seluruh angka, lokasi, dan konten adalah data contoh.
+> **Proyek akademik** (tugas besar Manajemen Proyek TIK, S1 Informatika, berdasarkan KAK simulasi). **Kabupaten ABC fiktif**; seluruh angka, lokasi, dan konten adalah data contoh.
 
 ## Progres Branch `new-progress-2`
 
