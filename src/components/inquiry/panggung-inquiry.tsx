@@ -7,6 +7,7 @@ import {
   startTransition,
   useActionState,
   useEffect,
+  useEffectEvent,
   useOptimistic,
   useRef,
   useState,
@@ -25,6 +26,7 @@ import {
   ubahTopik,
   type Kolom as NamaKolom,
 } from "@/lib/inquiry/periksa";
+import { bacaIsian, hapusIsian, KOLOM_ISIAN, simpanIsian } from "@/lib/inquiry/simpanan-isian";
 import { isi } from "@/lib/teks";
 import { Kolom, PesanSalah } from "./kolom";
 import { Terkirim } from "./terkirim";
@@ -97,12 +99,51 @@ export function PanggungInquiry({
 
   const fokusKe = (k: NamaKolom) => form.current?.querySelector<HTMLElement>(`#${ID[k]}`)?.focus();
 
-  useEffect(() => {
-    // Teks yang diketik sebelum JavaScript siap, atau yang dikembalikan browser.
+  const simpan = (slug = peluang?.slug ?? "none") => {
+    if (form.current) simpanIsian(new FormData(form.current), slug);
+  };
+
+  /** `slug` diisi sendiri hanya saat peluangnya tidak ada di daftar `awal`. */
+  const pilih = (calon: Calon | null, slug = calon?.slug) => {
+    simpan(slug ?? "none");
+    mulai(() => {
+      setPeluang(calon);
+      router.replace(
+        slug ? { pathname: "/inquiry", query: { peluang: slug } } : "/inquiry",
+        { scroll: false },
+      );
+    });
+  };
+
+  const pulihkan = useEffectEvent(() => {
+    if (!form.current) return;
+    // Isian yang dikembalikan server menang atas simpanan.
+    const lama = gagal ? null : bacaIsian();
+    let berubah = Boolean(lama ?? gagal);
+    const keliru: NamaKolom[] = [];
+    for (const k of KOLOM_ISIAN) {
+      const el = form.current.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#${ID[k]}`);
+      const nilai = lama?.[k];
+      if (!el) continue;
+      // Teks yang diketik sebelum JavaScript siap, atau yang dikembalikan browser.
+      if (el.value !== el.defaultValue) berubah = true;
+      else if (nilai) {
+        el.value = nilai;
+        if (!kolomSah(k, nilai)) keliru.push(k);
+      }
+    }
     setPesan(isianPesan.current?.value ?? "");
-  }, []);
+    if (keliru.length) setSalah(keliru);
+    // Peluang di alamat halaman menang atas pilihan yang tersimpan.
+    const slug = lama?.opportunitySlug ?? "none";
+    if (!terpilih && slug !== "none") pilih(awal.find((c) => c.slug === slug) ?? null, slug);
+    else if (berubah) simpan();
+  });
+
+  useEffect(() => pulihkan(), []);
 
   useEffect(() => {
+    if (state.status === "ok") hapusIsian();
     if (state.status !== "error") return;
     const pertama = KOLOM.find((k) => state.fieldErrors?.[k]);
     if (pertama) document.getElementById(ID[pertama])?.focus();
@@ -130,16 +171,6 @@ export function PanggungInquiry({
     if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return null;
     const kolom = KOLOM.find((k) => k === el.name);
     return kolom ? { kolom, nilai: nilaiKolom(el) } : null;
-  };
-
-  const pilih = (calon: Calon | null) => {
-    mulai(() => {
-      setPeluang(calon);
-      router.replace(
-        calon ? { pathname: "/inquiry", query: { peluang: calon.slug } } : "/inquiry",
-        { scroll: false },
-      );
-    });
   };
 
   const teksSalah = (k: NamaKolom) => (salah.includes(k) ? t(`errors.${k}`) : null);
@@ -188,6 +219,7 @@ export function PanggungInquiry({
             if (!k) return;
             if (k.kolom === "message") setPesan(k.nilai);
             tandai(k.kolom, k.nilai, false);
+            simpan();
           }}
           onPointerDown={(e) => {
             menekan.current = Boolean((e.target as Element).closest("button, a, label"));
@@ -273,6 +305,7 @@ export function PanggungInquiry({
                       el.value = ubahTopik(el.value, text);
                       setPesan(el.value);
                       tandai("message", el.value, false);
+                      simpan();
                     }}
                   >
                     {t(`topics.${kunci}.label`)}
@@ -365,11 +398,17 @@ export function PanggungInquiry({
                 type="checkbox"
                 name="consent"
                 required
+                // Mencegah browser mencentangnya kembali saat halaman dimuat ulang.
+                autoComplete="off"
                 aria-invalid={salah.includes("consent") ? true : undefined}
                 aria-describedby={salah.includes("consent") ? "inq-consent-err" : undefined}
               />
               <span>
-                {t("consentPrefix")} <Link href="/kebijakan-privasi">{t("consentLink")}</Link>.
+                {t("consentPrefix")}{" "}
+                <Link href="/kebijakan-privasi" target="_blank" rel="noopener">
+                  {t("consentLink")} {t("consentNewTab")}
+                </Link>
+                .
               </span>
             </label>
             {teksSalah("consent") ? (

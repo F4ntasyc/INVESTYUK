@@ -25,7 +25,7 @@
 - **Inquiry, Tracking & UU PDP:** `/inquiry` (validasi Zod, consent, anti-spam, email Mailpit), `/lacak` (event publik, respons seragam), `/kebijakan-privasi` (+ form hapus/anonimisasi), dan `/syarat` (draf template).
 - **Autentikasi & Akun:** JWT `httpOnly`, kontrol peran di server, `/masuk`, `/daftar`, `/verifikasi-email`, `/lupa-password`, `/reset-password`, `/akun` (profil, password, riwayat inquiry, simpan peluang), dan menu pengguna di header.
 - **Dashboard Pengelola (9 Modul):** ringkasan KPI & grafik Recharts, CRUD peluang (upload gambar aman + pilih sampul), kelola inquiry (filter, masking, audit reveal kontak, balasan email, catatan internal), CRUD sektor/kecamatan/dinas & konten (dengan pratinjau Markdown), pengguna & peran (paginasi & filter), hapus/anonimisasi data (paginasi & transaksi atomik), audit log (filter aksi, aktor, tanggal), serta halaman status AI.
-- **Pengujian, Keamanan & Docker:** header keamanan di `next.config.ts`, layanan `migrate` otomatis pada profil `app` di `docker-compose.yml`, i18n modular (`messages/features/{id,en}/`), unit test Vitest (`317` test), dan E2E test Playwright (`8` test di `tests/e2e/`).
+- **Pengujian, Keamanan & Docker:** header keamanan di `next.config.ts`, layanan `migrate` otomatis pada profil `app` di `docker-compose.yml`, i18n modular (`messages/features/{id,en}/`), unit test Vitest (`323` test), dan E2E test Playwright (`16` test di `tests/e2e/`).
 
 ### Ringkasan 13 Luaran KAK (Bagian E)
 
@@ -40,7 +40,7 @@
 | E7 | Rekomendasi sederhana | ~95% | Rule-based berbobot + alasan + Peluang Serupa aktif |
 | E8 | Pengelompokan data | ~30% | Skema, filter kelompok & K-Means dengan evaluasi elbow & silhouette di `/dashboard/ai` selesai (persentase perlu dihitung ulang tim) |
 | E9 | Dokumentasi data & metode AI | ~25% | Spesifikasi PRD ada; laporan evaluasi & ≥30 kueri uji menyusul |
-| E10 | Test plan, test case, hasil uji, UAT | ~35% | Vitest (317 unit test) & Playwright E2E (8 test); dokumen uji, OWASP, ISO 25010 & UAT menyusul |
+| E10 | Test plan, test case, hasil uji, UAT | ~35% | Vitest (323 unit test) & Playwright E2E (16 test); dokumen uji, OWASP, ISO 25010 & UAT menyusul |
 | E11 | Catatan konfigurasi instalasi | ~90% | README, Troubleshooting, `.env.example`, Docker siap |
 | E12 | *User manual* | 0% | Belum dibuat |
 | E13 | *Developer / technical manual* | ~40% | README, Panduan Prisma, ERD ada; kompilasi manual utuh menyusul |
@@ -417,8 +417,8 @@ Status: seluruh halaman publik, SEO (`robots.txt`, `sitemap.xml`, JSON-LD), inqu
 - [x] Semantic search sebagai tambahan pencarian kata (`src/lib/ai/`)
 
 **Fase 7, Mutu & dokumentasi**
-- [x] Setup Vitest + 317 unit test (`tests/unit/`, jalankan dengan `npm test`)
-- [x] Setup Playwright + 8 E2E test (`tests/e2e/`, jalankan dengan `npm run test:e2e`)
+- [x] Setup Vitest + 323 unit test (`tests/unit/`, jalankan dengan `npm test`)
+- [x] Setup Playwright + 16 E2E test (`tests/e2e/`, jalankan dengan `npm run test:e2e`)
 - [x] Header keamanan dasar (`next.config.ts`) & metadata SEO (`robots.ts`, `sitemap.ts`, JSON-LD)
 - [ ] Evaluasi kueri AI, UAT, SRS/SDD, manual pengguna & developer
 

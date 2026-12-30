@@ -43,6 +43,7 @@
     "optional": "(optional)",
     "consentPrefix": "I agree to this personal data being used to follow up my inquiry under the",
     "consentLink": "Privacy Policy",
+    "consentNewTab": "(new tab)",
     "submit": "Send inquiry",
     "pending": "Sending…",
     "disclaimer": "Information provided is informative and educational, not investment advice or a transaction agreement.",
@@ -159,7 +160,7 @@
       "sections": {
         "data": {
           "title": "1. Data We Collect",
-          "body": "We apply data minimization. When submitting an inquiry, only your name, email, and message are required. Phone and organization are optional. For registered accounts, we store your name, email, and hashed password (bcrypt). Search logs are stored anonymously."
+          "body": "We apply data minimization. When submitting an inquiry, only your name, email, and message are required. Phone and organization are optional. For registered accounts, we store your name, email, and hashed password (bcrypt). Search logs are stored anonymously. What you type in the inquiry form is kept temporarily in your browser tab, is not sent until you press the send button, and is deleted once it is sent or when the tab is closed."
         },
         "purpose": {
           "title": "2. Purpose & Legal Basis",

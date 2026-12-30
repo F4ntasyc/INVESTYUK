@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Link } from "@/i18n/navigation";
 import { logoutAction } from "@/lib/actions/auth";
+import { hapusIsian } from "@/lib/inquiry/simpanan-isian";
 import type { Role } from "@/generated/prisma/client";
 
 type Props = {
@@ -62,7 +63,7 @@ export function UserMenu({ user, labels, className }: Props) {
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <form action={logoutAction}>
+          <form action={logoutAction} onSubmit={hapusIsian}>
             <input type="hidden" name="locale" value={locale} />
             <button
               type="submit"

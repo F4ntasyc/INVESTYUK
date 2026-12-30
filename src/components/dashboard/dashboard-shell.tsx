@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/sheet";
 import { Link, usePathname } from "@/i18n/navigation";
 import { logoutAction } from "@/lib/actions/auth";
+import { hapusIsian } from "@/lib/inquiry/simpanan-isian";
 import type { Role } from "@/generated/prisma/client";
 import { DASHBOARD_NAV, type DashboardNavItem } from "./nav";
 
@@ -92,7 +93,7 @@ function SidebarContent({
       <div className="border-t border-border p-4">
         <p className="truncate text-sm font-semibold text-navy">{user.name || user.email}</p>
         <p className="truncate text-xs text-text-2">{user.email}</p>
-        <form action={logoutAction} className="mt-3">
+        <form action={logoutAction} onSubmit={hapusIsian} className="mt-3">
           <input type="hidden" name="locale" value={locale} />
           <Button type="submit" variant="outline" size="sm" className="w-full justify-start">
             <LogOut aria-hidden className="size-4" />

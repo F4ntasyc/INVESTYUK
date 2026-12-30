@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { logoutAction } from "@/lib/actions/auth";
+import { hapusIsian } from "@/lib/inquiry/simpanan-isian";
 import type { Role } from "@/generated/prisma/client";
 import { LocaleSwitcher } from "./locale-switcher";
 import { NavIkon } from "./nav-ikon";
@@ -197,7 +198,13 @@ export function MobileNav({ items, labels, localeNames, user }: Props) {
               {labels.track}
             </Link>
             {user ? (
-              <form action={logoutAction} onSubmit={tutup}>
+              <form
+                action={logoutAction}
+                onSubmit={() => {
+                  hapusIsian();
+                  tutup();
+                }}
+              >
                 <input type="hidden" name="locale" value={locale} />
                 <button type="submit" className="nav-tombol" data-keluar="">
                   <LogOut aria-hidden />

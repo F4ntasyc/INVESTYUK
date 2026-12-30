@@ -43,6 +43,7 @@
     "optional": "(opsional)",
     "consentPrefix": "Saya setuju data pribadi ini dipakai untuk menindaklanjuti inquiry sesuai",
     "consentLink": "Kebijakan Privasi",
+    "consentNewTab": "(tab baru)",
     "submit": "Kirim inquiry",
     "pending": "Mengirim…",
     "disclaimer": "Informasi yang diberikan bersifat informatif dan edukatif, bukan nasihat investasi atau perjanjian transaksi.",
@@ -159,7 +160,7 @@
       "sections": {
         "data": {
           "title": "1. Data yang Kami Kumpulkan",
-          "body": "Kami menerapkan prinsip minimisasi data. Saat mengajukan inquiry, kami hanya mewajibkan nama, alamat email, dan pesan. Nomor telepon dan nama organisasi bersifat opsional. Untuk akun terdaftar, kami menyimpan nama, email, dan kata sandi terenkripsi (hash bcrypt). Log pencarian disimpan secara anonim tanpa mengidentifikasi pengguna."
+          "body": "Kami menerapkan prinsip minimisasi data. Saat mengajukan inquiry, kami hanya mewajibkan nama, alamat email, dan pesan. Nomor telepon dan nama organisasi bersifat opsional. Untuk akun terdaftar, kami menyimpan nama, email, dan kata sandi terenkripsi (hash bcrypt). Log pencarian disimpan secara anonim tanpa mengidentifikasi pengguna. Isian form inquiry disimpan sementara di tab browser Anda, tidak dikirim sebelum tombol kirim ditekan, dan dihapus setelah terkirim atau saat tab ditutup."
         },
         "purpose": {
           "title": "2. Tujuan & Dasar Pemrosesan",
