@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { bacaJumlah, validasiCari, type HasilCari } from "@/lib/beranda/cari";
-import { getClientIp, hashIp } from "@/lib/client-ip";
+import { getClientIp } from "@/lib/client-ip";
 import { chipCari } from "@/lib/data/chip-cari";
 import { queryOpportunities } from "@/lib/data/opportunities";
-import { prisma } from "@/lib/prisma";
-import { rateLimit } from "@/lib/rate-limit";
+import { getKecamatan, getSektor } from "@/lib/data/publik";
+import { rateLimitAlamat } from "@/lib/rate-limit";
 
 // Mengetik cepat = paling banyak beberapa permintaan per detik (jeda 200 ms di klien).
 const BATAS = 120;
@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ galat: kueri.galat }, { status: 400, headers: tanpaSimpan });
   }
 
-  const izin = rateLimit(`cari:${hashIp(await getClientIp())}`, BATAS, JENDELA_MS);
+  const izin = rateLimitAlamat("cari", await getClientIp(), BATAS, JENDELA_MS);
   if (!izin.ok) {
     return NextResponse.json(
       { galat: "terlalu-sering" },
@@ -38,16 +38,7 @@ export async function GET(request: NextRequest) {
       queryOpportunities(locale, { q, pageSize: jumlah, includeDistricts: true }),
     ]);
     const token = res.search?.detected ?? [];
-    const slug = (tipe: string) =>
-      token.filter((d) => d.type === tipe).map((d) => String(d.value));
-    const [sektor, kecamatan] = await Promise.all([
-      slug("sector").length
-        ? prisma.sector.findMany({ where: { slug: { in: slug("sector") } } })
-        : [],
-      slug("district").length
-        ? prisma.district.findMany({ where: { slug: { in: slug("district") } } })
-        : [],
-    ]);
+    const [sektor, kecamatan] = await Promise.all([getSektor(), getKecamatan()]);
     const nama = new Map<string, string>([
       ...sektor.map((s) => [`sector:${s.slug}`, locale === "en" ? s.nameEn : s.nameId] as const),
       ...kecamatan.map((d) => [`district:${d.slug}`, d.name] as const),

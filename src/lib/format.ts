@@ -2,13 +2,17 @@ import type { Locale } from "@/i18n/routing";
 
 const intlLocale: Record<Locale, string> = { id: "id-ID", en: "en-US" };
 
+// Membuat Intl.NumberFormat jauh lebih mahal daripada memakainya, jadi cukup sekali per bahasa.
+const pemformat = (opsi?: Intl.NumberFormatOptions) =>
+  Object.fromEntries(
+    Object.entries(intlLocale).map(([locale, tag]) => [locale, new Intl.NumberFormat(tag, opsi)]),
+  ) as Record<Locale, Intl.NumberFormat>;
+const angkaBiasa = pemformat();
+const rupiah = pemformat({ style: "currency", currency: "IDR", maximumFractionDigits: 0 });
+
 /** Format Rupiah sesuai bahasa. Intl.NumberFormat menerima BigInt langsung. */
 export function formatRupiah(value: bigint, locale: Locale): string {
-  return new Intl.NumberFormat(intlLocale[locale], {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(value);
+  return rupiah[locale].format(value);
 }
 
 const satuanRupiah = [
@@ -63,7 +67,7 @@ export function formatJutaTepat(juta: number, locale: Locale): string {
 }
 
 export function formatNumber(value: number, locale: Locale): string {
-  return new Intl.NumberFormat(intlLocale[locale]).format(value);
+  return angkaBiasa[locale].format(value);
 }
 
 /** Gabung daftar sesuai bahasa: "sektor, kecamatan, dan kisaran modal". */

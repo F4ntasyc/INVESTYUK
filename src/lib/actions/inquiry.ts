@@ -7,11 +7,12 @@ import { writeAudit } from "@/lib/audit";
 import { getCurrentUser } from "@/lib/auth/session";
 import { verifyCaptcha } from "@/lib/captcha";
 import { getClientIp } from "@/lib/client-ip";
-import { cardInclude, toCard } from "@/lib/data/opportunities";
+import { toCard } from "@/lib/data/opportunities";
+import { cardInclude } from "@/lib/data/publik";
 import { pecahRupiah, type RupiahPendek } from "@/lib/format";
 import { sendInquiryUpdateEmail } from "@/lib/inquiry-mail";
 import { prisma } from "@/lib/prisma";
-import { rateLimit } from "@/lib/rate-limit";
+import { rateLimit, rateLimitAlamat } from "@/lib/rate-limit";
 import { generateTrackingCode, normalizeTrackingCode } from "@/lib/tracking-code";
 import {
   CONSENT_VERSION,
@@ -104,7 +105,7 @@ export async function submitInquiryAction(
   }
 
   const ip = await getClientIp();
-  const rlIp = rateLimit(`inquiry:ip:${ip}`, 5, 60 * 60 * 1000);
+  const rlIp = rateLimitAlamat("inquiry:ip", ip, 5, 60 * 60 * 1000);
   if (!rlIp.ok) {
     return { status: "error", code: "rateLimited", retryAfterSec: rlIp.retryAfterSec, values: rawValues };
   }
@@ -256,7 +257,7 @@ export async function trackInquiryAction(
   const locale = hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
 
   const ip = await getClientIp();
-  const rl = rateLimit(`track:ip:${ip}`, 15, 15 * 60 * 1000);
+  const rl = rateLimitAlamat("track:ip", ip, 15, 15 * 60 * 1000);
   if (!rl.ok) {
     return { status: "rateLimited", retryAfterSec: rl.retryAfterSec };
   }
@@ -371,7 +372,7 @@ export async function submitDeletionRequestAction(
   formData: FormData,
 ): Promise<DeletionRequestState> {
   const ip = await getClientIp();
-  const rl = rateLimit(`deletion:ip:${ip}`, 5, 60 * 60 * 1000);
+  const rl = rateLimitAlamat("deletion:ip", ip, 5, 60 * 60 * 1000);
   if (!rl.ok) {
     return { status: "rateLimited", retryAfterSec: rl.retryAfterSec };
   }

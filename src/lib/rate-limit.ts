@@ -28,3 +28,33 @@ export function rateLimit(
 export function resetRateLimit(key: string) {
   buckets.delete(key);
 }
+
+export const ALAMAT_TIDAK_DIKETAHUI = "unknown";
+/** Pengali jatah saat alamat tidak diketahui, karena jatah itu dipakai bersama semua orang. */
+export const JATAH_BERSAMA = 20;
+
+/** Batas per alamat klien (`ip` dari getClientIp). */
+export function rateLimitAlamat(nama: string, ip: string, limit: number, windowMs: number) {
+  const bersama = ip === ALAMAT_TIDAK_DIKETAHUI ? JATAH_BERSAMA : 1;
+  return rateLimit(`${nama}:${ip}`, limit * bersama, windowMs);
+}
+
+const LOGIN_JENDELA_MS = 15 * 60 * 1000;
+export const LOGIN_PER_ALAMAT = 5;
+export const LOGIN_PER_EMAIL = 20;
+const kunciLogin = (ip: string, email: string) => [`login:${ip}:${email}`, `login:email:${email}`];
+
+/**
+ * Dua batas percobaan login: per alamat + email, lalu per email dari alamat mana pun. Percobaan
+ * yang sudah ditolak batas pertama tidak menghabiskan jatah email milik pemilik akun.
+ */
+export function batasLogin(ip: string, email: string) {
+  const [alamat, semua] = kunciLogin(ip, email);
+  const izin = rateLimit(alamat, LOGIN_PER_ALAMAT, LOGIN_JENDELA_MS);
+  return izin.ok ? rateLimit(semua, LOGIN_PER_EMAIL, LOGIN_JENDELA_MS) : izin;
+}
+
+/** Login berhasil: kedua hitungan dihapus. */
+export function resetBatasLogin(ip: string, email: string) {
+  kunciLogin(ip, email).forEach(resetRateLimit);
+}

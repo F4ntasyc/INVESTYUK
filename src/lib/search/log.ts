@@ -14,22 +14,38 @@ export type LogSearchInput = {
   durationMs?: number | null;
 };
 
+// Log ditulis berkelompok, satu tulisan dalam satu waktu: saat ramai, satu tulisan per
+// pencarian menghabiskan semua koneksi database.
+const MAKS_SEKALI_TULIS = 200;
+const antrean: Prisma.SearchLogCreateManyInput[] = [];
+let menulis: Promise<void> | null = null;
+
+async function tulisAntrean() {
+  try {
+    while (antrean.length > 0) {
+      await prisma.searchLog.createMany({ data: antrean.splice(0, MAKS_SEKALI_TULIS) });
+    }
+  } finally {
+    menulis = null;
+  }
+}
+
 /** Tidak pernah melempar: kegagalan log tidak boleh menggagalkan halaman. */
 export async function logSearch(input: LogSearchInput): Promise<void> {
   try {
-    await prisma.searchLog.create({
-      data: {
-        queryText: redactQuery(input.queryText),
-        parsedFilters: input.parsedFilters ?? undefined,
-        resultCount: Math.max(0, Math.round(input.resultCount)),
-        method: input.method,
-        locale: input.locale.slice(0, 5),
-        durationMs:
-          typeof input.durationMs === "number" && Number.isFinite(input.durationMs)
-            ? Math.round(input.durationMs)
-            : null,
-      },
+    antrean.push({
+      queryText: redactQuery(input.queryText),
+      parsedFilters: input.parsedFilters ?? undefined,
+      resultCount: Math.max(0, Math.round(input.resultCount)),
+      method: input.method,
+      locale: input.locale.slice(0, 5),
+      durationMs:
+        typeof input.durationMs === "number" && Number.isFinite(input.durationMs)
+          ? Math.round(input.durationMs)
+          : null,
+      createdAt: new Date(),
     });
+    await (menulis ??= tulisAntrean());
   } catch (err) {
     console.error("[search-log] gagal mencatat pencarian:", err instanceof Error ? err.message : err);
   }

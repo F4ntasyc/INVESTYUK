@@ -6,6 +6,7 @@ import { z } from "zod";
 import { writeAudit } from "@/lib/audit";
 import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import { buangSimpanan } from "@/lib/simpanan";
 
 async function requireAdmin() {
   const user = await getCurrentUser();
@@ -36,8 +37,10 @@ export async function saveProcedureAction(formData: FormData) {
   const { id, ...data } = parsed.data;
   if (id) {
     await prisma.procedureStep.update({ where: { id }, data });
+    buangSimpanan();
   } else {
     await prisma.procedureStep.create({ data });
+    buangSimpanan();
   }
   await writeAudit({ actorId: admin.id, action: "content.procedure_save", entityType: "procedure_step", entityId: id });
   revalidatePath("/dashboard/konten");
@@ -51,6 +54,7 @@ export async function deleteProcedureAction(id: number) {
   const admin = await requireAdmin();
   if (!admin) return;
   await prisma.procedureStep.delete({ where: { id } });
+  buangSimpanan();
   await writeAudit({ actorId: admin.id, action: "content.procedure_delete", entityType: "procedure_step", entityId: id });
   revalidatePath("/dashboard/konten");
   revalidatePath("/en/dashboard/konten");
@@ -81,8 +85,10 @@ export async function saveFaqAction(formData: FormData) {
   const { id, ...data } = parsed.data;
   if (id) {
     await prisma.faq.update({ where: { id }, data });
+    buangSimpanan();
   } else {
     await prisma.faq.create({ data });
+    buangSimpanan();
   }
   await writeAudit({ actorId: admin.id, action: "content.faq_save", entityType: "faq", entityId: id });
   revalidatePath("/dashboard/konten");
@@ -96,6 +102,7 @@ export async function deleteFaqAction(id: number) {
   const admin = await requireAdmin();
   if (!admin) return;
   await prisma.faq.delete({ where: { id } });
+  buangSimpanan();
   await writeAudit({ actorId: admin.id, action: "content.faq_delete", entityType: "faq", entityId: id });
   revalidatePath("/dashboard/konten");
   revalidatePath("/en/dashboard/konten");
@@ -146,6 +153,7 @@ export async function saveArticleAction(formData: FormData) {
               : existing?.publishedAt ?? null,
         },
       });
+      buangSimpanan();
     } else {
       await prisma.article.create({
         data: {
@@ -155,6 +163,7 @@ export async function saveArticleAction(formData: FormData) {
           publishedAt: d.status === "PUBLISHED" ? new Date() : null,
         },
       });
+      buangSimpanan();
     }
     await writeAudit({ actorId: admin.id, action: "content.article_save", entityType: "article", entityId: id });
     revalidatePath("/dashboard/konten");
@@ -173,6 +182,7 @@ export async function deleteArticleAction(id: number) {
   const admin = await requireAdmin();
   if (!admin) return;
   await prisma.article.delete({ where: { id } });
+  buangSimpanan();
   await writeAudit({ actorId: admin.id, action: "content.article_delete", entityType: "article", entityId: id });
   revalidatePath("/dashboard/konten");
   revalidatePath("/en/dashboard/konten");

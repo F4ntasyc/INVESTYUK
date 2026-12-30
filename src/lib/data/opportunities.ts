@@ -4,10 +4,20 @@
 //
 // Halaman yang memanggil fungsi di sini WAJIB memanggil `await connection()`
 // (next/server) lebih dulu agar dirender saat request, bukan saat build.
-import type { Prisma } from "@/generated/prisma/client";
+import { cache } from "react";
 import type { Locale } from "@/i18n/routing";
 import { CUKUP_HASIL_KATA, cariDekat } from "@/lib/ai/hasil-dekat";
+import {
+  getKecamatan,
+  getKelompokAktif,
+  getSektor,
+  getTerbit,
+  getVektorTerbit,
+  PUBLISHED,
+  type OpportunityWithCard,
+} from "@/lib/data/publik";
 import { formatRupiah, formatRupiahPendek } from "@/lib/format";
+import { rapikan } from "@/lib/peluang/saring";
 import { prisma } from "@/lib/prisma";
 import {
   scoreOpportunities,
@@ -18,7 +28,7 @@ import {
 import { faktaUtama, tandaPilihan } from "@/lib/recommend/tanda";
 import { getSearchDictionary } from "@/lib/search/dictionary";
 import { applyIgnore, type KeyedDetectedToken } from "@/lib/search/apply-ignore";
-import { parseSearchQuery, type Correction } from "@/lib/search/parse-query";
+import { parseSearchQuery, type Correction, type SearchDictionary } from "@/lib/search/parse-query";
 import { keywordTokens, scoreRelevance } from "@/lib/search/relevance";
 import { toSectorColor, type SectorColor } from "@/lib/sector-colors";
 
@@ -112,32 +122,9 @@ export type OpportunitySearchResult = {
 /** Nilai kolom SearchLog.method. */
 export type SearchMethod = "hybrid" | "fallback";
 
-export const cardInclude = {
-  sector: true,
-  district: true,
-  cluster: true,
-  images: { orderBy: { sortOrder: "asc" }, take: 1 },
-} satisfies Prisma.OpportunityInclude;
-
-/** Vektor 384 angka per peluang tidak ikut dibaca bersama data kartu. */
-export const cardOmit = { embedding: true } satisfies Prisma.OpportunityOmit;
-
-export type OpportunityWithCard = Prisma.OpportunityGetPayload<{
-  include: typeof cardInclude;
-  omit: typeof cardOmit;
-}>;
-
-export const PUBLISHED = { status: "PUBLISHED" } as const;
 const JUTA = BigInt(1_000_000);
-/** Batas kandidat yang diberi skor relevansi di memori (urut "relevan" + kata kunci). */
-const RELEVANCE_CANDIDATE_LIMIT = 200;
 const MILIAR = BigInt(1_000_000_000);
-
-const budgetWhere: Record<BudgetPreset, Prisma.BigIntFilter> = {
-  kecil: { lt: MILIAR },
-  menengah: { gte: MILIAR, lte: BigInt(25) * MILIAR },
-  besar: { gt: BigInt(25) * MILIAR },
-};
+const MODAL_BESAR = BigInt(25) * MILIAR;
 
 export function toCard(o: OpportunityWithCard, locale: Locale): OpportunityCardData {
   const en = locale === "en";
@@ -190,22 +177,41 @@ export async function getHomeStats() {
   return { opportunities, sectors, districts, inquiries };
 }
 
-function buildOrderBy(
-  sort: OpportunitySort,
-): Prisma.OpportunityOrderByWithRelationInput[] {
+const bandingkan = <T extends bigint | number>(a: T, b: T) => (a < b ? -1 : a > b ? 1 : 0);
+
+/** Kunci terakhir selalu id, supaya urutannya tetap. */
+function pembanding(sort: OpportunitySort): (a: OpportunityWithCard, b: OpportunityWithCard) => number {
+  const terbitDulu = (a: OpportunityWithCard, b: OpportunityWithCard) =>
+    bandingkan(b.publishedAt?.getTime() ?? 0, a.publishedAt?.getTime() ?? 0);
   switch (sort) {
     case "terbaru":
-      return [{ publishedAt: "desc" }, { id: "desc" }];
+      return (a, b) => terbitDulu(a, b) || b.id - a.id;
     case "nilai-asc":
-      return [{ investmentValue: "asc" }, { id: "asc" }];
+      return (a, b) => bandingkan(a.investmentValue, b.investmentValue) || a.id - b.id;
     case "nilai-desc":
-      return [{ investmentValue: "desc" }, { id: "asc" }];
+      return (a, b) => bandingkan(b.investmentValue, a.investmentValue) || a.id - b.id;
     case "roi-desc":
-      return [{ estRoiPercent: "desc" }, { id: "asc" }];
+      return (a, b) => Number(b.estRoiPercent) - Number(a.estRoiPercent) || a.id - b.id;
     default:
-      return [{ featured: "desc" }, { publishedAt: "desc" }, { id: "asc" }];
+      return (a, b) => bandingkan(+!!b.featured, +!!a.featured) || terbitDulu(a, b) || a.id - b.id;
   }
 }
+
+/** Judul dan ringkasan dua bahasa lewat `rapikan`; dihitung sekali per peluang yang tersimpan. */
+const teksRapi = new WeakMap<OpportunityWithCard, string>();
+export function kataPeluang(o: OpportunityWithCard): string {
+  let teks = teksRapi.get(o);
+  if (teks === undefined) {
+    teks = rapikan([o.titleId, o.titleEn, o.summaryId, o.summaryEn].join("\n"));
+    teksRapi.set(o, teks);
+  }
+  return teks;
+}
+
+/** Kalimat yang sama diurai sekali per permintaan. */
+export const uraiKueri = cache((q: string, kamus: SearchDictionary, persis: boolean) =>
+  parseSearchQuery(q, kamus, { fuzzy: !persis }),
+);
 
 /**
  * Titik masuk utama pencarian & filter peluang (FR-PUB-04, FR-PUB-05).
@@ -228,7 +234,7 @@ export async function queryOpportunities(
   // Token yang dihapus pengguna (parameter "abaikan") dibuang lebih dulu.
   const parsed = q
     ? applyIgnore(
-        parseSearchQuery(q, await getSearchDictionary(), { fuzzy: !params.exact }),
+        uraiKueri(q, await getSearchDictionary(), !!params.exact),
         params.ignore ?? [],
       )
     : null;
@@ -238,134 +244,64 @@ export async function queryOpportunities(
   const minJuta = isJuta(params.minJuta) ? params.minJuta : parsed?.minJuta;
   const maxJuta = isJuta(params.maxJuta) ? params.maxJuta : parsed?.maxJuta;
 
-  const andFilters: Prisma.OpportunityWhereInput[] = [PUBLISHED];
-
-  if (sectors.length > 0) {
-    andFilters.push({ sector: { slug: { in: sectors } } });
-  }
-  if (districts.length > 0) {
-    andFilters.push({ district: { slug: { in: districts } } });
-  }
-  if (params.clusterId && Number.isInteger(params.clusterId)) {
-    andFilters.push({ clusterId: params.clusterId });
-  }
-
-  const valueFilter: Prisma.BigIntFilter = {};
-  if (params.budget) {
-    Object.assign(valueFilter, budgetWhere[params.budget]);
-  }
-  if (isJuta(minJuta)) {
-    valueFilter.gte = jutaToRupiah(minJuta);
-  }
-  if (isJuta(maxJuta)) {
-    valueFilter.lte = jutaToRupiah(maxJuta);
-  }
-  if (Object.keys(valueFilter).length > 0) {
-    andFilters.push({ investmentValue: valueFilter });
-  }
+  // Filter adalah syarat mutlak, dihitung di memori dari peluang terbit yang dipakai bersama.
+  const bawah =
+    isJuta(minJuta) ? jutaToRupiah(minJuta) : params.budget === "menengah" ? MILIAR : undefined;
+  const atas =
+    isJuta(maxJuta) ? jutaToRupiah(maxJuta) : params.budget === "menengah" ? MODAL_BESAR : undefined;
+  const lolosFilter = (o: OpportunityWithCard) =>
+    (sectors.length === 0 || sectors.includes(o.sector.slug)) &&
+    (districts.length === 0 || districts.includes(o.district.slug)) &&
+    (!params.clusterId || !Number.isInteger(params.clusterId) || o.clusterId === params.clusterId) &&
+    (params.budget !== "kecil" || o.investmentValue < MILIAR) &&
+    (params.budget !== "besar" || o.investmentValue > MODAL_BESAR) &&
+    (bawah === undefined || o.investmentValue >= bawah) &&
+    (atas === undefined || o.investmentValue <= atas);
 
   // Kata kunci = sisa kata (residual), dicocokkan PER KATA: peluang lolos bila
   // memuat salah satu kata di judul/ringkasan (id atau en).
   const keywords = keywordTokens(residual);
-  const keywordFilter: Prisma.OpportunityWhereInput | null =
-    keywords.length > 0
-      ? {
-          OR: keywords.flatMap((k) => [
-            { titleId: { contains: k } },
-            { titleEn: { contains: k } },
-            { summaryId: { contains: k } },
-            { summaryEn: { contains: k } },
-          ]),
-        }
-      : null;
+  const kataRapi = keywords.map(rapikan);
+  const memuatKata = (o: OpportunityWithCard) => kataRapi.some((k) => kataPeluang(o).includes(k));
 
-  const baseWhere: Prisma.OpportunityWhereInput = { AND: andFilters };
-  let where: Prisma.OpportunityWhereInput = keywordFilter
-    ? { AND: [...andFilters, keywordFilter] }
-    : baseWhere;
-  let relaxed = false;
-  let total = 0;
-  let page = 1;
-  let rows: OpportunityWithCard[] | null = null;
-
-  if (keywordFilter && sort === "relevan") {
-    // Urut relevan: ambil semua kandidat (maks. RELEVANCE_CANDIDATE_LIMIT), beri skor,
-    // urutkan global (skor lalu urutan default dari DB; sort JS stabil), paginasi di memori.
-    const candidates = await prisma.opportunity.findMany({
-      where,
-      include: cardInclude,
-      omit: cardOmit,
-      orderBy: buildOrderBy(sort),
-      take: RELEVANCE_CANDIDATE_LIMIT,
-    });
-    if (candidates.length > 0) {
-      const ranked = candidates
-        .map((o) => ({ o, score: scoreRelevance(keywords, o) }))
-        .sort((a, b) => b.score - a.score);
-      total = ranked.length;
-      page = Math.min(requestedPage, Math.max(1, Math.ceil(total / pageSize)));
-      rows = ranked.slice((page - 1) * pageSize, page * pageSize).map((r) => r.o);
-    }
-  } else {
-    total = await prisma.opportunity.count({ where });
+  const tersaring = (await getTerbit()).filter(lolosFilter).sort(pembanding(sort));
+  let cocok = keywords.length > 0 ? tersaring.filter(memuatKata) : tersaring;
+  if (keywords.length > 0 && sort === "relevan") {
+    // Skor dulu, lalu urutan bawaan (sort JS stabil).
+    cocok = cocok
+      .map((o) => ({ o, score: scoreRelevance(keywords, o) }))
+      .sort((a, b) => b.score - a.score)
+      .map(({ o }) => o);
   }
 
   // Hasil kata sedikit → cari yang maknanya dekat di antara peluang yang lolos filter dan belum
   // ketemu. Null = tidak dijalankan, gagal, atau terlalu lama; halaman tetap seperti biasa.
   const dekat =
     params.semantic &&
-    keywordFilter &&
+    keywords.length > 0 &&
     !params.exact &&
     requestedPage === 1 &&
-    total < CUKUP_HASIL_KATA
-      ? await getNearby({ AND: [...andFilters, { NOT: keywordFilter }] }, residual)
+    cocok.length < CUKUP_HASIL_KATA
+      ? await cariDekat(residual, async () => {
+          const vektor = await getVektorTerbit();
+          return tersaring.flatMap((item) => {
+            const vector = memuatKata(item) ? undefined : vektor.get(item.id);
+            return vector ? [{ item, vector }] : [];
+          });
+        })
       : null;
-  const nearby = dekat ?? [];
+  const nearby = dekat?.map(({ item }) => item) ?? [];
 
   // Relaksasi: ada kata kunci tetapi tanpa hasil → ulangi tanpa filter kata kunci
   // saja (sektor/kecamatan/nilai tetap berlaku), tanpa skor relevansi.
-  if (keywordFilter && rows === null && total === 0 && nearby.length === 0) {
-    relaxed = true;
-    where = baseWhere;
-    total = await prisma.opportunity.count({ where });
-  }
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  if (rows === null) page = Math.min(requestedPage, totalPages);
+  const relaxed = keywords.length > 0 && cocok.length === 0 && nearby.length === 0;
+  if (relaxed) cocok = tersaring;
 
-  const [pageRows, markerRows, districtRows] = await Promise.all([
-    rows !== null
-      ? Promise.resolve(rows)
-      : prisma.opportunity.findMany({
-          where,
-          include: cardInclude,
-          omit: cardOmit,
-          orderBy: buildOrderBy(sort),
-          skip: (page - 1) * pageSize,
-          take: pageSize,
-        }),
-    params.includeMarkers
-      ? prisma.opportunity.findMany({
-          where,
-          select: {
-            id: true,
-            slug: true,
-            titleId: true,
-            titleEn: true,
-            latitude: true,
-            longitude: true,
-            investmentValue: true,
-            sector: { select: { nameId: true, nameEn: true } },
-          },
-        })
-      : Promise.resolve([]),
-    params.includeDistricts
-      ? prisma.opportunity.findMany({
-          where,
-          distinct: ["districtId"],
-          select: { district: { select: { slug: true } } },
-        })
-      : null,
-  ]);
+  const total = cocok.length;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const page = Math.min(requestedPage, totalPages);
+  const pageRows = cocok.slice((page - 1) * pageSize, page * pageSize);
+  const markerRows = params.includeMarkers ? cocok : [];
 
   const showRelevance = keywords.length > 0 && !relaxed;
 
@@ -391,7 +327,9 @@ export async function queryOpportunities(
       sector: en ? m.sector.nameEn : m.sector.nameId,
       value: formatRupiah(m.investmentValue, locale),
     })),
-    ...(districtRows ? { districtSlugs: districtRows.map((r) => r.district.slug) } : {}),
+    ...(params.includeDistricts
+      ? { districtSlugs: [...new Set(cocok.map((o) => o.district.slug))] }
+      : {}),
     ...(parsed
       ? {
           search: {
@@ -404,38 +342,6 @@ export async function queryOpportunities(
         }
       : {}),
   };
-}
-
-/** Peluang yang maknanya dekat dengan `teks`, termirip dulu. */
-async function getNearby(
-  where: Prisma.OpportunityWhereInput,
-  teks: string,
-): Promise<OpportunityWithCard[] | null> {
-  const mirip = await cariDekat(teks, () =>
-    prisma.opportunity.findMany({
-      where,
-      select: {
-        id: true,
-        titleId: true,
-        titleEn: true,
-        summaryId: true,
-        summaryEn: true,
-        descriptionId: true,
-        descriptionEn: true,
-        embedding: true,
-        embeddingModel: true,
-        embeddingHash: true,
-      },
-    }),
-  );
-  if (!mirip?.length) return mirip && [];
-  const rows = await prisma.opportunity.findMany({
-    where: { id: { in: mirip.map((m) => m.item.id) } },
-    include: cardInclude,
-    omit: cardOmit,
-  });
-  const perId = new Map(rows.map((o) => [o.id, o]));
-  return mirip.flatMap((m) => perId.get(m.item.id) ?? []);
 }
 
 function isJuta(n: number | undefined): n is number {
@@ -454,14 +360,10 @@ export async function searchOpportunities(locale: Locale, query: string) {
 }
 
 export async function getRecommendOptions(locale: Locale) {
-  const [sectors, districts, activeRun] = await Promise.all([
-    prisma.sector.findMany({ orderBy: { sortOrder: "asc" } }),
-    prisma.district.findMany({ orderBy: { name: "asc" } }),
-    prisma.clusterRun.findFirst({
-      where: { isActive: true },
-      orderBy: { createdAt: "desc" },
-      include: { clusters: { orderBy: { index: "asc" } } },
-    }),
+  const [sectors, districts, kelompok] = await Promise.all([
+    getSektor(),
+    getKecamatan(),
+    getKelompokAktif(),
   ]);
   const en = locale === "en";
   return {
@@ -470,12 +372,7 @@ export async function getRecommendOptions(locale: Locale) {
       label: en ? s.nameEn : s.nameId,
     })),
     districts: districts.map((d) => ({ value: d.slug, label: d.name })),
-    clusters: activeRun
-      ? activeRun.clusters.map((c) => ({
-          id: c.id,
-          label: en ? c.labelEn : c.labelId,
-        }))
-      : [],
+    clusters: kelompok.map((c) => ({ id: c.id, label: en ? c.labelEn : c.labelId })),
   };
 }
 
@@ -494,11 +391,7 @@ export async function recommendOpportunities(
     limit?: number;
   },
 ) {
-  const rows = await prisma.opportunity.findMany({
-    where: PUBLISHED,
-    include: cardInclude,
-    omit: cardOmit,
-  });
+  const rows = await getTerbit();
   const scorable = rows.map((o) => ({ raw: o, item: toScorable(o, locale) }));
   const byId = new Map(scorable.map((s) => [s.item.id, s.raw]));
 

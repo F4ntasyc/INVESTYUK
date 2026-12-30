@@ -2,26 +2,20 @@ import "server-only";
 import { getTranslations } from "next-intl/server";
 import { cache } from "react";
 import type { Locale } from "@/i18n/routing";
-import { getTerbit } from "@/lib/data/beranda";
-import type { OpportunityWithCard } from "@/lib/data/opportunities";
+import { kataPeluang, uraiKueri } from "@/lib/data/opportunities";
+import { getKecamatan, getSektor, getTerbit, type OpportunityWithCard } from "@/lib/data/publik";
 import { formatNumber, formatRupiahPendek } from "@/lib/format";
-import { rapikan, type BarisSaring, type Ringkasan, type Terurai } from "@/lib/peluang/saring";
+import { type BarisSaring, type Ringkasan, type Terurai } from "@/lib/peluang/saring";
 import { letakPin, type Titik } from "@/lib/peta/pin";
-import { prisma } from "@/lib/prisma";
 import { applyIgnore } from "@/lib/search/apply-ignore";
 import { getSearchDictionary } from "@/lib/search/dictionary";
-import { parseSearchQuery } from "@/lib/search/parse-query";
 import { keywordTokens } from "@/lib/search/relevance";
 
-/** Semua peluang terbit, sektor (dengan dinasnya), dan kecamatan; dibaca sekali per permintaan. */
-export const getDasar = cache(async () => {
-  const [terbit, sektor, kecamatan] = await Promise.all([
-    getTerbit(),
-    prisma.sector.findMany({ orderBy: { sortOrder: "asc" }, include: { agency: true } }),
-    prisma.district.findMany({ orderBy: { name: "asc" } }),
-  ]);
+/** Semua peluang terbit, sektor (dengan dinasnya), dan kecamatan. */
+export async function getDasar() {
+  const [terbit, sektor, kecamatan] = await Promise.all([getTerbit(), getSektor(), getKecamatan()]);
   return { terbit, sektor, kecamatan };
-});
+}
 
 export const baris = (o: OpportunityWithCard): BarisSaring => ({
   sektor: o.sector.slug,
@@ -31,7 +25,7 @@ export const baris = (o: OpportunityWithCard): BarisSaring => ({
   roi: Number(o.estRoiPercent),
   balikModal: Number(o.paybackYears),
   pekerja: o.jobsEstimate,
-  kata: rapikan([o.titleId, o.titleEn, o.summaryId, o.summaryEn].join("\n")),
+  kata: kataPeluang(o),
 });
 
 export const totalNilai = (daftar: readonly OpportunityWithCard[]) =>
@@ -97,7 +91,7 @@ export function tulisRingkasan(r: Ringkasan, locale: Locale, tahun: (rentang: st
 /** Pembaca kalimat pencarian yang sama dengan queryOpportunities, untuk berbagai "abaikan". */
 export async function getPengurai(q: string, persis: boolean) {
   if (!q) return () => null;
-  const terurai = parseSearchQuery(q, await getSearchDictionary(), { fuzzy: !persis });
+  const terurai = uraiKueri(q, await getSearchDictionary(), persis);
   return (abaikan: string[]): Terurai => {
     const { sectors, districts, minJuta, maxJuta, residual } = applyIgnore(terurai, abaikan);
     return { sectors, districts, minJuta, maxJuta, kata: keywordTokens(residual) };

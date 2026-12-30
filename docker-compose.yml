@@ -70,9 +70,11 @@ services:
       SMTP_PORT: "1025"
       MAIL_FROM: ${MAIL_FROM}
       AUTH_SECRET: ${AUTH_SECRET}
-      AUTH_URL: http://localhost:3000
+      AUTH_URL: ${AUTH_URL:-http://localhost:3000}
       UPLOAD_DIR: /app/uploads
       SEMANTIC_SEARCH: ${SEMANTIC_SEARCH:-on}
+      DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-}
+      TRUSTED_IP_HEADER: ${TRUSTED_IP_HEADER:-}
     ports:
       - "3000:3000"
     volumes:

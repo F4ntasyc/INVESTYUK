@@ -13,7 +13,7 @@ import { getClientIp } from "@/lib/client-ip";
 import { sendAuthEmail } from "@/lib/inquiry-mail";
 import { appUrl } from "@/lib/mail";
 import { prisma } from "@/lib/prisma";
-import { rateLimit, resetRateLimit } from "@/lib/rate-limit";
+import { batasLogin, rateLimit, rateLimitAlamat, resetBatasLogin } from "@/lib/rate-limit";
 
 export type LoginState = { error?: "invalid" | "rateLimited" | "inactive"; retryAfterSec?: number };
 
@@ -64,8 +64,8 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
   if (!parsed.success) return { error: "invalid" };
 
   const { email, password } = parsed.data;
-  const key = `login:${await getClientIp()}:${email}`;
-  const rl = rateLimit(key, 5, 15 * 60 * 1000);
+  const ip = await getClientIp();
+  const rl = batasLogin(ip, email);
   if (!rl.ok) return { error: "rateLimited", retryAfterSec: rl.retryAfterSec };
 
   const user = await prisma.user.findUnique({ where: { email } });
@@ -76,7 +76,7 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
   }
   if (!user.isActive) return { error: "inactive" };
 
-  resetRateLimit(key);
+  resetBatasLogin(ip, email);
   await createSession({
     id: user.id,
     name: user.name,
@@ -119,7 +119,7 @@ export async function registerAction(
   const locale = hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
 
   const ip = await getClientIp();
-  const rl = rateLimit(`register:${ip}`, 5, 60 * 60 * 1000);
+  const rl = rateLimitAlamat("register", ip, 5, 60 * 60 * 1000);
   if (!rl.ok) return { status: "rateLimited", retryAfterSec: rl.retryAfterSec };
 
   const parsed = registerSchema.safeParse({
@@ -185,7 +185,7 @@ export async function forgotPasswordAction(
   if (!parsed.success) return { status: "invalid" };
 
   const ip = await getClientIp();
-  const rlIp = rateLimit(`forgot:ip:${ip}`, 5, 15 * 60 * 1000);
+  const rlIp = rateLimitAlamat("forgot:ip", ip, 5, 15 * 60 * 1000);
   if (!rlIp.ok) return { status: "rateLimited", retryAfterSec: rlIp.retryAfterSec };
   const rlEmail = rateLimit(`forgot:email:${parsed.data.email}`, 3, 15 * 60 * 1000);
   if (!rlEmail.ok) return { status: "rateLimited", retryAfterSec: rlEmail.retryAfterSec };
@@ -233,7 +233,7 @@ export async function resetPasswordAction(
   formData: FormData,
 ): Promise<ResetState> {
   const ip = await getClientIp();
-  const rl = rateLimit(`reset:${ip}`, 10, 15 * 60 * 1000);
+  const rl = rateLimitAlamat("reset", ip, 10, 15 * 60 * 1000);
   if (!rl.ok) return { status: "rateLimited", retryAfterSec: rl.retryAfterSec };
 
   const parsed = resetSchema.safeParse({

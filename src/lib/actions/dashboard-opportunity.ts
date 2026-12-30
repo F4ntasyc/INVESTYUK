@@ -13,6 +13,7 @@ import { syncOpportunityEmbedding } from "@/lib/ai/opportunity-embeddings";
 import { getCurrentUser, STAFF_ROLES } from "@/lib/auth/session";
 import { canManageOpportunity } from "@/lib/data/dashboard-scope";
 import { prisma } from "@/lib/prisma";
+import { buangSimpanan } from "@/lib/simpanan";
 import { deleteUploadedImageByUrl, saveUploadedImage } from "@/lib/uploads";
 
 const oppSchema = z.object({
@@ -59,7 +60,7 @@ function refreshEmbedding(id: number) {
   if (!semanticNyala()) return;
   after(async () => {
     try {
-      await syncOpportunityEmbedding(prisma, id);
+      if (await syncOpportunityEmbedding(prisma, id)) buangSimpanan();
     } catch (error) {
       console.warn("[embedding] Pembaruan peluang gagal:", error);
     }
@@ -148,6 +149,7 @@ export async function saveOpportunityAction(
         },
         select: { id: true },
       });
+      buangSimpanan();
       refreshEmbedding(created.id);
       await writeAudit({
         actorId: user.id,
@@ -211,6 +213,7 @@ export async function saveOpportunityAction(
         ...(textChanged ? { embeddingHash: null } : {}),
       },
     });
+    buangSimpanan();
 
     refreshEmbedding(data.id);
 
@@ -264,6 +267,7 @@ export async function deleteOrArchiveOpportunityAction(
       where: { id: opportunityId },
       data: { status: "ARCHIVED" },
     });
+    buangSimpanan();
     await writeAudit({
       actorId: user.id,
       action: "opportunity.archive",
@@ -274,6 +278,7 @@ export async function deleteOrArchiveOpportunityAction(
     redirect({ href: { pathname: "/dashboard/peluang", query: { flash: "archived" } }, locale });
   } else {
     await prisma.opportunity.delete({ where: { id: opportunityId } });
+    buangSimpanan();
     await writeAudit({
       actorId: user.id,
       action: "opportunity.delete",
@@ -323,6 +328,7 @@ export async function uploadOpportunityImageAction(formData: FormData) {
       ? [prisma.opportunity.update({ where: { id: oppId }, data: { coverImageUrl: saved.url } })]
       : []),
   ]);
+  buangSimpanan();
 
   await writeAudit({
     actorId: user.id,
@@ -346,6 +352,7 @@ export async function deleteOpportunityImageAction(imageId: number) {
   if (!img || !canManageOpportunity(user, img.opportunity.sector.agencyId)) return;
 
   await prisma.opportunityImage.delete({ where: { id: imageId } });
+  buangSimpanan();
   await deleteUploadedImageByUrl(img.url);
 
   if (img.opportunity.coverImageUrl === img.url) {
@@ -357,6 +364,7 @@ export async function deleteOpportunityImageAction(imageId: number) {
       where: { id: img.opportunityId },
       data: { coverImageUrl: next?.url ?? null },
     });
+    buangSimpanan();
   }
   revalidatePath(`/dashboard/peluang/${img.opportunityId}`);
   revalidatePath(`/en/dashboard/peluang/${img.opportunityId}`);
@@ -380,6 +388,7 @@ export async function setOpportunityCoverAction(imageId: number) {
     where: { id: img.opportunity.id },
     data: { coverImageUrl: img.url },
   });
+  buangSimpanan();
   await writeAudit({
     actorId: user.id,
     action: "opportunity.cover_change",

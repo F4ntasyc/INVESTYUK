@@ -8,6 +8,7 @@ import { compareK, evaluateK } from "@/lib/clustering/evaluation";
 import { groupKey } from "@/lib/clustering/groups";
 import { FEATURES, prepareFeatures } from "@/lib/clustering/features";
 import { prisma } from "@/lib/prisma";
+import { buangSimpanan } from "@/lib/simpanan";
 
 async function dataset(db: Prisma.TransactionClient) {
   const rows = await db.opportunity.findMany({
@@ -77,6 +78,7 @@ export async function runClustering(k: number) {
     }
     return { runId: run.id, k, counts, inertia, silhouette };
   }, { isolationLevel: "Serializable" });
+  buangSimpanan();
 
   await writeAudit({
     actorId: admin.id, action: "cluster.run", entityType: "ClusterRun",
@@ -98,6 +100,7 @@ export async function renameCluster(id: number, names: FormData) {
     where: { id, run: { isActive: true } }, data: { labelId, labelEn },
   });
   if (!count) return false;
+  buangSimpanan();
   await writeAudit({ actorId: admin.id, action: "cluster.rename", entityType: "Cluster", entityId: id });
   revalidatePath("/[locale]/dashboard/ai", "page");
   revalidatePath("/[locale]/peluang", "page");

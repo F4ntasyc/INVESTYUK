@@ -1,9 +1,10 @@
 import "server-only";
 // Isi pratinjau panel navbar. Navbar tampil di semua halaman, jadi hasilnya di-cache
-// di memori modul 5 menit per bahasa (pola src/lib/search/dictionary.ts).
+// di memori 5 menit per bahasa, dan dibuang saat dashboard mengubah isinya.
 import type { Locale } from "@/i18n/routing";
 import { estimateReadingMinutes } from "@/lib/markdown";
 import { prisma } from "@/lib/prisma";
+import { ambilSimpanan } from "@/lib/simpanan";
 
 const TTL_MS = 5 * 60 * 1000;
 /** Navbar tidak boleh menahan halaman saat database lambat atau mati. */
@@ -23,9 +24,6 @@ export type NavPanel = {
   wilayah: string;
   baris: Record<string, { kiri: string; kanan?: string }[]>;
 };
-
-const cache = new Map<Locale, { value: NavPreview; expiresAt: number }>();
-const inflight = new Map<Locale, Promise<NavPreview>>();
 
 const jumlahTerbit = {
   select: { opportunities: { where: { status: "PUBLISHED" as const } } },
@@ -85,22 +83,7 @@ async function load(locale: Locale): Promise<NavPreview> {
 
 /** Null bila query gagal atau terlalu lama; kegagalan tidak di-cache. */
 export async function getNavPreview(locale: Locale): Promise<NavPreview | null> {
-  const hit = cache.get(locale);
-  if (hit && hit.expiresAt > Date.now()) return hit.value;
-
-  let proses = inflight.get(locale);
-  if (!proses) {
-    proses = load(locale)
-      .then((value) => {
-        cache.set(locale, { value, expiresAt: Date.now() + TTL_MS });
-        return value;
-      })
-      .finally(() => {
-        inflight.delete(locale);
-      });
-    inflight.set(locale, proses);
-  }
-
+  const proses = ambilSimpanan(`nav:${locale}`, TTL_MS, () => load(locale));
   let timer: ReturnType<typeof setTimeout> | undefined;
   const batas = new Promise<null>((resolve) => {
     timer = setTimeout(() => resolve(null), TUNGGU_MS);

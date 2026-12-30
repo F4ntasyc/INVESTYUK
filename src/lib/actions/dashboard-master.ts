@@ -5,6 +5,7 @@ import { z } from "zod";
 import { writeAudit } from "@/lib/audit";
 import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import { buangSimpanan } from "@/lib/simpanan";
 
 async function requireAdmin() {
   const user = await getCurrentUser();
@@ -36,8 +37,10 @@ export async function saveAgencyAction(formData: FormData) {
   const data = { nameId: d.nameId, nameEn: d.nameEn, email: d.email || null, phone: d.phone || null };
   if (d.id) {
     await prisma.agency.update({ where: { id: d.id }, data });
+    buangSimpanan();
   } else {
     await prisma.agency.create({ data });
+    buangSimpanan();
   }
   await writeAudit({ actorId: admin.id, action: "master.agency_save", entityType: "agency", entityId: d.id });
   revalidatePath("/dashboard/sektor");
@@ -56,6 +59,7 @@ export async function deleteAgencyAction(id: number) {
     return { ok: false as const, error: "inUse" };
   }
   await prisma.agency.delete({ where: { id } });
+  buangSimpanan();
   await writeAudit({ actorId: admin.id, action: "master.agency_delete", entityType: "agency", entityId: id });
   revalidatePath("/dashboard/sektor");
   revalidatePath("/en/dashboard/sektor");
@@ -94,8 +98,10 @@ export async function saveSectorAction(formData: FormData) {
   try {
     if (id) {
       await prisma.sector.update({ where: { id }, data });
+      buangSimpanan();
     } else {
       await prisma.sector.create({ data });
+      buangSimpanan();
     }
     await writeAudit({ actorId: admin.id, action: "master.sector_save", entityType: "sector", entityId: id });
     revalidatePath("/dashboard/sektor");
@@ -116,6 +122,7 @@ export async function deleteSectorAction(id: number) {
   const count = await prisma.opportunity.count({ where: { sectorId: id } });
   if (count > 0) return { ok: false as const, error: "inUse" };
   await prisma.sector.delete({ where: { id } });
+  buangSimpanan();
   await writeAudit({ actorId: admin.id, action: "master.sector_delete", entityType: "sector", entityId: id });
   revalidatePath("/dashboard/sektor");
   revalidatePath("/en/dashboard/sektor");
@@ -146,8 +153,10 @@ export async function saveDistrictAction(formData: FormData) {
   try {
     if (id) {
       await prisma.district.update({ where: { id }, data });
+      buangSimpanan();
     } else {
       await prisma.district.create({ data });
+      buangSimpanan();
     }
     await writeAudit({ actorId: admin.id, action: "master.district_save", entityType: "district", entityId: id });
     revalidatePath("/dashboard/sektor");
@@ -166,6 +175,7 @@ export async function deleteDistrictAction(id: number) {
   const count = await prisma.opportunity.count({ where: { districtId: id } });
   if (count > 0) return { ok: false as const, error: "inUse" };
   await prisma.district.delete({ where: { id } });
+  buangSimpanan();
   await writeAudit({ actorId: admin.id, action: "master.district_delete", entityType: "district", entityId: id });
   revalidatePath("/dashboard/sektor");
   revalidatePath("/en/dashboard/sektor");

@@ -2,6 +2,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { getClientIp, hashIp } from "@/lib/client-ip";
 import { prisma } from "@/lib/prisma";
+import { ALAMAT_TIDAK_DIKETAHUI } from "@/lib/rate-limit";
 
 type AuditInput = {
   actorId?: string | null;
@@ -17,7 +18,8 @@ export async function writeAudit(input: AuditInput) {
   try {
     let ipHash: string | null = null;
     try {
-      ipHash = hashIp(await getClientIp());
+      const ip = await getClientIp();
+      if (ip !== ALAMAT_TIDAK_DIKETAHUI) ipHash = hashIp(ip);
     } catch {
       /* di luar konteks request */
     }

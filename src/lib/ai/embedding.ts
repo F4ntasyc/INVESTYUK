@@ -35,6 +35,25 @@ export async function panaskanModel(): Promise<void> {
   }
 }
 
+/** Kueri terakhir yang sudah dihitung; hanya di memori. */
+const MAKS_KUERI = 300;
+const kueriTerhitung = new Map<string, Promise<number[]>>();
+
+/** Kueri yang sama tidak dihitung dua kali, termasuk yang datang bersamaan. */
+export function embedKueri(text: string): Promise<number[]> {
+  const ada = kueriTerhitung.get(text);
+  const hasil = ada ?? embedText(text, "query");
+  kueriTerhitung.delete(text); // dipasang ulang di urutan terakhir: yang terlama dibuang dulu
+  kueriTerhitung.set(text, hasil);
+  if (!ada) {
+    hasil.catch(() => kueriTerhitung.delete(text));
+    if (kueriTerhitung.size > MAKS_KUERI) {
+      kueriTerhitung.delete(kueriTerhitung.keys().next().value!);
+    }
+  }
+  return hasil;
+}
+
 export async function embedText(text: string, kind: "query" | "passage"): Promise<number[]> {
   simpanan.modelEmbedding ??= loadExtractor().catch((error: unknown) => {
     setTimeout(() => {

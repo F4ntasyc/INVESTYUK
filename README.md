@@ -15,7 +15,7 @@
 | Lingkup | Capaian | Keterangan |
 |---|---|---|
 | **Aplikasi Non-AI** | **~95%** | Publik (ID/EN), inquiry/tracking, auth, akun, 9 modul dashboard, UU PDP, SEO & E2E |
-| **Aplikasi Keseluruhan** (termasuk AI) | **~72–75%** | Pengurai kalimat, koreksi typo, dan semantic search, dan pengelompokan K-Means selesai |
+| **Aplikasi Keseluruhan** (termasuk AI) | **~72–75%** | Pengurai kalimat, koreksi typo, semantic search, dan pengelompokan K-Means selesai |
 | **Keseluruhan KAK** (13 Luaran + Manajemen Proyek) | **~58–62%** | Naik dari ~20–25% di branch `main` (dokumen formal & manajemen proyek menyusul) |
 
 ### Ringkasan Perubahan dari Branch `main`
@@ -25,7 +25,7 @@
 - **Inquiry, Tracking & UU PDP:** `/inquiry` (validasi Zod, consent, anti-spam, email Mailpit), `/lacak` (event publik, respons seragam), `/kebijakan-privasi` (+ form hapus/anonimisasi), dan `/syarat` (draf template).
 - **Autentikasi & Akun:** JWT `httpOnly`, kontrol peran di server, `/masuk`, `/daftar`, `/verifikasi-email`, `/lupa-password`, `/reset-password`, `/akun` (profil, password, riwayat inquiry, simpan peluang), dan menu pengguna di header.
 - **Dashboard Pengelola (9 Modul):** ringkasan KPI & grafik Recharts, CRUD peluang (upload gambar aman + pilih sampul), kelola inquiry (filter, masking, audit reveal kontak, balasan email, catatan internal), CRUD sektor/kecamatan/dinas & konten (dengan pratinjau Markdown), pengguna & peran (paginasi & filter), hapus/anonimisasi data (paginasi & transaksi atomik), audit log (filter aksi, aktor, tanggal), serta halaman status AI.
-- **Pengujian, Keamanan & Docker:** header keamanan di `next.config.ts`, layanan `migrate` otomatis pada profil `app` di `docker-compose.yml`, i18n modular (`messages/features/{id,en}/`), unit test Vitest (`283` test), dan E2E test Playwright (`8` test di `tests/e2e/`).
+- **Pengujian, Keamanan & Docker:** header keamanan di `next.config.ts`, layanan `migrate` otomatis pada profil `app` di `docker-compose.yml`, i18n modular (`messages/features/{id,en}/`), unit test Vitest (`317` test), dan E2E test Playwright (`8` test di `tests/e2e/`).
 
 ### Ringkasan 13 Luaran KAK (Bagian E)
 
@@ -40,7 +40,7 @@
 | E7 | Rekomendasi sederhana | ~95% | Rule-based berbobot + alasan + Peluang Serupa aktif |
 | E8 | Pengelompokan data | ~30% | Skema, filter kelompok & K-Means dengan evaluasi elbow & silhouette di `/dashboard/ai` selesai (persentase perlu dihitung ulang tim) |
 | E9 | Dokumentasi data & metode AI | ~25% | Spesifikasi PRD ada; laporan evaluasi & ≥30 kueri uji menyusul |
-| E10 | Test plan, test case, hasil uji, UAT | ~35% | Vitest (283 unit test) & Playwright E2E (8 test); dokumen uji, OWASP, ISO 25010 & UAT menyusul |
+| E10 | Test plan, test case, hasil uji, UAT | ~35% | Vitest (317 unit test) & Playwright E2E (8 test); dokumen uji, OWASP, ISO 25010 & UAT menyusul |
 | E11 | Catatan konfigurasi instalasi | ~90% | README, Troubleshooting, `.env.example`, Docker siap |
 | E12 | *User manual* | 0% | Belum dibuat |
 | E13 | *Developer / technical manual* | ~40% | README, Panduan Prisma, ERD ada; kompilasi manual utuh menyusul |
@@ -215,12 +215,51 @@ Variabel di `.env.example` (aturan pengisian lengkap: [docs/TROUBLESHOOTING.md](
 | `MYSQL_ROOT_PASSWORD` | Password root MySQL di container `db` (dibaca `docker-compose.yml`) | `investyuk123` |
 | `MYSQL_DATABASE` | Nama database yang dibuat container `db` | `investyuk` |
 | `DATABASE_URL` | Koneksi Prisma dari Windows ke MySQL (dipakai `prisma7.config.ts`, `src/lib/db-config.ts`, `src/lib/prisma.ts`) | `mysql://root:investyuk123@localhost:3307/investyuk` |
-| `AUTH_SECRET` | Rahasia sesi untuk Auth.js (belum dipakai kode) | hasil perintah `node -e ...` di [Setup](#setup) |
-| `AUTH_URL` | URL dasar aplikasi (belum dipakai kode) | `http://localhost:3000` |
+| `AUTH_SECRET` | Rahasia penanda tangan sesi login (minimal 16 karakter) | hasil perintah `node -e ...` di [Setup](#setup) |
+| `AUTH_URL` | Alamat dasar aplikasi, dipakai di tautan email dan sitemap | `http://localhost:3000` |
 | `SMTP_HOST` / `SMTP_PORT` | SMTP; lokal memakai Mailpit (belum dipakai kode) | `localhost` / `1025` |
 | `MAIL_FROM` | Alamat pengirim email (belum dipakai kode) | `INVESTYUK <no-reply@investyuk.local>` |
+| `DATABASE_POOL_SIZE` | Jumlah koneksi database server web, 1 sampai 100; kosong = 10 | (kosong) |
+| `TRUSTED_IP_HEADER` | Header berisi alamat pengunjung yang ditimpa proxy; lihat [Dibuka lewat Cloudflare Tunnel](#dibuka-lewat-cloudflare-tunnel). Kosong = semua header alamat diabaikan | (kosong) |
 | `SEMANTIC_SEARCH` | `off` mematikan semantic search; bawaannya nyala. Pencarian kata tetap jalan | `on` |
 | `SEED_TEST_PASSWORD` | Password semua akun uji dari `npm run db:seed` (khusus lokal; seed berhenti bila kosong) | `Uji-Investyuk-2026` |
+
+### Dibuka lewat Cloudflare Tunnel
+
+Untuk membuka web sementara ke luar, misalnya saat uji pengguna:
+
+1. Ganti sandi akun uji, karena sandi bawaannya tertulis di repositori ini. Ulangi setiap kali sesudah `npm run db:seed`, sebab seed mengembalikan sandi lama.
+
+   ```powershell
+   npx tsx scripts/ganti-sandi-uji.ts
+   ```
+
+2. Nyalakan tunnel lebih dulu untuk mendapat alamatnya, dan biarkan terminalnya terbuka. Alamat ini berganti setiap kali tunnel dinyalakan ulang.
+
+   ```powershell
+   cloudflared tunnel --url http://localhost:3000
+   ```
+
+3. Isi dua variabel ini di `.env`, dengan alamat dari langkah 2.
+
+   ```dotenv
+   TRUSTED_IP_HEADER=cf-connecting-ip
+   AUTH_URL=https://alamat-dari-cloudflare
+   ```
+
+4. Di terminal lain, jalankan hasil build (bukan `npm run dev`) yang hanya bisa dibuka dari laptop ini. Tulis `localhost`, jangan `127.0.0.1`: dengan `127.0.0.1` halaman berbahasa Indonesia teralih ke dirinya sendiri terus-menerus. `--keepAliveTimeout` menahan sambungan yang menganggur lebih lama dari `cloudflared` (90 detik), supaya permintaan tidak dikirim lewat sambungan yang baru saja ditutup server.
+
+   ```powershell
+   npm run build
+   npm run start -- -H localhost --keepAliveTimeout 100000
+   ```
+
+> [!WARNING]
+> `TRUSTED_IP_HEADER` hanya aman bila server **tidak bisa dibuka selain lewat proxy** yang selalu menimpa header itu. Kalau port 3000 juga terbuka ke jaringan (bawaan `npm run start` dan Docker), siapa pun di jaringan itu bisa memalsukan alamatnya dan melewati batas percobaan.
+
+Email dari aplikasi tetap masuk ke Mailpit di laptop, jadi peserta tidak menerimanya.
+
+Batas percobaan dihitung per alamat pengunjung: login 5 kali salah per alamat dan email (ditambah 20 per email dari semua alamat), daftar, kirim inquiry, dan hapus data masing-masing 5 per jam, lupa sandi 5, reset sandi 10, dan lacak 15 per 15 menit. Bila `TRUSTED_IP_HEADER` kosong, semua orang berbagi satu jatah, jadi jatah per alamat selain login dikalikan 20.
 
 Direncanakan (belum ada di `.env.example`, jangan ditambahkan dulu): `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` (login Google), `CAPTCHA_SITE_KEY` / `CAPTCHA_SECRET_KEY` (CAPTCHA form inquiry), `UPLOAD_DIR` (folder unggahan gambar).
 
@@ -378,7 +417,7 @@ Status: seluruh halaman publik, SEO (`robots.txt`, `sitemap.xml`, JSON-LD), inqu
 - [x] Semantic search sebagai tambahan pencarian kata (`src/lib/ai/`)
 
 **Fase 7, Mutu & dokumentasi**
-- [x] Setup Vitest + 283 unit test (`tests/unit/`, jalankan dengan `npm test`)
+- [x] Setup Vitest + 317 unit test (`tests/unit/`, jalankan dengan `npm test`)
 - [x] Setup Playwright + 8 E2E test (`tests/e2e/`, jalankan dengan `npm run test:e2e`)
 - [x] Header keamanan dasar (`next.config.ts`) & metadata SEO (`robots.ts`, `sitemap.ts`, JSON-LD)
 - [ ] Evaluasi kueri AI, UAT, SRS/SDD, manual pengguna & developer

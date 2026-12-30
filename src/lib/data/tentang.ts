@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { chipCari } from "@/lib/data/chip-cari";
 import { getDasar } from "@/lib/data/jelajah";
-import { prisma } from "@/lib/prisma";
+import { getKelompokAktif } from "@/lib/data/publik";
 import { applyIgnore } from "@/lib/search/apply-ignore";
 import { getSearchDictionary } from "@/lib/search/dictionary";
 import { parseSearchQuery } from "@/lib/search/parse-query";
@@ -24,13 +24,10 @@ export async function bacaContoh(locale: Locale, kalimat: string) {
 
 /** Jumlah peluang terbit per kelompok K-Means; null bila belum ada hasil yang aktif. */
 export async function getKelompok(locale: Locale) {
-  const run = await prisma.clusterRun.findFirst({
-    where: { isActive: true },
-    include: { clusters: { orderBy: { index: "asc" } } },
-  });
-  if (!run?.clusters.length) return null;
+  const kelompok = await getKelompokAktif();
+  if (!kelompok.length) return null;
   const { terbit } = await getDasar();
-  return run.clusters.map((c) => ({
+  return kelompok.map((c) => ({
     id: c.id,
     nama: locale === "en" ? c.labelEn : c.labelId,
     jumlah: terbit.filter((o) => o.clusterId === c.id).length,

@@ -1,14 +1,9 @@
 import "server-only";
-import { cache } from "react";
 import type { Locale } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth/session";
 import { angkaInvestor, nilaiPer, pilihPerKecamatan, pilihUnggulan } from "@/lib/beranda/pilih";
-import {
-  cardInclude,
-  cardOmit,
-  PUBLISHED,
-  toCard,
-} from "@/lib/data/opportunities";
+import { toCard } from "@/lib/data/opportunities";
+import { getKecamatan, getSektor, getTerbit } from "@/lib/data/publik";
 import { formatRupiahPendek } from "@/lib/format";
 import { cariKecamatan } from "@/lib/peta/kecamatan";
 import { prisma } from "@/lib/prisma";
@@ -31,16 +26,6 @@ export async function aman<T>(nama: string, kerja: Promise<T>): Promise<T | null
     clearTimeout(timer);
   }
 }
-
-/** Semua peluang terbit, dibaca sekali per permintaan dan dipakai beberapa bagian. */
-export const getTerbit = cache(() =>
-  prisma.opportunity.findMany({
-    where: PUBLISHED,
-    include: cardInclude,
-    omit: cardOmit,
-    orderBy: { id: "asc" },
-  }),
-);
 
 /** Kartu penunjuk hero: satu peluang per kecamatan yang ada di peta. */
 export async function getTurHero(locale: Locale) {
@@ -121,9 +106,9 @@ export async function getAngkaInvestor() {
 }
 
 export async function getNilaiPerSektor(locale: Locale) {
-  const [jumlah, terbit] = await Promise.all([prisma.sector.count(), getTerbit()]);
+  const [sektor, terbit] = await Promise.all([getSektor(), getTerbit()]);
   return {
-    jumlah,
+    jumlah: sektor.length,
     teratas: nilaiPer(terbit, (o) => ({ kunci: o.sector.id, isi: o.sector })).map((s) => ({
       id: s.kunci,
       nama: locale === "en" ? s.isi.nameEn : s.isi.nameId,
@@ -134,9 +119,9 @@ export async function getNilaiPerSektor(locale: Locale) {
 }
 
 export async function getNilaiPerKecamatan(locale: Locale, jumlahBaris: number) {
-  const [jumlah, terbit] = await Promise.all([prisma.district.count(), getTerbit()]);
+  const [kecamatan, terbit] = await Promise.all([getKecamatan(), getTerbit()]);
   return {
-    jumlah,
+    jumlah: kecamatan.length,
     teratas: nilaiPer(terbit, (o) => ({ kunci: o.district.id, isi: o.district.name }))
       .slice(0, jumlahBaris)
       .map((k) => ({ id: k.kunci, nama: k.isi, nilai: formatRupiahPendek(k.nilai, locale) })),

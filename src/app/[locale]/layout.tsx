@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { Caveat, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { GerakAwal } from "@/components/site/gerak-awal";
 import { GulirHalus } from "@/components/site/gulir-halus";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
+import { pesanPublik } from "@/i18n/pesan-klien";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -66,7 +67,7 @@ export default async function LocaleLayout({
     >
       <body className="flex min-h-dvh flex-col">
         <GerakAwal />
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={pesanPublik(await getMessages())}>
           <a
             href="#main"
             className="sr-only z-50 rounded-full bg-navy px-5 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"

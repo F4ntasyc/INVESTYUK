@@ -11,7 +11,17 @@ export type MariaDbPoolConfig = {
   database: string;
   allowPublicKeyRetrieval: boolean;
   connectionLimit: number;
+  prepareCacheLength: number;
 };
+
+const KOLAM_BAWAAN = 10;
+const KOLAM_MAKS = 100;
+
+/** DATABASE_POOL_SIZE: 1 sampai 100; kosong atau tidak valid memakai bawaan. */
+export function ukuranKolam(isi: string | undefined): number {
+  const n = Number(isi);
+  return Number.isInteger(n) && n >= 1 && n <= KOLAM_MAKS ? n : KOLAM_BAWAAN;
+}
 
 /**
  * Ubah `mysql://user:pass@host:port/db` menjadi objek config driver.
@@ -48,7 +58,9 @@ export function mariadbConfigFromUrl(databaseUrl: string): MariaDbPoolConfig {
     password: decodeURIComponent(url.password),
     database: decodeURIComponent(url.pathname.replace(/^\//, "")),
     allowPublicKeyRetrieval: true,
-    // Cukup untuk pengembangan lokal (bawaan driver: 10).
-    connectionLimit: 5,
+    connectionLimit: ukuranKolam(process.env.DATABASE_POOL_SIZE),
+    // Adapter Prisma mematikan simpanan prepared statement (0). Setiap kueri lalu menutup
+    // statement-nya, dan kueri berikutnya di koneksi itu tertahan sekitar 40 ms di jaringan.
+    prepareCacheLength: 100,
   };
 }

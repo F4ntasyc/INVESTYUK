@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 type Baris = ReturnType<typeof baris>;
 
 const mocks = vi.hoisted(() => ({
-  embed: vi.fn<(teks: string, jenis: string) => Promise<number[]>>(),
+  embed: vi.fn<(teks: string) => Promise<number[]>>(),
   data: { isi: [] as unknown[] },
 }));
 
@@ -47,9 +47,10 @@ vi.mock("@/lib/search/dictionary", () => ({
 }));
 vi.mock("@/lib/ai/embedding", async (asli) => ({
   ...(await asli<typeof import("@/lib/ai/embedding")>()),
-  embedText: mocks.embed,
+  embedKueri: mocks.embed,
 }));
 
+const { buangSimpanan } = await import("@/lib/simpanan");
 const { queryOpportunities } = await import("@/lib/data/opportunities");
 const { opportunityEmbeddingHash } = await import("@/lib/ai/opportunity-embeddings");
 const { EMBEDDING_MODEL } = await import("@/lib/ai/embedding");
@@ -86,6 +87,7 @@ function baris(id: number, judul: string, juta: number, skor: number | null) {
 
 const isiData = (...b: Baris[]) => {
   mocks.data.isi = b;
+  buangSimpanan();
 };
 const cari = (q: string, lain: Parameters<typeof queryOpportunities>[1] = {}) =>
   queryOpportunities("id", { q, semantic: true, includeMarkers: true, ...lain });
@@ -117,7 +119,7 @@ describe("hasil dekat di queryOpportunities", () => {
     expect(r).toMatchObject({ total: 1, totalPages: 1, method: "hybrid", search: { relaxed: false } });
     expect(idDari(r.markers)).toEqual([1]);
     expect(r.nearby.every((o) => o.relevance === undefined)).toBe(true);
-    expect(mocks.embed).toHaveBeenCalledExactlyOnceWith("kopi", "query");
+    expect(mocks.embed).toHaveBeenCalledExactlyOnceWith("kopi");
   });
 
   it("0 hasil kata dengan hasil dekat: tidak dilonggarkan", async () => {
@@ -144,7 +146,7 @@ describe("hasil dekat di queryOpportunities", () => {
     isiData(baris(1, "Teh", 400, 0.86), baris(2, "Cokelat", 900, 0.99));
     const dariKalimat = await cari("kopi di bawah 500 juta");
     expect(idDari(dariKalimat.nearby)).toEqual([1]);
-    expect(mocks.embed).toHaveBeenCalledWith("kopi", "query");
+    expect(mocks.embed).toHaveBeenCalledWith("kopi");
     expect(idDari((await cari("kopi", { maxJuta: 500 })).nearby)).toEqual([1]);
     expect(idDari((await cari("kopi", { budget: "besar" })).nearby)).toEqual([]);
   });

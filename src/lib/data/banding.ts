@@ -2,7 +2,8 @@ import "server-only";
 import type { Calon } from "@/components/site/kotak-cari";
 import type { Locale } from "@/i18n/routing";
 import { baris, getDasar, nilaiTerbesarDulu } from "@/lib/data/jelajah";
-import { toCard, type OpportunityWithCard } from "@/lib/data/opportunities";
+import { toCard } from "@/lib/data/opportunities";
+import type { OpportunityWithCard } from "@/lib/data/publik";
 import { cocok } from "@/lib/peluang/saring";
 import { prisma } from "@/lib/prisma";
 

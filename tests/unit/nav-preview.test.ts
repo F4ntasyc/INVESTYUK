@@ -14,7 +14,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: db }));
 const kec = (name: string, n: number) => ({ name, _count: { opportunities: n } });
 
 async function muat() {
-  vi.resetModules(); // cache modul kosong di setiap test
+  (await import("@/lib/simpanan")).buangSimpanan();
   return (await import("@/lib/data/nav")).getNavPreview;
 }
 

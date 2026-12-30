@@ -1,15 +1,19 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { isIP } from "node:net";
 import { headers } from "next/headers";
+import { ALAMAT_TIDAK_DIKETAHUI } from "@/lib/rate-limit";
 
-/** IP klien dari header proxy (apa adanya; untuk rate limit saja). */
+/**
+ * Alamat klien untuk rate limit. Header alamat bisa ditulis siapa saja, jadi yang dibaca hanya
+ * header di TRUSTED_IP_HEADER, yaitu yang selalu ditimpa proxy di depan server. Env kosong, atau
+ * isinya bukan satu alamat IP: "unknown".
+ */
 export async function getClientIp(): Promise<string> {
-  const h = await headers();
-  return (
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    h.get("x-real-ip") ||
-    "unknown"
-  );
+  const nama = process.env.TRUSTED_IP_HEADER?.trim().toLowerCase() ?? "";
+  if (!/^[a-z0-9-]+$/.test(nama)) return ALAMAT_TIDAK_DIKETAHUI;
+  const alamat = (await headers()).get(nama)?.trim() ?? "";
+  return isIP(alamat) ? alamat : ALAMAT_TIDAK_DIKETAHUI;
 }
 
 /** Hash IP + AUTH_SECRET: IP mentah tidak disimpan (UU PDP, data minimal). */

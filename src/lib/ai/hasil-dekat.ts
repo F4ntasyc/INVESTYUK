@@ -1,6 +1,5 @@
 // "Hasil dekat" (FR-AI-03, FR-AI-04): peluang yang maknanya mirip, sebagai tambahan pencarian kata.
-import { embedText, semanticNyala } from "./embedding";
-import { currentEmbedding } from "./opportunity-embeddings";
+import { embedKueri, semanticNyala } from "./embedding";
 import { filterSemanticMatches, rankSemantic } from "./semantic-search";
 
 /** Hasil kata sebanyak ini sudah cukup; model tidak dipanggil. */
@@ -9,25 +8,22 @@ export const MAKS_HASIL_DEKAT = 6;
 /** Satu permintaan tidak menunggu lebih lama dari ini; pemuatan model tetap berlanjut. */
 export const TUNGGU_MS = 1500;
 
-type Calon = { id: number } & Parameters<typeof currentEmbedding>[0];
+type Calon<T> = { item: T; vector: number[] };
 
 /**
  * Null bila kemiripan makna tidak bisa dipakai: dimatikan, belum ada embedding, model gagal, atau
  * terlalu lama. Tidak pernah melempar (FR-AI-06).
  */
-export async function cariDekat<T extends Calon>(
+export async function cariDekat<T extends { id: number }>(
   teks: string,
-  muatCalon: () => Promise<T[]>,
+  muatCalon: () => Promise<Calon<T>[]>,
 ): Promise<{ item: T; score: number }[] | null> {
   if (!semanticNyala()) return null;
 
   const kerja = async () => {
-    const calon = (await muatCalon()).flatMap((item) => {
-      const vector = currentEmbedding(item);
-      return vector ? [{ item, vector }] : [];
-    });
+    const calon = await muatCalon();
     if (calon.length === 0) return null;
-    const ranked = rankSemantic(await embedText(teks, "query"), calon);
+    const ranked = rankSemantic(await embedKueri(teks), calon);
     return filterSemanticMatches(ranked).slice(0, MAKS_HASIL_DEKAT);
   };
 
